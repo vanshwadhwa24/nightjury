@@ -47,6 +47,7 @@ interface RunState {
   commitSha?: string | undefined;
   patchRecordId?: string | undefined;
   policyStatus?: "passed" | "blocked" | undefined;
+  policyDetail?: string | undefined;
   auditFindings?: string[] | undefined;
   parentRun?: TestRun | undefined;
   childRun?: TestRun | undefined;
@@ -241,7 +242,13 @@ async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
     cwd: worktree,
   });
   console.log(`patch ${patch.recordId} +${patch.insertions}/-${patch.deletions}; omega policy ${policyEval.status} (${policyEval.riskLevel})`);
-  return { ...state, auditFindings: findings, policyStatus: policyEval.status, patchRecordId: patch.recordId };
+  return {
+    ...state,
+    auditFindings: findings,
+    policyStatus: policyEval.status,
+    policyDetail: `omega patch policy ${policyEval.status} (risk ${policyEval.riskLevel})`,
+    patchRecordId: patch.recordId,
+  };
 }
 
 async function stageCommit(state: RunState): Promise<RunState> {
@@ -713,7 +720,13 @@ async function main(): Promise<void> {
       // An audit refusal is a constraint for the next attempt, not the end of the item: the auditor said exactly
       // what was wrong with the change, and that sentence is what the next surgeon needs to read.
       if (stage === "audit" && state.policyStatus === "blocked") {
-        const refusal = `audit refused the change: ${(state.auditFindings ?? []).join("; ")}`;
+        // A block can come from Omega's policy rather than from a rule, and then there are no findings to quote.
+        // An empty refusal is worse than none: the next attempt learns nothing from it.
+        const reasons = (state.auditFindings ?? []).join("; ");
+        const refusal =
+          reasons === ""
+            ? `audit refused the change: Omega's patch policy blocked it (${state.policyDetail ?? "no detail recorded"})`
+            : `audit refused the change: ${reasons}`;
         console.log(refusal);
         state = { ...state, outcome: "parked", refusal };
         await saveState(state);
