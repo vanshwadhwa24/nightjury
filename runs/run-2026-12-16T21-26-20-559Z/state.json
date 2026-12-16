@@ -1,0 +1,69 @@
+{
+  "runId": "run-2026-12-16T21-26-20-559Z",
+  "workItem": {
+    "id": "typescript-s2310-src-helpers-ts-391",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUi85YKgPPERkDNR"
+    ],
+    "ruleKey": "typescript:S2310",
+    "ruleName": "typescript:S2310",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "src/helpers.ts",
+    "lineRange": "391",
+    "issueMessage": "Remove this assignment of \"i\".",
+    "allowedPaths": [
+      "src/helpers.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on src/helpers.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-391",
+  "outcome": "parked",
+  "tirionSessionId": "sess_ae6902182b1dfbac",
+  "costUsd": 0.04464,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-d6138ccf3a171eea",
+  "commitSha": "68072872c2ebf11a4c59a236fddb3b94c0cfff21",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3169.214695)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3023.043881)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried constructing various test cases involving consecutive delimiters, nested emphasis, and malformed markers, but all test cases successfully parsed and passed on the current code, failing to refute the change.; NO_REFUTATION: I tried constructing various test cases involving consecutive delimiters, nested emphasis, and malformed markers, but all test cases successfully parsed and passed on the current code, failing to refute the change.",
+  "prosecutorTestExit": null,
+  "branch": "night/typescript-s2310-src-helpers-ts-391-attempt-1",
+  "pullRequest": 10,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/10",
+  "gateWaitedMs": 41953,
+  "gateAnalysedSha": "68072872c2ebf11a4c59a236fddb3b94c0cfff21",
+  "proofOk": false,
+  "refusal": "prosecution: verdict: no_refutation"
+}

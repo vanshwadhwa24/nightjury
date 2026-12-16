@@ -2,6 +2,16 @@
 
 Living document. Last updated: 17 Dec 2026, 01:58 IST.
 
+## The next two pieces, in order (17 Dec, 03:00 IST)
+
+1. **Run the workflow on Omega's runner.** `src/workflow.ts` defines the graph and passes
+   `validateAgentWorkflow` with zero issues. It needs an `AgentWorkflowRunner` (or `app.runWorkflow`) with tool
+   nodes calling the existing stage functions and agent nodes calling Tirion, plus Omega's journal/checkpoints so a
+   restart resumes mid-graph instead of re-running the stage. This is the 25-point item.
+2. **Prove the release gate end to end.** The gate records are written (`src/release.ts`); no item has reached
+   `merge` since, because the merge stage now refuses until the gate is at `reviewed`. One successful merge through
+   the gate is the proof, and it needs an item the surgeon can actually fix.
+
 ## The finding that should shape the next run (17 Dec, 02:41 IST)
 
 Measured, not guessed: 44 of marked's open issues (`Web:InputWithoutLabelCheck`) are `<input>` tags without labels

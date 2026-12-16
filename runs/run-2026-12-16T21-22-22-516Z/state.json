@@ -25,7 +25,45 @@
   "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
   "attempt": 1,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
-  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-356"
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-356",
+  "outcome": "parked",
+  "tirionSessionId": "sess_2480a21de06e960f",
+  "costUsd": 0.040149000000000004,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-08b56c2d79622859",
+  "commitSha": "36f97279852c458107543d38f3c2814df4255c05",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2889.487142)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2887.291729)"
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s2310-src-helpers-ts-356.test.js exited 0; NO_REFUTATION: I tried testing various combinations of emphasis, strong, and strikethrough delimiters as well as edge cases around index boundaries in `scanLastPossibleEmStrongDelClosers`, but all tests successfully parsed and passed on the changed code, confirming the fix is robust and cannot be refuted by a failing test.",
+  "prosecutorTestExit": 0,
+  "branch": "night/typescript-s2310-src-helpers-ts-356-attempt-1",
+  "pullRequest": 9,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/9",
+  "gateWaitedMs": 41761,
+  "gateAnalysedSha": "36f97279852c458107543d38f3c2814df4255c05",
+  "proofOk": true,
+  "refusal": "Omega release gate captured"
 }

@@ -488,3 +488,21 @@ check is logged but is not what decides.
 
 The merge stage now refuses unless the gate for this patch is at `reviewed`, merges, then records the merge and the
 consolidation, and reports the gate's stage afterwards.
+
+## 17 Dec, 03:00 IST — the pipeline expressed as an Omega workflow
+
+`src/workflow.ts` is the night shift as Omega's own graph: `scout -> surgeon -> auditor -> prosecutor -> judge ->
+publisher -> merger -> verifier`, with refusal edges back to the surgeon (`refuse -> surgeon`, loop, max three
+passes, until `verdict: closed`). Nine nodes, eleven edges, and `validateAgentWorkflow` from
+`@future-agi/omega-core` reports **zero issues**:
+
+```
+nodes 9 edges 11
+issues 0
+```
+
+What that is and is not: the graph is defined in Omega's schema and passes Omega's own validator, so the roles and
+hand-offs are a workflow rather than a pile of CLI calls. It does not yet *run* on `AgentWorkflowRunner`; the Node
+driver still executes the stages. Wiring the runner (tool nodes calling the stage functions, agent nodes the two
+Tirion roles, checkpoints through Omega's journal) is the next piece, and it is the difference between "a project
+that uses Omega" and "a project that runs on it".

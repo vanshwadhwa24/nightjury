@@ -1,0 +1,31 @@
+{
+  "runId": "run-2026-12-16T21-30-36-119Z",
+  "workItem": {
+    "id": "typescript-s5850-src-rules-ts-131",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNU"
+    ],
+    "ruleKey": "typescript:S5850",
+    "ruleName": "typescript:S5850",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "131",
+    "issueMessage": "Group parts of the regex together to make the intended operator precedence explicit.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131"
+}
