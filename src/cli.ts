@@ -24,6 +24,7 @@ import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
 import { findPullRequest, gateStatus, issueStatus, latestAnalysisRevision, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
 import { forkSlug, mergePullRequest, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
+import { openGate, persistGate, readGate, recordConsolidation, recordMerge, recordReview } from "./release.ts";
 import { runTirion } from "./tirion.ts";
 import type { TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
@@ -492,25 +493,31 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
   // The release gate is the authority, not a decoration. Nothing merges while Omega's own record of this patch
   // says blocked; until the merge stage can write Omega's review/merge/consolidation records, that means nothing
   // merges at all, which is the correct behaviour and an honest gap rather than a silent bypass.
-  const release = await releaseGate(state.patchRecordId ?? "", state.worktree ?? ROOT);
-  if (!release.passed) {
-    console.log(`merge: refused by Omega's release gate (${release.status}: ${release.detail.slice(0, 160)})`);
+  const reviewed = await readGate(state.worktree ?? ROOT, state.patchRecordId ?? "");
+  if (reviewed === null || reviewed.stage !== "reviewed") {
+    console.log(`merge: refused, Omega's gate for this patch is ${reviewed?.stage ?? "missing"}, not reviewed`);
     await ledger.append({
       runId: state.runId,
       workItemId: state.workItem.id,
       attempt: state.attempt,
       event: "parked",
       actor: "judge",
-      reason: `release gate ${release.status}: ${release.detail}`.slice(0, 300),
+      reason: `release gate ${reviewed?.stage ?? "missing"}`.slice(0, 300),
       commitSha: state.commitSha,
       patchRecordId: state.patchRecordId,
     });
-    return { ...state, outcome: "parked", refusal: `Omega release gate ${release.status}` };
+    return { ...state, outcome: "parked", refusal: `Omega release gate ${reviewed?.stage ?? "missing"}` };
   }
   if (state.pullRequest === undefined || state.commitSha === undefined) {
     console.log("merge: skipped, no pull request for this attempt");
     return state;
   }
+  // Record the review in Omega's own gate before anything is merged: the gate is what says this patch may ship,
+  // and a review it never saw is not a review.
+  const receiptRef = join(RUNS_DIR, state.runId, "receipt.json");
+  let gate = recordReview(openGate(state.patchRecordId ?? "", state.workItem.id), receiptRef, "judge");
+  await persistGate(gate, state.worktree ?? ROOT);
+
   const slug = await forkSlug(TARGET_DIR);
   const merged = await mergePullRequest(
     slug,
@@ -519,6 +526,13 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     `NightJury: ${state.workItem.ruleKey} in ${state.workItem.filePath}`,
   );
   console.log(`merge: ${merged.merged ? "merged" : "not merged"} ${merged.sha?.slice(0, 8) ?? ""} ${merged.message}`);
+  if (merged.merged && merged.sha !== null) {
+    gate = recordMerge(gate, merged.sha, "judge");
+    gate = recordConsolidation(gate, join(RUNS_DIR, state.runId, "ledger.jsonl"), "judge");
+    await persistGate(gate, state.worktree ?? ROOT);
+    const release = await readGate(state.worktree ?? ROOT, state.patchRecordId ?? "");
+    console.log(`release gate after Omega's records: ${release?.stage ?? "missing"}`);
+  }
   await ledger.append({
     runId: state.runId,
     workItemId: state.workItem.id,

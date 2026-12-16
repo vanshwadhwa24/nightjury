@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T21:18:44.596Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "ref": "0b419c45a9182ba3b281e6cf332cda5ca6f16e0c"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "behaviour-preserved",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2890.295869)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2937.277635)",
+        "code smell: the fix must not change observable behaviour"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js\",\n  \"exit_code\": 1\n}\n```\n\n```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-default"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 0b419c45a9182ba3b281e6cf332cda5ca6f16e0c",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

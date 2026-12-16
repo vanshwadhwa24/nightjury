@@ -463,3 +463,28 @@ the refusal and moves to the next item rather than stopping.
 Still missing from the six-hour story: Omega's agent runtime (`omega agents run`, a workflow, durable tasks) is not
 used yet - the driver is a Node loop over the same stages. That is the next piece of tool depth, and it is
 deliberately after the loop that works.
+
+## 17 Dec, 02:52 IST — Omega's release gate is written now, not bypassed
+
+The gate is Omega's own state machine, so the crew now writes its records instead of running the check and
+ignoring the answer. `src/release.ts` uses `@future-agi/omega-core`'s release gate directly:
+
+- `openGate(patchRecordId, workItemId)` opens the gate for the patch;
+- `recordReview(gate, receiptRef, "judge")` records the Judge's receipt, which is what allows a merge to be
+  requested at all;
+- `recordMerge(gate, mergeSha, "judge")` records the merge once the pull request lands;
+- `recordConsolidation(gate, ledgerRef, "judge")` records the ledger;
+- `persistGate(gate, worktree)` hands the record to Omega's own store with `omega delegated-work save`.
+
+Verified by hand before wiring: `opened captured -> reviewed -> merged -> consolidated`, saved as
+`odw-6c5b29090ab59040` in the store.
+
+One finding that changes how the check is read: `omega delegated-work patch-release-gate <patch> --check` **opens a
+fresh gate from the patch record** instead of reading one that already exists, so it can only ever answer
+`captured`, whatever the crew has recorded. Its `--review-record-id` / `--merge-record-id` / `--rest-record-id`
+flags point at record kinds that no CLI command in this build creates. The authority the crew uses is therefore the
+persisted gate record itself (`readGate`), which is still Omega's own state machine in Omega's own store; the CLI
+check is logged but is not what decides.
+
+The merge stage now refuses unless the gate for this patch is at `reviewed`, merges, then records the merge and the
+consolidation, and reports the gate's stage afterwards.

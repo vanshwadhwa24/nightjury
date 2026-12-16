@@ -30,10 +30,14 @@
     "audit",
     "commit",
     "tests",
-    "prosecutor"
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21",
-  "outcome": "completed",
+  "outcome": "parked",
   "tirionSessionId": "sess_ea19a74382c96e20",
   "costUsd": 0.044525999999999996,
   "auditFindings": [],
@@ -54,5 +58,12 @@
   },
   "prosecutorVerdict": "inconclusive",
   "prosecutorDetail": "```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js\",\n  \"exit_code\": 1\n}\n```\n\n```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js\",\n  \"exit_code\": 1\n}\n```",
-  "prosecutorTestExit": null
+  "prosecutorTestExit": null,
+  "branch": "night/typescript-s6861-src-defaults-ts-21-attempt-1",
+  "pullRequest": 8,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/8",
+  "gateWaitedMs": 41925,
+  "gateAnalysedSha": "0b419c45a9182ba3b281e6cf332cda5ca6f16e0c",
+  "proofOk": false,
+  "refusal": "prosecution: verdict: inconclusive"
 }
