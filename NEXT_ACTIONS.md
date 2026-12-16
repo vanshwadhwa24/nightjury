@@ -68,3 +68,22 @@ action. The rule that matters most: nothing is marked done without a command out
 - Prefer issues whose component is under `src/` with a test file that imports the same module, because that is
   where a reproduction test can exist at all.
 - marked's gate reads `NONE` right now, so the Judge must treat `NONE` as "not passed" and never as "fine".
+
+## Next action, in order (as of 17 Dec 00:53)
+
+1. **Finish the PAT edit.** The `nightjury-build` fine-grained token covers `nightjury` only, so pushing an
+   attempt branch to the `marked` fork answers 403. The edit was started at
+   https://github.com/settings/personal-access-tokens/25039024: Repository access -> Only select repositories ->
+   add `vanshwadhwa24/marked` (the picker then reads "Selected 2 repositories") and the **Update** button at the
+   bottom of the edit form is the step that did not land. Verify by pushing
+   `59e0a46c5bdd8b82c4dc1dad30c5f73bc81d98ca:refs/heads/night/typescript-s5850-attempt-1` to the fork.
+2. **Then the gate.** marked's default branch has exactly one analysis, so the quality gate reports `NONE` with no
+   conditions: with a single analysis there is no new-code baseline to evaluate. Pushing the attempt branch gives
+   SonarQube a branch to analyse, and the Judge then reads
+   `/api/qualitygates/project_status?projectKey=vanshwadhwa24_marked&branch=<name>`. If the free plan does not
+   analyse feature branches, the fallback is a second commit on `master` of the fork so the default branch has a
+   baseline, and the gate is read from there.
+3. **Re-run the prosecutor** with the isolated worktree fix, which is written and typechecked but not yet exercised.
+4. **Fix the patch-capture stats reader**: it reports `+0/-0` while the policy eval sees the real metrics. Read the
+   real stats path from a capture JSON.
+5. Only then widen: more items per run, the refusal-to-constraint loop, then the six-hour run.
