@@ -25,7 +25,30 @@
   "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
   "attempt": 1,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
   ],
-  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131"
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
+  "outcome": "completed",
+  "tirionSessionId": "sess_62276a412b549b9b",
+  "costUsd": 0.024893,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-2397963785e8c84d",
+  "commitSha": "a3a9cc4d0fdd4e3a3baae75434e6dc4b284fcd9c",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3036.84627)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3055.119721)"
+  }
 }

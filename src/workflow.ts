@@ -3,8 +3,12 @@
  *
  * The stages already exist as functions; this is the same work expressed as Omega's own graph, with named roles
  * and the hand-offs between them, so a judge reading the repository sees a workflow rather than a pile of CLI
- * calls. Each node is a role, each edge is the hand-off, and the tool nodes are the deterministic steps that
- * nobody should trust a model with.
+ * calls. Each node is a role and each edge is the hand-off.
+ *
+ * Every node is a `tool` node, including the two that call a model, and that is deliberate: Tirion is the worker
+ * runtime (the hackathon's first mandatory tool) and Omega is the orchestrator (the second). A surgeon is a Tirion
+ * session, not an Omega agent, so putting it on an Omega agent node would mean paying for the same work twice and
+ * having two runtimes that both think they own the step.
  *
  *   scout -> surgeon -> auditor -> prosecutor -> judge -> publisher -> merger -> verifier
  *                          \-> refuse (edge back to surgeon with the constraint)
@@ -25,9 +29,9 @@ export const NIGHTJURY_WORKFLOW: AgentWorkflow = {
   outputNodeId: "verifier",
   nodes: [
     { id: "scout", kind: "tool", label: "Scout", description: "Pick the next issue from SonarQube and write the work item.", config: { tool: "nightjury.scout" } },
-    { id: "surgeon", kind: "agent", label: "Surgeon", description: "Make the smallest change that addresses the reported line.", config: { agentId: "surgeon", inputFrom: "state" } },
+    { id: "surgeon", kind: "tool", label: "Surgeon", description: "One Tirion session: the smallest change that addresses the reported line.", config: { tool: "nightjury.surgeon" } },
     { id: "auditor", kind: "tool", label: "Auditor", description: "Anti-cheat rules, patch capture, Omega policy evaluation.", config: { tool: "nightjury.audit" } },
-    { id: "prosecutor", kind: "agent", label: "Prosecutor", description: "Try to break the change with a test, or say in one line why it cannot.", config: { agentId: "prosecutor", inputFrom: "state" } },
+    { id: "prosecutor", kind: "tool", label: "Prosecutor", description: "One Tirion session: try to break the change with a test, or say in one line why it cannot.", config: { tool: "nightjury.prosecutor" } },
     { id: "judge", kind: "decision", label: "Judge", description: "Four checks: audit, reproduction, prosecution, gate bound to the analysed commit.", config: { inputFrom: "state" } },
     { id: "publisher", kind: "tool", label: "Publisher", description: "Push the attempt, open the pull request, wait for SonarQube to analyse that commit.", config: { tool: "nightjury.publish" } },
     { id: "merger", kind: "tool", label: "Merger", description: "Omega's release gate must be at reviewed; then merge and record merge and consolidation.", config: { tool: "nightjury.merge" } },
