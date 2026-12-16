@@ -69,15 +69,24 @@ export function prosecutorCheck(input: JudgeInput): ProofCheck {
   // - `not_broken`: a test was written, executed against the change, and it held;
   // - `no_refutation`: the prosecutor tried, could not construct a failing test, and said why in one line.
   // `inconclusive` (wrote nothing, or the environment stopped it) still fails: nobody attacked the change at all.
+  // A code smell is a matter of shape, and its proof is behaviour preservation: green suite, clean audit, gate OK,
+  // and a prosecutor that tried and said why it could not refute. A bug or a vulnerability is different - a
+  // reproduction exists to be found, and "I could not think of a test" is exactly the claim this project distrusts.
+  // Those two need a real, executed refutation attempt, never a written excuse.
+  const excusable = input.workItem.issueType === "CODE_SMELL";
   const status =
-    input.prosecutorVerdict === "not_broken" || input.prosecutorVerdict === "no_refutation" ? "passed" : "failed";
+    input.prosecutorVerdict === "not_broken" || (input.prosecutorVerdict === "no_refutation" && excusable)
+      ? "passed"
+      : "failed";
   return {
     id: "prosecution",
     status,
     assertions: [
       `verdict: ${input.prosecutorVerdict}`,
       input.prosecutorVerdict === "no_refutation"
-        ? "unrefuted: no test was written, the prosecutor said why"
+        ? excusable
+          ? "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)"
+          : `unrefuted is not enough for ${input.workItem.issueType}: a reproduction must be found and executed`
         : "the change survived an executed test",
       input.prosecutorDetail.slice(0, 300),
     ],

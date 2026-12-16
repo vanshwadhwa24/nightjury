@@ -314,7 +314,37 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     verdict = "no_refutation";
     testDetail = `no_refutation: ${noRefutation[1].trim().slice(0, 240)}`;
   } else if (added.length === 0) {
-    verdict = "inconclusive";
+    // One retry with an explicit reminder: writing nothing is a failure of the prosecutor's job, not an answer.
+    // A second empty run is `inconclusive` and the item parks, which is the honest end of it.
+    const retry = await runTirion({
+      model: process.env.PROSECUTOR_MODEL ?? "gemini-3.5-flash-lite",
+      workdir: prosecutorWorktree,
+      prompt: `${await prosecutorPrompt({
+        root: ROOT,
+        workItem: state.workItem,
+        attempt: state.attempt,
+        surgeonClaim: `attempt ${state.attempt}, session ${state.tirionSessionId ?? "unknown"}`,
+        diffSummary: diff.slice(0, 3000),
+      })}\n\n## Reminder: you produced no answer\n\nYour last run wrote no test and no verdict. Writing nothing is a failure of this job. Either write and run the failing test at test/prosecution/${state.workItem.id}.test.js, or end with exactly one line: NO_REFUTATION: <what you tried and why no test can refute this change>.`,
+      timeoutSeconds: 300,
+      maxModelRequests: 10,
+    });
+    await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(retry, null, 2), "utf8");
+    const retryFiles = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
+    const retryTests = retryFiles.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+    const retryNoRefutation = /NO_REFUTATION:\s*(.+)/.exec(retry.finalText);
+    if (retryTests.length > 0) {
+      const run2 = await sh("node", ["--test", ...retryTests], prosecutorWorktree);
+      testExit = run2.exitCode;
+      verdict = run2.exitCode === 0 ? "not_broken" : "broken";
+      testDetail = `retry: node --test ${retryTests.join(" ")} exited ${run2.exitCode}`;
+    } else if (retryNoRefutation?.[1] !== undefined) {
+      verdict = "no_refutation";
+      testDetail = `retry: no_refutation: ${retryNoRefutation[1].trim().slice(0, 240)}`;
+    } else {
+      verdict = "inconclusive";
+      testDetail = "wrote nothing twice";
+    }
   } else if (tests.length === 0) {
     verdict = "inconclusive";
     testDetail = `wrote ${added.join(",")} but no executable test file`;
