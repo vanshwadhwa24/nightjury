@@ -1,0 +1,133 @@
+# ARCHITECTURE.md
+
+Living document. Last updated: 16 Dec 2026 (pre-start; every API named here was verified against the installed
+CLIs, not read from a blog post).
+
+## One line
+
+A durable Omega workflow supervises a crew that turns SonarQube issues into Tirion-authored patches, refuses its
+own work until independent evidence holds, and promotes through the SonarQube gate only, with every verdict in a
+hash-chained ledger.
+
+## Roles
+
+| Role | Runtime | Job |
+|---|---|---|
+| **Scout** | Omega agent | Reads SonarQube Cloud issues, clusters by rule+file, ranks, writes a work item with `base_sha` and `allowed_paths` |
+| **Orchestrator** | `defineWorkflow` + `AgentWorkflowRunner`; `omega durable-task due-run` + `omega worker` on `.omega/runs.sqlite` | Owns the per-item graph, checkpoints each superstep, holds the queue and the lease |
+| **Surgeon** | `tirion --prompt` as a delegated CLI worker (`omega delegated-work run --command tirion`) | Makes the smallest change, in its own git worktree, with `--format result-json` |
+| **Auditor** | `omega delegated-work patch-capture` + `patch-policy-eval`, then `rules/anticheat.rules.json` | Deterministic. No model. Blocks gate-gaming |
+| **Prosecutor** | `omega-adversarial-verify` with an executed verifier; Tirion writes and runs the refuting test | Tries to prove the change wrong |
+| **Judge** | `patch-release-gate` + `omega proof validate --require-passed` + `proof save` | Promotes only on independent receipts; refuses self-graded evidence |
+| **Scribe** | Omega agent, reads only the ledger and receipts | Morning report, with the ledger queries printed as evidence |
+| **Supervisor** | `omega worker`, `omega workers recovery-plan/apply-recovery`, `omega agent-mailbox` | Leases, crash recovery, orphaned delegation recovery |
+
+## Per-item flow
+
+```
+scout ──▶ work item (base_sha, allowed_paths, acceptance_criteria)
+   │
+   ▼
+attempt loop (max 3):
+   worktree at base_sha ──▶ tirion --prompt (surgeon brief, --output-schema change-plan)
+        │
+        ├─▶ patch-capture ──▶ patch-policy-eval (max-files, max-insertions, protected paths)
+        │        └─ fails ──▶ audit_failed, constraint fed to next attempt
+        ├─▶ anticheat rules on the same patch record
+        │        └─ fails ──▶ audit_failed, constraint fed to next attempt
+        ├─▶ tests on parent + child (reproduction for BUG/VULN, behaviour preservation for SMELL)
+        ├─▶ prosecutor (omega-adversarial-verify, executed): a refuting test that fails on the child
+        │        └─ refuted ──▶ refused, constraint fed to next attempt
+        └─▶ SonarQube gate on the branch/PR
+                 └─ fails ──▶ gate_failed, revert, constraint fed to next attempt
+   │
+   ▼
+judge ──▶ proof receipt (status derived from checks) ──▶ patch-release-gate ──▶ merge to target branch
+   │
+   ▼
+ledger entry (hash-chained) ──▶ scribe ──▶ runs/<run-id>/MORNING_REPORT.md
+```
+
+## Persistence
+
+| Path | Holds |
+|---|---|
+| `.omega/runs.sqlite` | queue, leases, run state (Omega's own run store) |
+| `.omega/delegated-work.json` | patch capture, policy eval and release-gate records |
+| `state/checkpoints/<run>/<superstep>.json` | written before the next superstep starts |
+| `state/journal/tool-calls.jsonl` | durable tool journal so an in-flight Tirion step is not silently re-run |
+| `runs/<run-id>/ledger.jsonl` | append-only, hash-chained, one line per event |
+| `runs/<run-id>/receipts/*.json` | `omega-evidence-proof/v0` receipts |
+| `state/worktrees/<attempt>` | one git worktree per attempt, removed only after its ledger entry lands |
+| `runs/night-shift.log` | the timestamped human timeline the hackathon asks for |
+
+## Failure and recovery
+
+| Failure | Behaviour |
+|---|---|
+| Supervisor killed mid-attempt | Resume from the last checkpoint; completed supersteps never repeat; the in-flight Tirion step re-runs at most once (journal) |
+| Worker host down with items queued | `omega worker` drains on next boot; leases prevent double claims |
+| Delegation orphaned by a dead worker | `omega workers recovery-plan` (read-only) then `apply-recovery` |
+| Tirion provider drop | Exit 75 is retryable; retry once, then park as `needs_human` |
+| Tirion timeout | Exit 143; treat as an attempt that produced nothing, record the cost |
+| Gate fails after a promote | Revert commit, refusal entry, item re-queued with the failure as a constraint |
+| Two supervisors on one run id | Run-store lease; the second exits without touching state |
+| Ledger tampering | Chain verified on boot and before the report; a mismatch halts the run |
+
+## Technology
+
+- Node 22.18+, TypeScript, one package, no microservices.
+- Omega 1.4.1: `@future-agi/omega-core`, `-sdk`, `-memory`, CLI `@future-agi/omega`.
+- Tirion 0.5.x headless, Vortex connected to the SonarQube Cloud project.
+- SonarQube Cloud: issues API for the Scout, gate status API for the Judge, branch/PR analysis on the free OSS plan.
+- git worktrees per attempt; no long-lived branches.
+
+## What we deliberately do not build
+
+- No dashboard. The ledger and the report are the interface; a UI would be the first thing to break and the last
+  thing a judge needs.
+- No custom orchestration runtime: Omega's durable runs, worker, mailbox and recovery already exist and using
+  them is itself a scoring point.
+- No self-modifying agents. The crew edits a target repository, never its own rules mid-run.
+
+## Call budget: the design constraint that shaped the crew
+
+Measured on 16 Dec, not assumed.
+
+- Gemini free tier (his project): 500 requests/day on `gemini-3.1-flash-lite`, 500 on `gemini-3.5-flash-lite`,
+  15 requests/min and 250K tokens/min on the lite models. Flash and Pro models are 20/day or zero. Quotas reset
+  at 12:30 IST, mid-night.
+- Tirion's system prompt alone is ~9.2K input tokens per model request (measured: 9,172 on a one-word answer).
+- Groq free tier: 100 requests/day per model across four usable chat models, 10 req/min, 8K tokens/min.
+  Measured: it 429s after three work-item-sized calls, because the wall is tokens per minute.
+  Tirion cannot run on Groq at all: its 9.2K system prompt exceeds the 8K per-minute allowance.
+
+So the crew is split by what each step needs:
+
+| Step | Runtime | Why |
+|---|---|---|
+| Scout ranking | Omega agent on Groq, batched (one call ranks 10-20 issues, prompt kept under 2K tokens) | small prompt, no repo context, saves Gemini quota |
+| Surgeon | Tirion on Gemini lite, one session per item | needs repo context; this is the volume |
+| Auditor | deterministic, no model | rules and Omega's policy eval cost nothing |
+| Prosecutor | Tirion on Gemini lite, one session, given the diff and the changed file only | needs to write and run a test, so it needs a repo; Groq cannot hold it |
+| Judge | deterministic receipts plus Omega's release gate | no model at all |
+| Scribe | Omega agent on Groq, once at the end, given the ledger summary | small prompt |
+
+Rules that follow from the budget:
+
+1. **Two Tirion sessions per item, not one per step.** Attempt 2 resumes attempt 1's session (`--resume <id>`)
+   instead of starting cold, so the repo map and the earlier reasoning are reused.
+2. **`--max-model-requests` caps every run** (default 8) so one confused agent cannot eat a night's allowance.
+3. **Tirion never runs the full test suite.** Tests are run by the orchestrator, deterministically, outside the
+   model loop; Tirion is told to run only the targeted test for the file it touched. Every test run inside a
+   Tirion session is a model round trip.
+4. **No speculative attempts.** Attempt 3 only happens when attempt 2 changed something the ledger says is
+   fixable. Otherwise the item is parked with its reason.
+5. **Pace, do not burst.** A token-bucket pacer in front of both providers: 12 req/min for Gemini (under the
+   15 limit), 5 req/min for Groq, with the daily counters persisted in the run store so a resumed night does not
+   start with a stale budget.
+6. **The night is long, not busy.** Twenty items at 15-20 minutes each fills six hours at ~400 Gemini requests,
+   well inside the ceiling. The requirement is duration, not volume.
+
+Budget arithmetic per item: Surgeon ~6-10 requests, Prosecutor ~4-6, Scout amortised ~0.1, Scribe ~0, tests and
+gates 0. So ~12-16 Gemini requests per item, ~50-80 items a day at the ceiling, ~20-25 in a six-hour night.

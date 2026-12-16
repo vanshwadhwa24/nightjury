@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NightJury ledger entry",
+  "description": "One line of runs/<run-id>/ledger.jsonl. Append-only, hash-chained: each entry carries prev_hash and its own hash over the canonical JSON of every field except hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "ts",
+    "run_id",
+    "work_item_id",
+    "attempt",
+    "event",
+    "actor",
+    "prev_hash",
+    "hash"
+  ],
+  "properties": {
+    "seq": { "type": "integer" },
+    "ts": { "type": "string", "description": "RFC 3339 UTC." },
+    "run_id": { "type": "string" },
+    "work_item_id": { "type": "string" },
+    "attempt": { "type": "integer" },
+    "event": {
+      "type": "string",
+      "enum": [
+        "scouted",
+        "attempt_started",
+        "surgeon_finished",
+        "audit_failed",
+        "audit_passed",
+        "prosecuted",
+        "reproduction_failed",
+        "reproduction_passed",
+        "gate_failed",
+        "gate_passed",
+        "promoted",
+        "reverted",
+        "parked",
+        "crash",
+        "resumed",
+        "run_finished"
+      ]
+    },
+    "actor": { "type": "string", "description": "scout | surgeon | auditor | prosecutor | judge | scribe | supervisor" },
+    "base_sha": { "type": "string" },
+    "commit_sha": { "type": "string" },
+    "patch_record_id": { "type": "string" },
+    "policy_eval_id": { "type": "string" },
+    "proof_record_id": { "type": "string" },
+    "tirion_session_id": { "type": "string" },
+    "rule_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Anticheat rule ids that fired, or the Sonar rule keys the item targets."
+    },
+    "reason": { "type": "string", "description": "One line a tired engineer can read. This is what the morning report quotes." },
+    "cost_usd": { "type": "number" },
+    "prev_hash": { "type": "string" },
+    "hash": { "type": "string" }
+  }
+}

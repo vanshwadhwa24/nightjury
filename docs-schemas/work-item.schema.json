@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NightJury work item",
+  "description": "What the Scout hands to the orchestrator. One item, one defect, one bounded change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "target_repo",
+    "base_sha",
+    "sonar_project_key",
+    "issue_keys",
+    "rule_key",
+    "rule_name",
+    "issue_type",
+    "severity",
+    "file_path",
+    "line_range",
+    "issue_message",
+    "allowed_paths",
+    "acceptance_criteria",
+    "selection_reason",
+    "max_attempts"
+  ],
+  "properties": {
+    "id": { "type": "string", "description": "Stable id: <rule_key>-<file slug>-<n>." },
+    "target_repo": { "type": "string", "description": "owner/name of the repository the crew works on." },
+    "base_sha": { "type": "string", "description": "The commit every attempt is diffed against." },
+    "sonar_project_key": { "type": "string" },
+    "issue_keys": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Every SonarQube issue key this item is expected to close."
+    },
+    "rule_key": { "type": "string", "description": "e.g. javascript:S1854." },
+    "rule_name": { "type": "string" },
+    "issue_type": { "type": "string", "enum": ["BUG", "VULNERABILITY", "CODE_SMELL", "SECURITY_HOTSPOT"] },
+    "severity": { "type": "string", "enum": ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"] },
+    "file_path": { "type": "string" },
+    "line_range": { "type": "string" },
+    "issue_message": { "type": "string" },
+    "allowed_paths": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Directories or files the fix may touch. Anything outside is scope creep."
+    },
+    "acceptance_criteria": {
+      "type": "string",
+      "description": "Plain words the Judge can check, e.g. 'the listed issue keys are absent from a fresh analysis of the child commit and the full test suite exits 0 on both parent and child'."
+    },
+    "selection_reason": { "type": "string" },
+    "max_attempts": { "type": "integer" }
+  }
+}

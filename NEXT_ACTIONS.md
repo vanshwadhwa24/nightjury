@@ -1,0 +1,61 @@
+# NEXT_ACTIONS.md
+
+Living document. Last updated: 16 Dec 2026, 17:35 IST.
+
+## The 00:01 sequence, in order
+
+1. **Repo**: create `nightjury` public on his GitHub (vanshwadhwa24), MIT licence, with a fresh repo-scoped PAT
+   minted in the browser and stored in the vault.
+2. **First commit**: `AGENTS.md` (the constitution), `README.md` skeleton, `LICENSE`, and the five living docs
+   (`STRATEGY.md`, `ARCHITECTURE.md`, `EXECUTION_LOG.md`, `WINNING_CHECKLIST.md`, `NEXT_ACTIONS.md`) copied from
+   `/downloads/nightjury-scratch/repo/`. First commit must be after 00:01 IST.
+3. **SonarQube Cloud**: sign up/import with his GitHub account, import `nightjury` and the `marked` fork, run the
+   first analysis, confirm the gate exists and passes on a real (if small) codebase.
+4. **Measure**: `/api/issues/search?componentKeys=<marked key>&resolved=false&ps=1` -> `total`, and the count by
+   type. Apply the decision rule in `/downloads/nightjury-scratch/measure/target-repos.md`.
+5. **Tirion wiring**: `tirion vortex setup --cloud eu --organization <org> --project <key> < token.txt`, then
+   `tirion vortex status --json` must exit 0.
+6. **Vertical slice**: one work item end to end — scout picks, surgeon writes via Tirion, patch-capture, policy
+   eval, anticheat, tests on parent+child, prosecutor, gate, receipt, release gate, ledger, report line.
+   Nothing widens until this passes once with real evidence.
+7. **Docs stay current**: EXECUTION_LOG.md gets a line per milestone with the actual command and result.
+
+## Blockers
+
+| Blocker | Owner | Fallback |
+|---|---|---|
+| Tirion model credential | main asked him 16 Dec 17:25 | free Google AI Studio key via his saved Google session; stop at any 2FA/consent |
+| Vortex availability on the free/OSS SonarQube plan | nobody yet; check after import | the Judge's own gate check via the Web API still works; only the in-writer loop is lost |
+| Real issue count for marked | needs the SonarQube import | decision rule already written |
+
+## Order of work after the slice (priority order from the brief)
+
+1. Core innovation and functional prototype (the slice above).
+2. Full end-to-end implementation (queue depth, 3 attempts, refusal-to-constraint).
+3. Persistent execution and crash recovery (kill -9 test in a scratch repo first, then on the real run).
+4. The six-hour unattended run (start it the first night it can plausibly survive).
+5. Tirion + SonarQube integration depth (Vortex inside the writer, gate as merge authority).
+6. Testing, reliability, quality gate on our own repo.
+7. Demo, README, submission.
+8. Differentiating extras (second target lane, social posts, morning report polish).
+
+## Handoff note for a successor agent
+
+If this agent expires mid-build: read `STRATEGY.md` for why, `ARCHITECTURE.md` for what, `EXECUTION_LOG.md` for
+where it actually got to, `WINNING_CHECKLIST.md` for what still has no evidence, and this file for the next
+action. The rule that matters most: nothing is marked done without a command output or a link.
+
+## Credential state (16 Dec, 20:17 IST)
+
+- Gemini key: `$HOME/.nightjury/gemini.key`, mode 600, 53 bytes, outside every repo. Verified with a real call:
+  `omega agents run ... --model google:gemini-3.1-flash-lite` answered "pong"; `tirion --prompt` answered
+  "pong" (9,172 input tokens, 1 model request).
+- Tirion wiring that works: `tirion auth set google < keyfile` (stored in Tirion's protected store), then
+  `TIRION_BUILD_PROVIDER_PROFILE=google tirion --prompt ... --build-base-model gemini-3.1-flash-lite`.
+  The environment variable alone does not work: the profile must name the credential source.
+- Omega wiring that works: `export GEMINI_API_KEY="$(cat $HOME/.nightjury/gemini.key)"` before every run.
+  `omega login google` alone is not enough for `omega agents run`.
+- The two AIza-format keys on the AI Studio page are dead (403 PERMISSION_DENIED on the service). The live key
+  is the new `AQ.*` format, created as "Gemini API Key 3" in the same project. Do not reuse an AIza string.
+- Groq: no key on this box yet. Create one on his existing Groq account (key name `nightshift-instinct` is
+  already taken by the other agent; name this one `nightjury-build`) before the first Groq-backed step.

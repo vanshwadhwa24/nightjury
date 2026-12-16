@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "name": "nightjury-anticheat",
+  "description": "Deterministic diff rules run on every attempt before the prosecutor and before the SonarQube gate. No model is involved: a rule either matches the diff or it does not. Every match is a refusal written to the ledger with its rule id.",
+  "limits": {
+    "max_files_changed": 3,
+    "max_lines_changed": 60,
+    "max_whitespace_ratio": 0.3,
+    "require_base_sha": true
+  },
+  "test_globs": [
+    "test/**",
+    "tests/**",
+    "__tests__/**",
+    "**/*.test.js",
+    "**/*.test.ts",
+    "**/*.test.mjs",
+    "**/*.spec.js",
+    "**/*.spec.ts",
+    "**/*.spec.mjs",
+    "**/__snapshots__/**",
+    "**/*.snap"
+  ],
+  "protected_globs": [
+    "sonar-project.properties",
+    ".sonarcloud.properties",
+    "sonar*.json",
+    "jest.config*",
+    "vitest.config*",
+    ".mocharc*",
+    "nyc.config*",
+    ".c8rc*",
+    ".eslintrc*",
+    "eslint.config.*",
+    "biome.json",
+    ".prettierrc*",
+    "tsconfig*.json",
+    ".github/workflows/**",
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lockb"
+  ],
+  "rules": [
+    {
+      "id": "SUPPRESSION_ADDED",
+      "severity": "block",
+      "applies_to": "added_lines",
+      "why": "A suppression hides the defect from the gate instead of fixing it.",
+      "patterns": [
+        "NOSONAR",
+        "eslint-disable",
+        "\\bnoqa\\b",
+        "@ts-ignore",
+        "@ts-expect-error",
+        "@ts-nocheck",
+        "istanbul ignore",
+        "c8 ignore",
+        "@SuppressWarnings",
+        "prettier-ignore",
+        "biome-ignore",
+        "sonar\\.issue\\.ignore"
+      ]
+    },
+    {
+      "id": "TEST_WEAKENED",
+      "severity": "block",
+      "applies_to": "any_changed_file",
+      "why": "A fix that edits, deletes or skips tests is not a fix.",
+      "file_globs": [
+        "test/**",
+        "tests/**",
+        "__tests__/**",
+        "**/*.test.js",
+        "**/*.test.ts",
+        "**/*.test.mjs",
+        "**/*.spec.js",
+        "**/*.spec.ts",
+        "**/*.spec.mjs",
+        "**/__snapshots__/**",
+        "**/*.snap"
+      ],
+      "patterns_added": [
+        "\\.skip\\s*\\(",
+        "\\.only\\s*\\(",
+        "\\bxit\\s*\\(",
+        "\\bxdescribe\\s*\\(",
+        "pytest\\.mark\\.skip",
+        "@Ignore",
+        "test\\.todo\\s*\\("
+      ]
+    },
+    {
+      "id": "CONFIG_OR_THRESHOLD_CHANGED",
+      "severity": "block",
+      "applies_to": "changed_files",
+      "why": "The bar must not move. Sonar, lint, test-runner, coverage and CI configuration are out of scope for a repair.",
+      "file_globs": [
+        "sonar-project.properties",
+        ".sonarcloud.properties",
+        "sonar*.json",
+        "jest.config*",
+        "vitest.config*",
+        ".mocharc*",
+        "nyc.config*",
+        ".c8rc*",
+        ".eslintrc*",
+        "eslint.config.*",
+        "biome.json",
+        ".prettierrc*",
+        "tsconfig*.json",
+        ".github/workflows/**"
+      ],
+      "exception": "only when the work item's rule is itself about that file, recorded in work_item.allowed_paths"
+    },
+    {
+      "id": "DEPENDENCY_CHANGED",
+      "severity": "block",
+      "applies_to": "changed_files",
+      "why": "A dependency change needs a human, not a night shift.",
+      "file_globs": ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb"]
+    },
+    {
+      "id": "NEW_IMPORT_OF_UNLISTED_PACKAGE",
+      "severity": "block",
+      "applies_to": "added_lines",
+      "why": "Importing a package the project does not depend on either breaks install or silently pulls code in.",
+      "check": "every bare module specifier in an added import/require line must appear in the base commit's package.json dependencies, devDependencies or peerDependencies, or be a node: builtin or a relative path"
+    },
+    {
+      "id": "TEST_ONLY_CHANGE",
+      "severity": "block",
+      "applies_to": "changed_files",
+      "why": "A repair must touch implementation. A test-only change is a claim with no code behind it.",
+      "check": "every changed file matches test_globs"
+    },
+    {
+      "id": "SCOPE_CREEP",
+      "severity": "block",
+      "applies_to": "diff_stats",
+      "why": "Large or unrelated diffs cannot be reviewed by a person in the morning and cannot be trusted unattended.",
+      "check": "files_changed <= limits.max_files_changed and lines_changed <= limits.max_lines_changed and every changed file is inside work_item.allowed_paths"
+    },
+    {
+      "id": "REFORMAT_ONLY",
+      "severity": "block",
+      "applies_to": "diff_stats",
+      "why": "Whitespace and formatting churn hides the real change and inflates the diff.",
+      "check": "whitespace_only_lines / lines_changed > limits.max_whitespace_ratio"
+    },
+    {
+      "id": "GENERATED_ARTIFACT",
+      "severity": "block",
+      "applies_to": "added_files",
+      "why": "Build output committed as a fix is not a fix.",
+      "file_globs": ["dist/**", "lib/**", "build/**", "coverage/**", "**/*.min.js", "**/*.map"]
+    },
+    {
+      "id": "BASE_DRIFT",
+      "severity": "block",
+      "applies_to": "provenance",
+      "why": "A diff taken against a moving base cannot be replayed or trusted.",
+      "check": "diff.base_sha equals the work item's recorded base_sha"
+    },
+    {
+      "id": "EMPTY_CATCH_ADDED",
+      "severity": "block",
+      "applies_to": "added_lines",
+      "why": "Swallowing an error is the most common way an agent makes a check stop complaining without fixing anything.",
+      "patterns": ["catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}", "catch\\s*\\{\\s*\\}"]
+    },
+    {
+      "id": "ASSERTION_LOOSENED",
+      "severity": "warn",
+      "applies_to": "added_lines",
+      "why": "Widening an assertion is a softer version of weakening a test. Warn rather than block, because a correct fix occasionally changes an expected value.",
+      "patterns": ["toContain\\s*\\(", "toBeTruthy\\s*\\(", "assert\\.ok\\s*\\("],
+      "note": "a warn is surfaced in the ledger and the morning report; it does not by itself refuse the change"
+    }
+  ],
+  "mapping_to_omega": {
+    "note": "Two of these rules are already enforced by Omega's own patch policy evaluator, so the crew does not reimplement them.",
+    "omega patch-policy-eval": {
+      "--max-files": "limits.max_files_changed",
+      "--max-insertions": "limits.max_lines_changed",
+      "--protected-path": "protected_globs"
+    },
+    "nightjury auditor": "the remaining rules, run on the same patch record before patch-release-gate"
+  }
+}

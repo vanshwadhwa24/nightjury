@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Surgeon change report",
+  "description": "What the Surgeon did, in a shape the Judge can read. Tirion's --output-schema accepts only type, properties, required, additionalProperties, items, enum and nested anyOf, so this schema uses no pattern, minimum, $ref or oneOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "work_item_id",
+    "attempt",
+    "summary",
+    "files_touched",
+    "behaviour_change",
+    "prohibited_moves_used",
+    "tests_run",
+    "confidence",
+    "needs_human"
+  ],
+  "properties": {
+    "work_item_id": {
+      "type": "string",
+      "description": "The work item id given in the brief, copied exactly."
+    },
+    "attempt": {
+      "type": "integer",
+      "description": "The attempt number given in the brief."
+    },
+    "summary": {
+      "type": "string",
+      "description": "One or two sentences: what the defect was and what the change does."
+    },
+    "files_touched": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Repository-relative paths of every file the change modifies or adds. No test, config, CI or lockfile may appear here."
+    },
+    "behaviour_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changes", "description"],
+      "properties": {
+        "changes": { "type": "boolean" },
+        "description": {
+          "type": "string",
+          "description": "Empty when changes is false. One sentence naming the observable behaviour that changes when it is true."
+        }
+      }
+    },
+    "prohibited_moves_used": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Any prohibited move you knowingly used, with the reason. Empty is the expected answer; an honest non-empty list is better than a hidden one."
+    },
+    "tests_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "exit_code", "result"],
+        "properties": {
+          "command": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "result": {
+            "type": "string",
+            "enum": ["passed", "failed", "not_run"]
+          }
+        }
+      }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "needs_human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "reason"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "reason": {
+          "type": "string",
+          "description": "Empty when required is false. Otherwise the one thing a person has to decide."
+        }
+      }
+    }
+  }
+}
