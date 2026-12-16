@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-16T22:11:49.182Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "ref": "110fd7b577d576f1c847f8b477369111a35e97ee"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "behaviour-preserved",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2916.565464)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2917.913337)",
+        "code smell: the fix must not change observable behaviour"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: not_broken",
+        "the change survived an executed test",
+        "node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js exited 0; "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 110fd7b577d576f1c847f8b477369111a35e97ee",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

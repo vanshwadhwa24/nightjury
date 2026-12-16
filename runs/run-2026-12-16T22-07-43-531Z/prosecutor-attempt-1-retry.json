@@ -1,0 +1,11 @@
+{
+  "outcome": "incomplete",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_4c58baf56cb7819f",
+  "costUsd": 0.018869,
+  "inputTokens": 178981,
+  "outputTokens": 633,
+  "exitCode": 1,
+  "error": " direct assignment to m.defaults.gfm:', m.defaults.gfm); console.log('marked.parse(\\\"## test\\\"):', m.marked.parse('## test')); })\"\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: incomplete after 1m 05s, 10 tool calls, 1 failed, 1 file, gemini-3.5-flash-lite, 178,981 input and 633 output tokens, $0.02, session sess_4c58baf56cb7819f\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 10 model requests available for this turn, continue it in the session with `tirion --resume sess_4c58baf56cb7819f`\n"
+}

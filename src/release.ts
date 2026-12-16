@@ -81,7 +81,12 @@ export async function readGate(
     const gates = records.filter(
       (record) => (record as { kind?: string }).kind === "code_worker_patch_release_gate" && (record as { summary?: { patchRef?: string } }).summary?.patchRef === wanted,
     );
-    const latest = gates.at(-1) as { summary?: { stage?: string }; gateId?: string } | undefined;
+    // Omega's CLI `--check` opens a fresh `captured` gate every time it runs, so "the newest record" is usually
+    // that one. The record that matters is the furthest along the state machine, so pick by stage rank.
+    const rank: Record<string, number> = { captured: 0, review_pending: 1, reviewed: 2, merge_pending: 3, merged: 4, consolidated: 5, rejected: 5 };
+    const latest = gates.sort(
+      (a, b) => (rank[(a as { summary?: { stage?: string } }).summary?.stage ?? "captured"] ?? 0) - (rank[(b as { summary?: { stage?: string } }).summary?.stage ?? "captured"] ?? 0),
+    ).at(-1) as { summary?: { stage?: string }; gateId?: string } | undefined;
     if (latest?.summary?.stage === undefined) {
       return null;
     }

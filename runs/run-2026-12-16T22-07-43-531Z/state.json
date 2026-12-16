@@ -1,0 +1,63 @@
+{
+  "runId": "run-2026-12-16T22-07-43-531Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21-a3",
+  "constraints": [
+    "Attempt 1 was refused: Omega release gate captured",
+    "Attempt 2 was refused: audit refused the change: REFORMAT_ONLY: 33% of changed lines are whitespace; SUPPRESSION_ADDED: // eslint-disable-next-line @typescript-eslint/no-unused-vars"
+  ],
+  "costUsd": 0.097592,
+  "tirionSessionId": "sess_a5b8f63d7aa794df",
+  "auditFindings": [
+    "REFORMAT_ONLY: 40% of changed lines are whitespace"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: REFORMAT_ONLY: 40% of changed lines are whitespace",
+  "commitSha": "f3dd80e34af231ed81b7189199125407d6e5b5e8",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2977.07397)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2973.303324)"
+  },
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "wrote nothing twice; A test at `test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` was written and executed to verify the change. \n\nRunning `npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` fails with exit code 1 due to a `SyntaxError`:\n`The requested module '../../lib/marked.esm.js' does not provide an export named '_defaults'`.\n\nThis proves the change is incomplete or broken because `_defaults` is not correctly exported in the bundled output.\n\nA test was written at `test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` to attempt to import and ",
+  "prosecutorTestExit": null
+}

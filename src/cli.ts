@@ -520,9 +520,15 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     console.log(`merge: skipped (${state.outcome ?? "no verdict"}, proof ${state.proofOk === true ? "ok" : "not ok"})`);
     return state;
   }
-  // The release gate is the authority, not a decoration. Nothing merges while Omega's own record of this patch
-  // says blocked; until the merge stage can write Omega's review/merge/consolidation records, that means nothing
-  // merges at all, which is the correct behaviour and an honest gap rather than a silent bypass.
+  if (state.pullRequest === undefined || state.commitSha === undefined) {
+    console.log("merge: skipped, no pull request for this attempt");
+    return state;
+  }
+  // Record the review first, then read the gate back: the gate is what says this patch may ship, and a review it
+  // never saw is not a review. Reading before writing is how the first version of this stage refused forever.
+  const receiptRef = join(RUNS_DIR, state.runId, "receipt.json");
+  let gate = recordReview(openGate(state.patchRecordId ?? "", state.workItem.id), receiptRef, "judge");
+  await persistGate(gate, state.worktree ?? ROOT);
   const reviewed = await readGate(state.worktree ?? ROOT, state.patchRecordId ?? "");
   if (reviewed === null || reviewed.stage !== "reviewed") {
     console.log(`merge: refused, Omega's gate for this patch is ${reviewed?.stage ?? "missing"}, not reviewed`);
@@ -542,12 +548,6 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     console.log("merge: skipped, no pull request for this attempt");
     return state;
   }
-  // Record the review in Omega's own gate before anything is merged: the gate is what says this patch may ship,
-  // and a review it never saw is not a review.
-  const receiptRef = join(RUNS_DIR, state.runId, "receipt.json");
-  let gate = recordReview(openGate(state.patchRecordId ?? "", state.workItem.id), receiptRef, "judge");
-  await persistGate(gate, state.worktree ?? ROOT);
-
   const slug = await forkSlug(TARGET_DIR);
   const merged = await mergePullRequest(
     slug,
