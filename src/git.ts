@@ -6,8 +6,8 @@
 
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { rm, symlink } from "node:fs/promises";
-import { join } from "node:path";
+import { appendFile, mkdir, readFile, rm, symlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -80,9 +80,33 @@ export async function createWorktree(repoDir: string, path: string, sha: string)
   if (added.exitCode !== 0) {
     throw new Error(`worktree add failed: ${added.stderr.slice(0, 400)}`);
   }
+  await excludeNoise(path);
   const modules = join(repoDir, "node_modules");
   if (existsSync(modules) && !existsSync(join(path, "node_modules"))) {
     await symlink(modules, join(path, "node_modules"), "dir");
+  }
+}
+
+/**
+ * Keep the crew's own scaffolding out of every diff in this worktree.
+ *
+ * `git reset -- ...` after staging was not enough for Omega's patch capture: capture reads `git diff HEAD`, which
+ * ignores the index, and it reported the installed `node_modules` symlink and the `.omega` store as part of the
+ * attempt. A patch carrying those is refused by Omega's policy as high risk before anyone looks at the real fix.
+ * `info/exclude` is per-worktree, so the fix stays inside the attempt and never touches the target repo's files.
+ */
+export async function excludeNoise(worktree: string): Promise<void> {
+  const resolved = await sh("git", ["rev-parse", "--git-path", "info/exclude"], worktree);
+  const path = resolved.stdout.trim();
+  if (resolved.exitCode !== 0 || path === "") {
+    return;
+  }
+  const target = path.startsWith("/") ? path : join(worktree, path);
+  await mkdir(dirname(target), { recursive: true });
+  const existing = existsSync(target) ? await readFile(target, "utf8") : "";
+  const wanted = ["node_modules", ".omega/", "final_report.json", "final.json"].filter((entry) => !existing.split("\n").includes(entry));
+  if (wanted.length > 0) {
+    await appendFile(target, `${existing.endsWith("\n") || existing === "" ? "" : "\n"}${wanted.join("\n")}\n`);
   }
 }
 
@@ -124,6 +148,16 @@ export async function unstageNoise(worktree: string): Promise<void> {
  */
 export async function resetSoft(worktree: string, baseSha: string): Promise<void> {
   await sh("git", ["reset", "--soft", baseSha], worktree);
+}
+
+/**
+ * Unstage everything while keeping the working tree, so the change is visible to tools that read
+ * `git diff` against HEAD. Omega's patch capture is exactly such a tool: with the attempt staged it
+ * reports an empty artifact (`method: git-working-tree`), and an empty patch then fails its own policy
+ * as high risk. Staging again afterwards leaves the later stages reading the same cached diff as before.
+ */
+export async function unstageAll(worktree: string, baseSha: string): Promise<void> {
+  await sh("git", ["reset", "-q", baseSha], worktree);
 }
 
 export async function diffAgainst(worktree: string, baseSha: string): Promise<string> {

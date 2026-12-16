@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { audit, auditIssueLine, matchesAny, parseDiff, refusalReason } from "./anticheat.ts";
-import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll } from "./git.ts";
+import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll, unstageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
@@ -149,6 +149,29 @@ function parseRunOptions(): Options {
   };
 }
 
+/**
+ * The commands that actually execute this target's tests.
+ *
+ * A fixed `npm run test:unit` was wrong for marked: its real suite is `test/specs`, and a spec-case reproduction
+ * added by the surgeon then ran in no command at all, so a red-on-parent/green-on-child proof was impossible to
+ * show even when the case was correct. The target's own `package.json` says which scripts exist; use those, and
+ * keep the explicit `--check` flags authoritative when they are given.
+ */
+async function resolveCheckCommands(repoDir: string, options: Options): Promise<readonly string[]> {
+  if (options.checkCommands.length > 0) {
+    return options.checkCommands;
+  }
+  const wanted = ["build:esbuild", "test:specs", "test:unit"];
+  let scripts: Record<string, string> = {};
+  try {
+    scripts = (JSON.parse(await readFile(join(repoDir, "package.json"), "utf8")) as { scripts?: Record<string, string> }).scripts ?? {};
+  } catch {
+    scripts = {};
+  }
+  const available = wanted.filter((name) => scripts[name] !== undefined).map((name) => `npm run ${name}`);
+  return available.length > 0 ? available : options.checkCommands;
+}
+
 async function stagePick(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
   const config = sonarConfig(await secret("sonar.token"));
   const issue = await pickIssue(config, options.issueKey);
@@ -234,7 +257,9 @@ async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
   if (result.verdict === "block") {
     return { ...state, auditFindings: findings, policyStatus: "blocked" };
   }
+  await unstageAll(worktree, state.baseSha);
   const patch = await capturePatch(worktree, state.baseSha);
+  await stageAll(worktree);
   const policyEval = await evaluatePatchPolicy(patch.recordId, {
     maxFiles: policy.limits.maxFilesChanged,
     maxInsertions: policy.limits.maxLinesChanged,
@@ -264,8 +289,10 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
   const repoDir = TARGET_DIR;
   const parentWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-parent`);
   await createWorktree(repoDir, parentWorktree, state.baseSha);
-  const parentRun = await runTests(parentWorktree, options.checkCommands);
-  const childRun = await runTests(state.worktree ?? "", options.checkCommands);
+  const checkCommands = await resolveCheckCommands(repoDir, options);
+  console.log(`checks: ${checkCommands.join(" and ")}`);
+  const parentRun = await runTests(parentWorktree, checkCommands);
+  const childRun = await runTests(state.worktree ?? "", checkCommands);
 
   const policy = await loadPolicy(join(ROOT, "rules", "anticheat.rules.json"));
   // For a BUG or a VULNERABILITY the proof is a reproduction: a new test that fails on the parent and passes on the
@@ -284,8 +311,8 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
         await mkdir(join(parentWorktree, file, ".."), { recursive: true });
         await copyFile(join(state.worktree ?? "", file), join(parentWorktree, file));
       }
-      const onParent = await runTests(parentWorktree, options.checkCommands);
-      const onChild = await runTests(state.worktree ?? "", options.checkCommands);
+      const onParent = await runTests(parentWorktree, checkCommands);
+      const onChild = await runTests(state.worktree ?? "", checkCommands);
       reproduction = { files: [...addedTests], parentExit: onParent.exitCode, childExit: onChild.exitCode };
       console.log(
         `reproduction: the suite with the new test exited ${onParent.exitCode} on the parent and ${onChild.exitCode} on the change`,
@@ -343,72 +370,105 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   let verdict: RunState["prosecutorVerdict"];
   let testExit: number | null = null;
   let testDetail = "";
+  let extraCost = 0;
+  const brief = await prosecutorPrompt({
+    root: ROOT,
+    workItem: state.workItem,
+    attempt: state.attempt,
+    surgeonClaim: `attempt ${state.attempt}, session ${state.tirionSessionId ?? "unknown"}`,
+    diffSummary: diff.slice(0, 3000),
+  });
+
+  /**
+   * Run what a prosecutor session wrote, and say what it proves.
+   *
+   * `null` means the session produced no executable test, which is not a verdict: a fixture, a `.html` spec case
+   * or a note is not a refutation until something runs it. The caller decides whether that earns a retry.
+   */
+  const evaluate = async (files: readonly string[], label: string) => {
+    const tests = files.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+    if (tests.length === 0) {
+      return { verdict: null, testExit: null as number | null, testDetail: `${label} wrote ${files.join(",") || "nothing"} but no executable test file` };
+    }
+    const onChild = await sh("node", ["--test", ...tests], prosecutorWorktree);
+    if (onChild.exitCode === 0) {
+      return { verdict: "not_broken" as const, testExit: 0, testDetail: `${label}: node --test ${tests.join(" ")} exited 0 on the change` };
+    }
+    // A failing test is only a refutation if it PASSES on the parent commit. If it fails there too, the test is
+    // broken - it does not run, or it asserts something that was never true - and a broken test refutes nothing.
+    // Without this check a prosecutor could refuse any change at all by writing a test that simply does not work.
+    const parentWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-parent`);
+    await createWorktree(TARGET_DIR, parentWorktree, state.baseSha);
+    for (const file of tests) {
+      await mkdir(join(parentWorktree, file, ".."), { recursive: true });
+      await copyFile(join(prosecutorWorktree, file), join(parentWorktree, file));
+    }
+    const onParent = await sh("node", ["--test", ...tests], parentWorktree);
+    if (onParent.exitCode === 0) {
+      return {
+        verdict: "broken" as const,
+        testExit: onChild.exitCode,
+        testDetail: `${label}: refutation: node --test exited 0 on the parent and ${onChild.exitCode} on the change`,
+      };
+    }
+    return {
+      verdict: "inconclusive" as const,
+      testExit: onChild.exitCode,
+      testDetail: `${label}: broken test, not a refutation: node --test exited ${onParent.exitCode} on the parent too (${onChild.exitCode} on the change)`,
+    };
+  };
+
+  /** One more session, with the contract spelled out. Writing nothing or writing the wrong kind of file is a failure of the job, not an answer. */
+  const retry = async (why: string) => {
+    const second = await runTirion({
+      model: process.env.PROSECUTOR_MODEL ?? "gemini-3.5-flash-lite",
+      workdir: prosecutorWorktree,
+      prompt: `${brief}\n\n## Reminder: ${why}`,
+      timeoutSeconds: 300,
+      maxModelRequests: 10,
+    });
+    await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(second, null, 2), "utf8");
+    extraCost += second.costUsd;
+    const files = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
+    const refusal = /NO_REFUTATION:\s*(.+)/.exec(second.finalText);
+    const result = await evaluate(files, "retry");
+    if (result.verdict !== null) {
+      return result;
+    }
+    if (refusal?.[1] !== undefined) {
+      return { verdict: "no_refutation" as const, testExit: null, testDetail: `retry: no_refutation: ${refusal[1].trim().slice(0, 240)}` };
+    }
+    return { verdict: "inconclusive" as const, testExit: null, testDetail: `${result.testDetail} (second session)` };
+  };
+
   const noRefutation = /NO_REFUTATION:\s*(.+)/.exec(run.finalText);
+  const first = await evaluate(added, "attempt");
   if (added.length === 0 && noRefutation?.[1] !== undefined) {
     // "I could not construct a refutation, and here is why" is a different claim from "the change survived my
     // test". Both refuse the item; only one of them is evidence about the change.
     verdict = "no_refutation";
     testDetail = `no_refutation: ${noRefutation[1].trim().slice(0, 240)}`;
-  } else if (added.length === 0) {
-    // One retry with an explicit reminder: writing nothing is a failure of the prosecutor's job, not an answer.
-    // A second empty run is `inconclusive` and the item parks, which is the honest end of it.
-    const retry = await runTirion({
-      model: process.env.PROSECUTOR_MODEL ?? "gemini-3.5-flash-lite",
-      workdir: prosecutorWorktree,
-      prompt: `${await prosecutorPrompt({
-        root: ROOT,
-        workItem: state.workItem,
-        attempt: state.attempt,
-        surgeonClaim: `attempt ${state.attempt}, session ${state.tirionSessionId ?? "unknown"}`,
-        diffSummary: diff.slice(0, 3000),
-      })}\n\n## Reminder: you produced no answer\n\nYour last run wrote no test and no verdict. Writing nothing is a failure of this job. Either write and run the failing test at test/prosecution/${state.workItem.id}.test.js, or end with exactly one line: NO_REFUTATION: <what you tried and why no test can refute this change>.`,
-      timeoutSeconds: 300,
-      maxModelRequests: 10,
-    });
-    await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(retry, null, 2), "utf8");
-    const retryFiles = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
-    const retryTests = retryFiles.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
-    const retryNoRefutation = /NO_REFUTATION:\s*(.+)/.exec(retry.finalText);
-    if (retryTests.length > 0) {
-      const run2 = await sh("node", ["--test", ...retryTests], prosecutorWorktree);
-      testExit = run2.exitCode;
-      verdict = run2.exitCode === 0 ? "not_broken" : "broken";
-      testDetail = `retry: node --test ${retryTests.join(" ")} exited ${run2.exitCode}`;
-    } else if (retryNoRefutation?.[1] !== undefined) {
-      verdict = "no_refutation";
-      testDetail = `retry: no_refutation: ${retryNoRefutation[1].trim().slice(0, 240)}`;
-    } else {
-      verdict = "inconclusive";
-      testDetail = "wrote nothing twice";
-    }
-  } else if (tests.length === 0) {
-    verdict = "inconclusive";
-    testDetail = `wrote ${added.join(",")} but no executable test file`;
+  } else if (first.verdict === null) {
+    // Writing nothing, or writing a fixture nothing executes, is a failure of the prosecutor's job, not an
+    // answer. One retry with the contract spelled out; a second failure parks the item as inconclusive, which
+    // is the honest end of it.
+    const second = await retry(
+      [
+        "your last run produced no executable test.",
+        `Write the failing test as a new file at test/prosecution/${state.workItem.id}.test.js, in plain Node`,
+        "test style (`node:test` + `node:assert/strict`, requiring the built library from `lib/`), and run it with",
+        "`node --test test/prosecution/...`. A `.html` or `.md` fixture, a spec case, or a note is not a test:",
+        "nothing executes it and the crew cannot tell a real refutation from a file. If no test can refute this",
+        "change, end with exactly one line: NO_REFUTATION: <what you tried and why no test can refute it>.",
+      ].join(" "),
+    );
+    verdict = second.verdict;
+    testExit = second.testExit;
+    testDetail = second.testDetail;
   } else {
-    const run1 = await sh("node", ["--test", ...tests], prosecutorWorktree);
-    testExit = run1.exitCode;
-    if (run1.exitCode === 0) {
-      verdict = "not_broken";
-      testDetail = `node --test ${tests.join(" ")} exited 0 on the change`;
-    } else {
-      // A failing test is only a refutation if it PASSES on the parent commit. If it fails there too, the test is
-      // broken - it does not run, or it asserts something that was never true - and a broken test refutes nothing.
-      // Without this check a prosecutor could refuse any change at all by writing a test that simply does not work.
-      const parentWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-parent`);
-      await createWorktree(TARGET_DIR, parentWorktree, state.baseSha);
-      for (const file of tests) {
-        await mkdir(join(parentWorktree, file, ".."), { recursive: true });
-        await copyFile(join(prosecutorWorktree, file), join(parentWorktree, file));
-      }
-      const onParent = await sh("node", ["--test", ...tests], parentWorktree);
-      if (onParent.exitCode === 0) {
-        verdict = "broken";
-        testDetail = `refutation: node --test exited 0 on the parent and ${run1.exitCode} on the change`;
-      } else {
-        verdict = "inconclusive";
-        testDetail = `broken test, not a refutation: node --test exited ${onParent.exitCode} on the parent too (${run1.exitCode} on the change)`;
-      }
-    }
+    verdict = first.verdict;
+    testExit = first.testExit;
+    testDetail = first.testDetail;
   }
   console.log(`prosecutor: ${verdict} files=${added.join(",") || "none"} ${testDetail}`);
   await ledger.append({
@@ -426,7 +486,7 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     prosecutorVerdict: verdict,
     prosecutorDetail: testDetail === "" ? run.finalText : `${testDetail}; ${run.finalText.slice(0, 600)}`,
     prosecutorTestExit: testExit,
-    costUsd: (state.costUsd ?? 0) + run.costUsd,
+    costUsd: (state.costUsd ?? 0) + run.costUsd + extraCost,
   };
 }
 
