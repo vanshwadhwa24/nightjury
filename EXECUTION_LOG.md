@@ -410,3 +410,10 @@ Still open from the audit: the multi-item driver and the Omega agent runtime (th
 prosecutor counting any non-zero exit as a refutation instead of demanding red-on-parent and green-on-child, and
 one commit message (`daa41a3`) that claimed more than the ledger says. The last one cannot be un-written; the
 correction is in this log and in the ledger, which is the record that counts.
+
+### Note on commit `daa41a3`
+
+Its message says "the first item the crew fixed and landed on its own". The ledger for that run says the judge
+promoted and the release gate blocked; the verify stage added afterwards says the issue was still open. The
+message overstates what happened, it is in the history, and the correction is this note and the ledger. No later
+commit message in this repository claims a fix that the ledger does not show.
