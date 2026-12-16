@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T22:39:47.724Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-lib-utils-js-111",
+    "ref": "6e28147233c879b8373d9a06e3ecbe500ba4b863"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "behaviour-preserved",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm test exit 0 (  1290 passing (3s))",
+        "child suite: npm test exit 0 (  1290 passing (3s))",
+        "code smell: the fix must not change observable behaviour"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: I tried testing non-numeric and NaN quality values like 'q=abc', but Number.parseFloat('abc') evaluates to NaN just like parseFloat('abc') did, so no test can refute this change.; NO_REFUTATION: I tried testing non-numeric and NaN quality values like 'q=abc', but Number.parseFloat('ab"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: NONE",
+        "analysed commit: unknown (attempt is 6e28147233c879b8373d9a06e3ecbe500ba4b863)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

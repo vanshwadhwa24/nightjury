@@ -1,0 +1,11 @@
+{
+  "outcome": "completed",
+  "finalText": "{\n  \"file\": \"lib/utils.js\",\n  \"line\": 111,\n  \"behaviour_change\": null,\n  \"tests_run\": {\n    \"command\": \"npm test\",\n    \"exit_code\": 0,\n    \"passed\": true\n  }\n}",
+  "structuredOutput": null,
+  "sessionId": "sess_fd5f222f05d8467a",
+  "costUsd": 0.007085,
+  "inputTokens": 38831,
+  "outputTokens": 207,
+  "exitCode": 0,
+  "error": null
+}

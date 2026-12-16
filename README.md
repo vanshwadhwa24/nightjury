@@ -10,6 +10,23 @@ Built for the [WeMakeDevs Night Shift 2026](https://www.wemakedevs.org/hackathon
 Tirion (Sonar's coding agent) as the writer, Omega (Future AGI) as the durable runtime, and SonarQube Cloud as the
 only authority allowed to merge.
 
+
+## How to run it
+
+Three entry points, and only the first one starts a night:
+
+| Command | What it is |
+|---|---|
+| `npm run night:loop` | **Starts a night.** `src/night.ts`: a lease, a time budget, a resumable queue across both targets, a daily model budget, a pacer, and `runs/night-shift.log`. This is the six-hour run. |
+| `npm run night:workflow` | One item as an Omega workflow (`src/workflow-run.ts`): named roles, checkpoints, tool journal. Use it to watch the orchestration; it does not own the clock. |
+| `npm run night` | One item, end to end, in the plain stage runner (`src/cli.ts --until=verify`). Use it to debug a single stage. |
+
+Before either of the first two: `npm ci`, and a `.nightjury/` directory in `$HOME` with `gemini.key`, `gh.token` and
+`sonar.token` (mode 600). Then `npm run night:loop -- --minutes 360`.
+
+The workflow's promotion path is proven by `node scripts/probe-workflow.mjs`, which runs the real graph on Omega's
+runner with stub tools and fails if `publish`, `merge` or `verify` never execute.
+
 ## The four checks
 
 | Check | Who does it | What it proves |

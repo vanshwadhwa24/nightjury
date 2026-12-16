@@ -60,6 +60,25 @@ async function runStageStage(runId: string, until: string): Promise<StageResult>
   });
 }
 
+/** The judge's node reports `promoted`, because the edges out of it are conditioned on that value. */
+function judgeTool(): ToolDefinition {
+  return {
+    name: "nightjury.judge",
+    description: "Judge: the four checks. Returns { promoted } for the edges that follow.",
+    inputSchema: { type: "object", properties: {} },
+    execute: async () => {
+      const result = await runStageStage(currentRunId, "judge");
+      const promoted = /judge: promote/.test(result.output);
+      await appendFile(
+        CHECKPOINTS,
+        `${JSON.stringify({ at: new Date().toISOString(), node: "nightjury.judge", runId: currentRunId, promoted })}\n`,
+        "utf8",
+      );
+      return { ok: result.ok, promoted, runId: currentRunId, output: result.output };
+    },
+  };
+}
+
 function stageTool(name: string, until: string, description: string): ToolDefinition {
   return {
     name,
@@ -111,6 +130,7 @@ async function main(): Promise<void> {
   for (const tool of [
     stageTool("nightjury.surgeon", "surgeon", "Surgeon: one Tirion session making the smallest change."),
     stageTool("nightjury.prosecutor", "prosecutor", "Prosecutor: one Tirion session trying to break the change."),
+    judgeTool(),
     stageTool("nightjury.audit", "audit", "Auditor: anti-cheat rules, patch capture, Omega policy evaluation."),
     stageTool("nightjury.publish", "publish", "Publisher: push the attempt, open the pull request, wait for analysis."),
     stageTool("nightjury.merge", "merge", "Merger: Omega release gate at reviewed, then merge and record."),

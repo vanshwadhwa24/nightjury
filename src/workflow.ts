@@ -13,6 +13,11 @@
  *   scout -> surgeon -> auditor -> prosecutor -> judge -> publisher -> merger -> verifier
  *                          \-> refuse (edge back to surgeon with the constraint)
  *
+ * A tool node's output reaches an edge condition as `output.content.<field>`: the node's result is wrapped in
+ * `{ ok, content }` by the runner. An earlier version used `output.<field>`, which never matched, so the fallback
+ * edge always fired and a promoted item looped the surgeon three times and reported success without publishing
+ * anything. `scripts/probe-workflow.mjs` runs the graph with stubs and fails if the promotion path is unreachable.
+ *
  * The refusal edge is the point of the graph: an auditor or prosecutor refusal does not end the item, it goes
  * back to the surgeon carrying the reason, which is exactly what the Node driver does today.
  */
@@ -32,7 +37,7 @@ export const NIGHTJURY_WORKFLOW: AgentWorkflow = {
     { id: "surgeon", kind: "tool", label: "Surgeon", description: "One Tirion session: the smallest change that addresses the reported line.", config: { tool: "nightjury.surgeon" } },
     { id: "auditor", kind: "tool", label: "Auditor", description: "Anti-cheat rules, patch capture, Omega policy evaluation.", config: { tool: "nightjury.audit" } },
     { id: "prosecutor", kind: "tool", label: "Prosecutor", description: "One Tirion session: try to break the change with a test, or say in one line why it cannot.", config: { tool: "nightjury.prosecutor" } },
-    { id: "judge", kind: "decision", label: "Judge", description: "Four checks: audit, reproduction, prosecution, gate bound to the analysed commit.", config: { inputFrom: "state" } },
+    { id: "judge", kind: "tool", label: "Judge", description: "Four checks: audit, reproduction, prosecution, gate bound to the analysed commit. Returns { promoted } as its output.", config: { tool: "nightjury.judge" } },
     { id: "publisher", kind: "tool", label: "Publisher", description: "Push the attempt, open the pull request, wait for SonarQube to analyse that commit.", config: { tool: "nightjury.publish" } },
     { id: "merger", kind: "tool", label: "Merger", description: "Omega's release gate must be at reviewed; then merge and record merge and consolidation.", config: { tool: "nightjury.merge" } },
     { id: "verifier", kind: "tool", label: "Verifier", description: "Did the issue actually close on an analysis containing the merge?", config: { tool: "nightjury.verify" } },
@@ -42,14 +47,14 @@ export const NIGHTJURY_WORKFLOW: AgentWorkflow = {
     { id: "e1", source: "scout", target: "surgeon", kind: "next" },
     { id: "e2", source: "surgeon", target: "auditor", kind: "next" },
     { id: "e3", source: "auditor", target: "prosecutor", kind: "next" },
-    { id: "e4", source: "auditor", target: "refuse", kind: "branch", condition: { path: "output.verdict", equals: "block" } },
+    { id: "e4", source: "auditor", target: "refuse", kind: "branch", condition: { path: "output.content.verdict", equals: "block" } },
     { id: "e5", source: "prosecutor", target: "judge", kind: "next" },
-    { id: "e6", source: "judge", target: "publisher", kind: "branch", condition: { path: "output.promoted", equals: true } },
+    { id: "e6", source: "judge", target: "publisher", kind: "branch", condition: { path: "output.content.promoted", equals: true } },
     { id: "e7", source: "judge", target: "refuse", kind: "fallback" },
     { id: "e8", source: "publisher", target: "merger", kind: "next" },
     { id: "e9", source: "merger", target: "verifier", kind: "next" },
-    { id: "e10", source: "verifier", target: "refuse", kind: "fallback" },
-    { id: "e11", source: "refuse", target: "surgeon", kind: "next", loop: { maxPasses: 3, until: { path: "output.verdict", equals: "closed" } } },
+    { id: "e10", source: "verifier", target: "refuse", kind: "branch", condition: { path: "output.content.closed", equals: false } },
+    { id: "e11", source: "refuse", target: "surgeon", kind: "next", loop: { maxPasses: 3, until: { path: "output.content.closed", equals: true } } },
   ],
   metadata: {
     roles: ["scout", "surgeon", "auditor", "prosecutor", "judge", "publisher", "merger", "verifier"],

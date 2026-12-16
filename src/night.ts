@@ -29,6 +29,38 @@ const QUEUE = join(STATE_DIR, "night-queue.json");
 const LOCK = join(STATE_DIR, "night.lock");
 const LOG = join(RUNS_DIR, "night-shift.log");
 
+const BUDGET = join(STATE_DIR, "model-budget.json");
+/** Measured on 17 Dec: 12-16 Tirion calls per item, plus one prosecutor retry. */
+const ESTIMATE_CALLS_PER_ITEM = 18;
+
+interface ModelBudget {
+  day: string;
+  cap: number;
+  remaining: number;
+}
+
+/** The day's model budget, reset at local midnight. Persisted, because a restart must not re-spend it. */
+async function readBudget(): Promise<ModelBudget> {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const stored = JSON.parse(await readFile(BUDGET, "utf8")) as ModelBudget;
+    if (stored.day === today) {
+      return stored;
+    }
+  } catch {
+    // no budget file yet
+  }
+  const fresh: ModelBudget = { day: today, cap: Number(process.env.MODEL_DAILY_CAP ?? 400), remaining: Number(process.env.MODEL_DAILY_CAP ?? 400) };
+  await writeFile(BUDGET, JSON.stringify(fresh, null, 2), "utf8");
+  return fresh;
+}
+
+async function spendBudget(calls: number): Promise<void> {
+  const budget = await readBudget();
+  budget.remaining = Math.max(0, budget.remaining - calls);
+  await writeFile(BUDGET, JSON.stringify(budget, null, 2), "utf8");
+}
+
 interface NightState {
   startedAt: string;
   deadline: string;
@@ -52,7 +84,9 @@ async function fillQueue(state: NightState): Promise<void> {
       continue;
     }
     const path = issue.component.split(":").at(-1) ?? "";
-    if (path.startsWith("test/") || !path.endsWith(".ts")) {
+    // Any source file, in any of the languages these targets are written in: express is JavaScript, marked is
+    // TypeScript, and a .ts-only filter silently emptied the queue on the second target.
+    if (path.startsWith("test/") || !/\.(ts|js|mjs|cjs)$/.test(path)) {
       continue;
     }
     state.queue.push(issue.key);
@@ -188,14 +222,32 @@ async function main(): Promise<void> {
   let processed = 0;
   try {
     while (Date.now() < deadline && processed < maxItems) {
-      const issueKey = state.queue.shift();
+      let issueKey = state.queue.shift();
       if (issueKey === undefined) {
-        await log("queue empty; stopping");
+        // The time budget is the stop condition, not an empty queue: refill and keep going while there is time.
+        await fillQueue(state);
+        await saveQueue(state);
+        issueKey = state.queue.shift();
+        if (issueKey === undefined) {
+          await log("no further items available on this target; stopping");
+          break;
+        }
+      }
+      // A daily model budget, because the free tier is 500 requests a day per model and a night that ignores it
+      // dies at 03:00 with nothing to show. The estimate per item is the measured 12-16 calls plus one retry.
+      const budget = await readBudget();
+      if (budget.remaining < ESTIMATE_CALLS_PER_ITEM) {
+        await log(`model budget exhausted (${budget.remaining} calls left of ${budget.cap}); stopping`);
         break;
       }
       await heartbeat();
       await log(`item ${issueKey} starts`);
       const result = await runItem(issueKey);
+      await spendBudget(ESTIMATE_CALLS_PER_ITEM);
+      if (result.outcome === "rate_limited") {
+        await log("rate limited; backing off 15 minutes before the next item");
+        await new Promise((resolve) => setTimeout(resolve, 15 * 60 * 1000));
+      }
       processed += 1;
       state.done.push({ issueKey, outcome: result.outcome, closed: result.closed, at: new Date().toISOString() });
       await saveQueue(state);

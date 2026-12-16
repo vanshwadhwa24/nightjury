@@ -1,0 +1,11 @@
+{
+  "outcome": "completed",
+  "finalText": "NO_REFUTATION: I tried testing non-numeric and NaN quality values like 'q=abc', but Number.parseFloat('abc') evaluates to NaN just like parseFloat('abc') did, so no test can refute this change.",
+  "structuredOutput": null,
+  "sessionId": "sess_86a849191fc6cf08",
+  "costUsd": 0.012562,
+  "inputTokens": 94600,
+  "outputTokens": 532,
+  "exitCode": 0,
+  "error": null
+}
