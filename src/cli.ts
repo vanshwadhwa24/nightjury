@@ -10,7 +10,7 @@
  * Resume:   node src/cli.ts --run <run-id> --until=judge
  */
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -351,8 +351,28 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   } else {
     const run1 = await sh("node", ["--test", ...tests], prosecutorWorktree);
     testExit = run1.exitCode;
-    verdict = run1.exitCode === 0 ? "not_broken" : "broken";
-    testDetail = `node --test ${tests.join(" ")} exited ${run1.exitCode}`;
+    if (run1.exitCode === 0) {
+      verdict = "not_broken";
+      testDetail = `node --test ${tests.join(" ")} exited 0 on the change`;
+    } else {
+      // A failing test is only a refutation if it PASSES on the parent commit. If it fails there too, the test is
+      // broken - it does not run, or it asserts something that was never true - and a broken test refutes nothing.
+      // Without this check a prosecutor could refuse any change at all by writing a test that simply does not work.
+      const parentWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-parent`);
+      await createWorktree(TARGET_DIR, parentWorktree, state.baseSha);
+      for (const file of tests) {
+        await mkdir(join(parentWorktree, file, ".."), { recursive: true });
+        await copyFile(join(prosecutorWorktree, file), join(parentWorktree, file));
+      }
+      const onParent = await sh("node", ["--test", ...tests], parentWorktree);
+      if (onParent.exitCode === 0) {
+        verdict = "broken";
+        testDetail = `refutation: node --test exited 0 on the parent and ${run1.exitCode} on the change`;
+      } else {
+        verdict = "inconclusive";
+        testDetail = `broken test, not a refutation: node --test exited ${onParent.exitCode} on the parent too (${run1.exitCode} on the change)`;
+      }
+    }
   }
   console.log(`prosecutor: ${verdict} files=${added.join(",") || "none"} ${testDetail}`);
   await ledger.append({
