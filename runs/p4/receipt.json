@@ -1,0 +1,51 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T19:31:56.361Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s5850-src-rules-ts-131",
+    "ref": "59e0a46c5bdd8b82c4dc1dad30c5f73bc81d98ca"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2937.967419)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2916.856174)",
+        "defect class: BUG"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "warning",
+      "assertions": [
+        "verdict: inconclusive",
+        ""
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: NONE",
+        "NONE is not a pass"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

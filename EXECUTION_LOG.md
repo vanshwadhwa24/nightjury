@@ -129,3 +129,32 @@ $0.0569.
    the capture JSON is wrong and needs reading from the real object; cosmetic for now, since the policy eval and
    the diff are independent.
 5. **marked's default branch is `master`, not `main`.** The base ref now resolves `origin/HEAD`.
+
+## 17 Dec, 00:58–01:10 IST — the fork push, the isolated prosecutor, and what the gate really says
+
+**The PAT, fixed the way the brief said to fix it.** The existing token's repository selection would not save,
+so a fresh fine-grained token (`nightjury-build-2`, 30 days, expires 16 Jan 2027) was minted with both
+`nightjury` and `marked` selected at creation: Contents read-write, Pull requests read-write, Workflows
+read-write, Metadata read-only. One attempt was spent on the edit page, as instructed, and no more.
+
+**The attempt now reaches the fork.** `59e0a46` is pushed as `night/typescript-s5850-attempt-1` on
+`vanshwadhwa24/marked`, and pull request #1 is open against `master`:
+https://github.com/vanshwadhwa24/marked/pull/1
+
+**The prosecutor's worktree fix is now exercised, and it holds.** Re-running only the prosecutor stage (with the
+surgeon's worktree left untouched at `49674be`) put the prosecutor's own commit `3a8fd8ea` in its own worktree
+at `state/worktrees/typescript-s5850-src-rules-ts-131-prosecution`, writing
+`test/prosecution/typescript-s5850-src-rules-ts-131.{md,html}`. The attempt's worktree did not move. Verdict:
+`broken`. So the first attempt really does fail the issue, and the refusal was not an artefact of the shared
+worktree.
+
+**The gate answers `NONE`, and that is now a documented decision rather than a hole.** A push to a branch and an
+open pull request both leave `project_status` at `NONE` with zero conditions; the only analysis SonarQube holds
+for `vanshwadhwa24_marked` is the import-time analysis of `master` at `6821a853` (16 Dec 18:41 UTC). Two facts
+follow: the free plan gives no Vortex, and it gives no branch/PR analysis for this fork without CI of our own.
+`ARCHITECTURE.md` now carries both: the Judge reads the Web API, `NONE` is never a pass, and an unanalysed
+revision yields `gate_missing` -> `needs_human`, never a promotion.
+
+**One operational bug worth remembering.** The headless runs need `~/.local/bin` on `PATH`; without it the
+Tirion spawn fails with exit 1 and an empty stderr, which reads like a model failure and is not one. The
+orchestrator should set the path itself instead of inheriting it from the shell.
