@@ -89,7 +89,7 @@ export async function stageAll(worktree: string): Promise<void> {
  * and works.
  */
 export async function unstageNoise(worktree: string): Promise<void> {
-  await sh("git", ["reset", "-q", "--", "node_modules", ".omega", "final_report.json"], worktree);
+  await sh("git", ["reset", "-q", "--", "node_modules", ".omega", "final_report.json", "final.json"], worktree);
 }
 
 /**

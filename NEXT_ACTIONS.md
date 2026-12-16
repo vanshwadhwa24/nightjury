@@ -2,6 +2,18 @@
 
 Living document. Last updated: 17 Dec 2026, 01:58 IST.
 
+## The finding that should shape the next run (17 Dec, 02:30 IST)
+
+Three attempts on `typescript-s5850-src-rules-ts-131` merged changes and closed nothing. The pipeline refused,
+retried and verified correctly every time; the surgeon model could not do the fix. Before the six-hour run:
+
+1. Pick volume items (`Web:InputWithoutLabelCheck`, 44 open) rather than regex-precedence ones, and measure the
+   close rate per rule.
+2. Put SonarQube's rule description and the previous attempt's diff into the retry constraint, not only the
+   refusal sentence.
+3. Measure a second surgeon model on the same item; if the lite model cannot close even the mechanical items, the
+   night produces refusals rather than fixes.
+
 ## Resume here (17 Dec, 01:58 IST)
 
 Run `run-2026-12-16T20-20-00-985Z` is mid-flight at **attempt 2**, commit `685ed42e`, completed through `tests`.

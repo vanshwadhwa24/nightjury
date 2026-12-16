@@ -317,3 +317,33 @@ this project is supposed to catch, caught twice by the same stage.
 SonarQube message as the constraint for the next attempt, so attempt 3 starts knowing that the previous change
 did not close it and what the rule actually wants. The retry condition covers `--until=verify` as well as
 `--until=judge`.
+
+## 17 Dec, 02:20–02:30 IST — three attempts, three merges, zero closed issues
+
+The 3-attempt run (`--issue AaKAKUkC5YKgPPERkDNU --until=verify`, `MAX_ATTEMPTS=3`) produced:
+
+| attempt | what the surgeon changed | prosecutor | merged | issue after |
+|---|---|---|---|---|
+| 1 | a different regex (`gfmTable`), not line 131 | - | no | refused by `ISSUE_LINE_UNTOUCHED` |
+| 1 (retry) | nothing (empty diff) | - | no | refused by `EMPTY_DIFF` |
+| 2 | line 131, `{3,}$` -> `{3,}` | not_broken | `f2c05926`, PR #5 | still OPEN |
+| 3 | line 131 again | inconclusive | not merged | still OPEN |
+
+Every stage behaved correctly: the audit refused the wrong-file and empty changes, the retry carried each refusal
+into the next attempt, the prosecutor's test was executed, the gate was read on the analysed commit, and verify
+told the truth at the end. The pipeline is doing its job. The surgeon is not: `gemini-3.1-flash-lite` produces
+plausible-looking edits that do not satisfy S5850's requirement (group the alternation so the precedence is
+explicit), and three attempts did not converge.
+
+That is a capability finding, not a bug, and it changes the target strategy rather than the architecture:
+
+- S5850 (regex operator precedence) is at the hard end of the 116 issues. The volume items
+  (`Web:InputWithoutLabelCheck`, 44 of them) are mechanical by comparison.
+- The constraint text for a retry should carry SonarQube's own rule description and the previous diff, not just
+  the refusal sentence, so the next attempt can see what was already tried.
+- A stronger model for surgery, or a second surgeon model tried after the first two refusals, is worth measuring
+  against this same item before the six-hour run.
+
+Three NightJury commits are on the fork's master (`5c4cf350`, `05f6b540`, `f2c05926`) and none of them closed the
+issue. They are behaviour-preserving in the parts the suite covers, the suites are green on master, and no ledger
+entry, receipt or log claims otherwise.

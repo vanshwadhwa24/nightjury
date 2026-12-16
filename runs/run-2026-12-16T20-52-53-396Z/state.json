@@ -1,0 +1,73 @@
+{
+  "runId": "run-2026-12-16T20-52-53-396Z",
+  "workItem": {
+    "id": "typescript-s5850-src-rules-ts-131",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNU"
+    ],
+    "ruleKey": "typescript:S5850",
+    "ruleName": "typescript:S5850",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "131",
+    "issueMessage": "Group parts of the regex together to make the intended operator precedence explicit.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 3,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a3",
+  "constraints": [
+    "Attempt 1 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it",
+    "Attempt 2 was merged but issue AaKAKUkC5YKgPPERkDNU is still OPEN. SonarQube says: Group parts of the regex together to make the intended operator precedence explicit.. The previous change did not close it; do not repeat it.",
+    "Attempt 2 was refused: issue AaKAKUkC5YKgPPERkDNU is still OPEN after the merged attempt f2c05926: the change did not close it"
+  ],
+  "costUsd": 0.140875,
+  "outcome": "parked",
+  "tirionSessionId": "sess_0bade97e54698e95",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-03f4cf72c1e5fac2",
+  "commitSha": "5dab35d984f06465c6d5dd32769bc1457f1a855e",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2896.159945)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2888.429728)"
+  },
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "",
+  "prosecutorTestExit": null,
+  "branch": "night/typescript-s5850-src-rules-ts-131-attempt-3",
+  "pullRequest": 6,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/6",
+  "gateWaitedMs": 41614,
+  "proofOk": false,
+  "refusal": "prosecution: verdict: inconclusive"
+}
