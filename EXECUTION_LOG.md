@@ -298,3 +298,22 @@ attempt 3 with the constraint "the issue is reported at src/rules.ts:131 and no 
    waiting while they differ.
 
 The rule from tonight, in one line: every verdict has to name the revision it is about.
+
+## 17 Dec, 02:19 IST — the loop closes on the only criterion that matters
+
+Attempt 2 touched the reported line (line 131) and merged, and the issue is still open:
+
+```
+merge: merged 05f6b540 Pull Request successfully merged
+verify: analysis 05f6b540 contains the merge; issue AaKAKUkC5YKgPPERkDNU is OPEN
+```
+
+The change was `{3,}$` -> `{3,}` on that line - a real edit, on the right line, in the right file, with green
+suites, a passing prosecutor test and an OK gate, and it still does not do what S5850 asks (group the alternation
+so the precedence is explicit). Two attempts, two plausible changes, zero closed issues: exactly the failure mode
+this project is supposed to catch, caught twice by the same stage.
+
+`verify` now feeds the loop. A merged attempt that leaves the issue open is recorded as a refusal, with the
+SonarQube message as the constraint for the next attempt, so attempt 3 starts knowing that the previous change
+did not close it and what the rule actually wants. The retry condition covers `--until=verify` as well as
+`--until=judge`.

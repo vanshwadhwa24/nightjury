@@ -1,12 +1,12 @@
 {
   "protocol": "omega-evidence-proof/v0",
-  "status": "failed",
-  "generatedAt": "2026-12-16T20:26:32.779Z",
+  "status": "passed",
+  "generatedAt": "2026-12-16T20:46:48.462Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",
     "id": "typescript-s5850-src-rules-ts-131",
-    "ref": "288e2d376755acd2df8f6d15eac96a9fd1ac9920"
+    "ref": "685ed42e462bdeb8aa1d9b7a6af3ac9c491535e0"
   },
   "checks": [
     {
@@ -21,17 +21,17 @@
       "id": "reproduction",
       "status": "passed",
       "assertions": [
-        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2926.309275)",
-        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3066.245788)",
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2924.369259)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2914.397071)",
         "defect class: BUG"
       ]
     },
     {
       "id": "prosecution",
-      "status": "failed",
+      "status": "passed",
       "assertions": [
-        "verdict: inconclusive",
-        ""
+        "verdict: not_broken",
+        "node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js exited 0; {\n  \"verdict\": \"not_broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js\",\n  \"exit_code\": 0,\n  \"report\": \"I have thoroughly examined the change to `src/r"
       ]
     },
     {
@@ -44,7 +44,7 @@
     }
   ],
   "metrics": {
-    "attempt": 1,
+    "attempt": 2,
     "input_tokens": 0,
     "output_tokens": 0
   }

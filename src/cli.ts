@@ -540,7 +540,21 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
     reason: `issue ${issueKey} ${issue.status} on analysis ${revision?.slice(0, 8) ?? "none"}`,
     commitSha: state.mergeSha,
   });
-  return { ...state, issueStatusAfterMerge: issue.status };
+  // A merged change that leaves the issue open is a refusal, and it has to reach the next attempt as one.
+  return {
+    ...state,
+    issueStatusAfterMerge: issue.status,
+    outcome: fixed ? "promoted" : "parked",
+    refusal: fixed
+      ? state.refusal
+      : `issue ${issueKey} is still ${issue.status} after the merged attempt ${state.mergeSha.slice(0, 8)}: the change did not close it`,
+    constraints: fixed
+      ? state.constraints
+      : [
+          ...(state.constraints ?? []),
+          `Attempt ${state.attempt} was merged but issue ${issueKey} is still ${issue.status}. SonarQube says: ${state.workItem.issueMessage.slice(0, 300)}. The previous change did not close it; do not repeat it.`,
+        ],
+  };
 }
 
 async function main(): Promise<void> {
@@ -575,7 +589,8 @@ async function main(): Promise<void> {
 
     // A refusal is a constraint for the next attempt, not a dead end. The reason goes back into the surgeon's
     // brief and the attempt counter moves, which is what makes "three attempts" mean anything.
-    if (state.outcome !== "parked" || options.until !== "judge" || state.attempt >= maxAttempts) {
+    const retryable = options.until === "judge" || options.until === "verify";
+    if (state.outcome !== "parked" || !retryable || state.attempt >= maxAttempts) {
       console.log(state.outcome === "parked" ? `parked after ${state.attempt} attempt(s)` : `done: ${state.completed.join(" -> ")}`);
       return;
     }

@@ -18,7 +18,13 @@ That runs prosecutor -> publish (push, PR, gate bound to the analysed commit) ->
 verify stage is the one that matters: it waits for SonarQube to analyse the merged revision and reports whether
 issue `AaKAKUkC5YKgPPERkDNU` actually closed. That answer, not the green suite, is the proof the item is fixed.
 
-If verify reports OPEN again, the change was still not the fix, and that is the next constraint to feed forward.
+Attempt 2 merged as `05f6b540` and verify answered **OPEN**: the change edited the right line but did not do what
+S5850 asks. Verify now records that as a refusal and carries the SonarQube message into attempt 3 as a constraint,
+so the next run is:
+
+    MAX_ATTEMPTS=3 node src/cli.ts --run <new run> --issue AaKAKUkC5YKgPPERkDNU --until=verify
+
+and the proof it worked is `issue AaKAKUkC5YKgPPERkDNU is CLOSED` on an analysis containing the merge.
 
 ## Where the build actually stands (17 Dec, 01:10 IST)
 

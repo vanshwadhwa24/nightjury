@@ -29,14 +29,19 @@
     "surgeon",
     "audit",
     "commit",
-    "tests"
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a2",
   "constraints": [
     "Attempt 1 was refused: prosecution: verdict: inconclusive"
   ],
-  "costUsd": 0.053132000000000006,
-  "outcome": "completed",
+  "costUsd": 0.07918900000000001,
+  "outcome": "promoted",
   "tirionSessionId": "sess_3e5a01f29e1f31c9",
   "auditFindings": [],
   "policyStatus": "passed",
@@ -53,5 +58,16 @@
     "exitCode": 0,
     "passed": true,
     "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2914.397071)"
-  }
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js exited 0; {\n  \"verdict\": \"not_broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js\",\n  \"exit_code\": 0,\n  \"report\": \"I have thoroughly examined the change to `src/rules.ts` where the `$` anchor was removed from the `(?:[-*_][ \\t]*){3,}` alternation in `listTextInterrupt`. I hypothesized that this might cause it to be overly permissive and incorrectly interrupt list items with content that should be part of the item. I created a regression test `test/prosecution/typescript-s5850-src-rules-ts-131.test.js` to verify if `- item\\\\n--- text` wou",
+  "prosecutorTestExit": 0,
+  "branch": "night/typescript-s5850-src-rules-ts-131-attempt-2",
+  "pullRequest": 4,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/4",
+  "gateWaitedMs": 41615,
+  "proofOk": true,
+  "refusal": "release gate blocked",
+  "mergeSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "issueStatusAfterMerge": "OPEN"
 }
