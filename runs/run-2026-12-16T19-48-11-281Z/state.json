@@ -33,7 +33,8 @@
     "prosecutor",
     "publish",
     "judge",
-    "merge"
+    "merge",
+    "verify"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a2",
   "constraints": [
@@ -67,5 +68,6 @@
   "refusal": "release gate blocked",
   "outcome": "promoted",
   "proofOk": true,
-  "mergeSha": "5c4cf350bc02757b33be1ff69aefd36087e1d64f"
+  "mergeSha": "5c4cf350bc02757b33be1ff69aefd36087e1d64f",
+  "issueStatusAfterMerge": "OPEN"
 }

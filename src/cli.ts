@@ -22,7 +22,7 @@ import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
-import { findPullRequest, gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
+import { findPullRequest, gateStatus, issueStatus, latestAnalysisRevision, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
 import { forkSlug, mergePullRequest, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
 import { runTirion } from "./tirion.ts";
 import type { TestRun, WorkItem } from "./types.ts";
@@ -33,8 +33,8 @@ const TARGET_DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-target";
 const STATE_DIR = join(ROOT, "state");
 const RUNS_DIR = join(ROOT, "runs");
 
-type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "publish" | "judge" | "merge";
-const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "publish", "judge", "merge"];
+type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "publish" | "judge" | "merge" | "verify";
+const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "publish", "judge", "merge", "verify"];
 
 interface RunState {
   runId: string;
@@ -59,6 +59,7 @@ interface RunState {
   refusal?: string | undefined;
   proofOk?: boolean | undefined;
   mergeSha?: string | undefined;
+  issueStatusAfterMerge?: string | undefined;
   tirionSessionId?: string | undefined;
   branch?: string | undefined;
   costUsd?: number | undefined;
@@ -446,6 +447,8 @@ async function runStage(stage: Stage, state: RunState, options: Options, ledger:
       return stageJudge(state, ledger);
     case "merge":
       return stageMerge(state, ledger);
+    case "verify":
+      return stageVerify(state, ledger);
   }
 }
 
@@ -484,6 +487,47 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     commitSha: merged.sha ?? state.commitSha,
   });
   return { ...state, mergeSha: merged.sha ?? undefined };
+}
+
+
+/**
+ * Did the issue actually go away?
+ *
+ * Everything before this stage can be green while the issue is untouched: on the first merged item the surgeon
+ * edited a different occurrence of the same pattern, the tests passed, the prosecutor's test passed and the
+ * quality gate was OK - and the SonarQube issue was still open on the merged revision. The only honest success
+ * criterion for a work item is that its issue is closed by an analysis that contains the merge, so this stage
+ * waits for that analysis and reads the issue.
+ */
+async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
+  const config = sonarConfig(await secret("sonar.token"));
+  const issueKey = state.workItem.issueKeys[0];
+  if (issueKey === undefined || state.mergeSha === undefined) {
+    console.log("verify: skipped, nothing was merged");
+    return state;
+  }
+  const deadline = Number(process.env.GATE_DEADLINE_MS ?? 360_000);
+  const started = Date.now();
+  let revision = await latestAnalysisRevision(config);
+  while (revision !== state.mergeSha && Date.now() - started < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 20_000));
+    revision = await latestAnalysisRevision(config);
+  }
+  const issue = await issueStatus(config, issueKey);
+  const fixed = issue.status === "CLOSED";
+  console.log(
+    `verify: analysis ${revision?.slice(0, 8) ?? "none"} ${revision === state.mergeSha ? "contains" : "does not contain"} the merge; issue ${issueKey} is ${issue.status}${issue.resolution === null ? "" : ` (${issue.resolution})`}`,
+  );
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: fixed ? "gate_passed" : "parked",
+    actor: "judge",
+    reason: `issue ${issueKey} ${issue.status} on analysis ${revision?.slice(0, 8) ?? "none"}`,
+    commitSha: state.mergeSha,
+  });
+  return { ...state, issueStatusAfterMerge: issue.status };
 }
 
 async function main(): Promise<void> {

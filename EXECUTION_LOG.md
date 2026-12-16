@@ -248,3 +248,27 @@ patch record to reach `reviewed`, `merged` and `consolidated` through its own re
 merge on GitHub and in the ledger instead. The merge itself is real and verifiable; the missing piece is teaching
 the merge stage to write Omega's merge record and then re-run the gate with `--merge-record-id`. Until that is
 done the ledger says `promoted` while the release gate says `blocked`, and both statements are true.
+
+## 17 Dec, 01:48 IST — the correction: it merged, and it did not fix the issue
+
+The previous entry says the crew fixed its first item and landed it. The merge is real; the fix is not. SonarQube
+analysed the merged revision (`5c4cf350`) at 20:15 UTC and the issue is still open:
+
+```
+verify: analysis 5c4cf350 contains the merge; issue AaKAKUkC5YKgPPERkDNU is OPEN
+```
+
+What happened: the issue is at `src/rules.ts:131` (`listTextInterrupt`), and the surgeon changed a *different*
+occurrence of the same pattern at line 45 (`listInterruptsParagraph`). The parent and child suites pass, the
+prosecutor's test passes, and the quality gate is OK, because none of them ask the only question that matters for
+a work item: did this issue close? The verify stage now asks it, and it answers no.
+
+That is a defect in the crew, not in the target, and it is the most useful thing found tonight: a pipeline that
+promotes a change which does not address the reported issue is exactly the "plausible but wrong" behaviour this
+project exists to prevent. The next attempt for this item gets the constraint that the change must touch the
+reported line range, and the audit needs a rule for it: a diff that does not overlap the issue's line range is a
+refusal, however green everything else looks.
+
+The fix that is on the fork's master stays there for now: it is a behaviour-preserving parenthesisation, tests are
+green on master, and reverting it would cost more than leaving it. It is not counted as a fixed issue anywhere in
+the ledger, the receipt or this log.

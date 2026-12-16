@@ -133,3 +133,25 @@ export async function gateStatus(config: SonarConfig, scope?: { branch?: string;
     failedConditions: failed,
   };
 }
+
+/** The status of one issue, and the revision of the newest analysis that could have seen it. */
+export async function issueStatus(
+  config: SonarConfig,
+  issueKey: string,
+): Promise<{ status: string; resolution: string | null }> {
+  const body = await getJson<{ issues?: { status?: string; resolution?: string }[] }>(config, "/api/issues/search", {
+    issues: issueKey,
+    ps: "1",
+  });
+  const issue = body.issues?.[0];
+  return { status: issue?.status ?? "UNKNOWN", resolution: issue?.resolution ?? null };
+}
+
+/** Revision of the newest analysis of the project, so a verdict can be tied to a commit. */
+export async function latestAnalysisRevision(config: SonarConfig): Promise<string | null> {
+  const body = await getJson<{ analyses?: { revision?: string }[] }>(config, "/api/project_analyses/search", {
+    project: config.projectKey,
+    ps: "1",
+  });
+  return body.analyses?.[0]?.revision ?? null;
+}

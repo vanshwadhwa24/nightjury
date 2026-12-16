@@ -10,7 +10,11 @@ PR #1 is open; the prosecutor's isolated worktree is exercised and holds.
 
 Open, in priority order:
 
-0. **Close the release gate.** The first item is fixed and merged (fork master `5c4cf350`, PR #3), and Omega's
+0. **Make "fixed" mean the issue closed.** The first merged item left its issue open because the surgeon changed
+   a different occurrence of the same pattern and every check except the last one was green. Add an anti-cheat
+   rule: the diff must overlap the issue's reported line range, or the audit refuses it. Feed the verify result
+   back as a constraint so the next attempt knows the issue is still open.
+1. **Close the release gate.** The first item is fixed and merged (fork master `5c4cf350`, PR #3), and Omega's
    release gate still answers `blocked` because it wants its own `reviewed`/`merged`/`consolidated` records.
    Write the merge record from the merge stage and re-run `omega delegated-work patch-release-gate <id>
    --merge-record-id <id>`.
