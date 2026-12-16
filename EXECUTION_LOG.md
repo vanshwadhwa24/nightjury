@@ -595,3 +595,45 @@ With the token in place the first express item ran the whole chain:
 So the first item on the second target was refuted by the crew rather than merged, which is the behaviour the
 project is for. It also shows the pipeline generalising: nothing about it was marked-specific except the env vars
 (`TARGET_DIR`, `SONAR_PROJECT`, `--check 'npm test'`).
+
+## 17 Dec, 04:15 IST — third audit pass: the workflow was a false success, and it is fixed
+
+The auditor ran the nine-role graph on Omega's real runner with stubs that report `promoted: true` and proved the
+run never left the loop: publisher, merger and verifier never executed, and the run still reported `succeeded`.
+That is the worst class of bug this project can have, so it was fixed first.
+
+Cause, found by probing Omega's condition semantics: a tool node's result reaches an edge as
+`output.content.<field>`, not `output.<field>`. Every branch condition in the graph used the wrong path, so no
+branch ever matched and the fallback to `refuse` always fired. Two further faults: `judge` was a `decision` node,
+and Omega's decision nodes read the run input rather than the previous node's output, so it could never see a
+promotion; and the verifier's fallback edge fired even when the issue had closed.
+
+Fixed: `judge` is a tool node that reports `{ promoted }`, all conditions read `output.content.*`, and the
+verifier's refusal edge is a branch on `closed === false` rather than a fallback. Proof, and it is now part of the
+repo:
+
+```
+$ node scripts/probe-workflow.mjs
+status: succeeded
+order: scout -> surgeon -> audit -> prosecutor -> judge -> publish -> merge -> verify
+REACHED: the promotion path executes
+```
+
+The probe fails the build if any of `publish`, `merge` or `verify` is missing, so this cannot silently regress.
+`validateAgentWorkflow` checks shape, never reachability; that is why it reported zero issues on a graph that could
+not promote.
+
+Night driver, same pass: the queue filter now accepts `.ts`, `.js`, `.mjs` and `.cjs` (a `.ts`-only filter emptied
+the queue on express), the queue refills instead of stopping when it runs out (the time budget is the stop
+condition), and a persisted daily model budget (`state/model-budget.json`, default 400 calls) stops the night
+before it hits the free-tier ceiling, with a 15-minute backoff after a rate-limited item.
+
+One more correctness fix: the publish stage opened a pull request for any attempt that was not refuted, including
+one whose child suite was red. A pull request is a proposal to merge, so it now requires a green child suite and no
+refutation. The branch is still pushed either way - that is the record of what was tried.
+
+**Open blocker for the express lane.** SonarQube analysed express once, at import, and has not analysed its
+branches or pull requests since: PR #1 sat at gate `NONE` for five minutes and `project_pull_requests` is empty,
+where marked's PR analysis arrives within a minute. The express lane therefore cannot reach a gate verdict until
+Automatic Analysis is enabled for that project in SonarQube Cloud settings, which needs a UI session I did not
+finish tonight. The marked lane is unaffected.

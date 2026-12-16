@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T22:44:01.823Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s6323-src-rules-ts-140",
+    "ref": "bbe109cd46d2305d77b17570f81a118c2ce60324"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3086.940641)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 1 (  })",
+        "defect class: BUG"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted is not enough for BUG: a reproduction must be found and executed",
+        "no_refutation: I tried constructing test inputs with empty content, missing trailing newlines, and unclosed fences to challenge the change in `src/rules.ts` from an optional content capture group to a mandatory one, but all test cases parsed successfully ; NO_REFUTATION: I tried constructing test in"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: bbe109cd46d2305d77b17570f81a118c2ce60324",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 2,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

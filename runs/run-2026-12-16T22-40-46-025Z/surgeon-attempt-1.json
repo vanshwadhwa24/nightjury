@@ -1,0 +1,11 @@
+{
+  "outcome": "completed",
+  "finalText": "{\n  \"bug\": \"typescript:S6323\",\n  \"file\": \"src/rules.ts\",\n  \"line\": 140,\n  \"behaviour_change\": null,\n  \"needs_human\": false,\n  \"tests_run\": {\n    \"command\": \"npm run build:esbuild && npm run test:unit\",\n    \"exit_code\": 1,\n    \"status\": \"failed\"\n  },\n  \"final_text\": \"Fixed SonarQube issue typescript:S6323 (remove empty alternative) in src/rules.ts by removing the empty alternative in the fences regex.\"\n}",
+  "structuredOutput": null,
+  "sessionId": "sess_1dd1d6acc80518e6",
+  "costUsd": 0.016131,
+  "inputTokens": 146720,
+  "outputTokens": 769,
+  "exitCode": 0,
+  "error": null
+}

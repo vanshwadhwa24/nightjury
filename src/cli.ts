@@ -414,7 +414,11 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
 
   let pullRequest: number | undefined = state.pullRequest;
   let pullRequestUrl: string | undefined = state.pullRequestUrl;
-  if (state.prosecutorVerdict !== "broken" && pullRequest === undefined) {
+  // A pull request is a proposal to merge, so it is opened only for an attempt that has a chance: the child suite
+  // must be green and the prosecutor must not have refuted it. A red or refuted attempt still gets its branch -
+  // the record of what was tried - but not a pull request.
+  const presentable = state.childRun?.passed === true && state.prosecutorVerdict !== "broken";
+  if (presentable && pullRequest === undefined) {
     const pr = await openPullRequest(
       slug,
       branch,

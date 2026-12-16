@@ -1,0 +1,72 @@
+{
+  "runId": "run-2026-12-16T22-40-46-025Z",
+  "workItem": {
+    "id": "typescript-s6323-src-rules-ts-140",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNW"
+    ],
+    "ruleKey": "typescript:S6323",
+    "ruleName": "typescript:S6323",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "140",
+    "issueMessage": "Remove this empty alternative.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 2,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6323-src-rules-ts-140-a2",
+  "constraints": [
+    "Attempt 1 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it"
+  ],
+  "costUsd": 0.069447,
+  "outcome": "parked",
+  "tirionSessionId": "sess_c0213b25b74a5053",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-3ed0fa4c042eb5a5",
+  "commitSha": "bbe109cd46d2305d77b17570f81a118c2ce60324",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3086.940641)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 1,
+    "passed": false,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 1 (  })"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried constructing test inputs with empty content, missing trailing newlines, and unclosed fences to challenge the change in `src/rules.ts` from an optional content capture group to a mandatory one, but all test cases parsed successfully ; NO_REFUTATION: I tried constructing test inputs with empty content, missing trailing newlines, and unclosed fences to challenge the change in `src/rules.ts` from an optional content capture group to a mandatory one, but all test cases parsed successfully and matched the expected behavior without breaking the parser or failing spec/unit tests.",
+  "prosecutorTestExit": null,
+  "branch": "night/typescript-s6323-src-rules-ts-140-attempt-2",
+  "pullRequest": 12,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/12",
+  "gateWaitedMs": 41854,
+  "gateAnalysedSha": "bbe109cd46d2305d77b17570f81a118c2ce60324",
+  "proofOk": false,
+  "refusal": "reproduction: parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3086.940641); prosecution: verdict: no_refutation"
+}
