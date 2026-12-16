@@ -1,0 +1,57 @@
+{
+  "runId": "run-2026-12-16T21-52-08-717Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 2,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21-a2",
+  "constraints": [
+    "Attempt 1 was refused: prosecution: verdict: no_refutation"
+  ],
+  "costUsd": 0.088593,
+  "outcome": "completed",
+  "tirionSessionId": "sess_d428e108510f7112",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-77ce460ff37f1107",
+  "commitSha": "3fc2d4bdbfd6ff3ffad90872677486b9792f28e7",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 5588.461843)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3836.92865)"
+  }
+}

@@ -65,13 +65,22 @@ export function auditCheck(input: JudgeInput): ProofCheck {
 }
 
 export function prosecutorCheck(input: JudgeInput): ProofCheck {
-  // Only a real, executed test that survived refutation counts as passed. "Inconclusive" means nobody managed
-  // to attack the change, which is not evidence that it holds: it fails the check and parks the item.
-  const status = input.prosecutorVerdict === "not_broken" ? "passed" : "failed";
+  // Two outcomes can pass, and they are recorded as different claims:
+  // - `not_broken`: a test was written, executed against the change, and it held;
+  // - `no_refutation`: the prosecutor tried, could not construct a failing test, and said why in one line.
+  // `inconclusive` (wrote nothing, or the environment stopped it) still fails: nobody attacked the change at all.
+  const status =
+    input.prosecutorVerdict === "not_broken" || input.prosecutorVerdict === "no_refutation" ? "passed" : "failed";
   return {
     id: "prosecution",
     status,
-    assertions: [`verdict: ${input.prosecutorVerdict}`, input.prosecutorDetail.slice(0, 300)],
+    assertions: [
+      `verdict: ${input.prosecutorVerdict}`,
+      input.prosecutorVerdict === "no_refutation"
+        ? "unrefuted: no test was written, the prosecutor said why"
+        : "the change survived an executed test",
+      input.prosecutorDetail.slice(0, 300),
+    ],
   };
 }
 

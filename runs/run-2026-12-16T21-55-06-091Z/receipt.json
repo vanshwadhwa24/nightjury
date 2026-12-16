@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T21:57:46.896Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "ref": "ed85082ce41ddcd3c2241c8e782af123cc120855"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3197.219542)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2994.000499)",
+        "defect class: VULNERABILITY"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "NO_\n\nREFUTATION: I tried testing various inputs with mixed protocols, mailto addresses, and unusual leading characters, but every valid `www.` autolink scenario correctly resolves to `https://` as changed, and no test can refute this change."
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: ed85082ce41ddcd3c2241c8e782af123cc120855",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

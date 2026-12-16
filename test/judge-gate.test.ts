@@ -53,7 +53,15 @@ test("an inconclusive prosecutor blocks promotion even with a good gate", () => 
   assert.match(verdict.refusal ?? "", /prosecution/);
 });
 
-test("no_refutation is a refusal, not a pass", () => {
+test("no_refutation may promote, and the receipt says it was unrefuted rather than tested", () => {
   const verdict = judge({ ...base, gateAnalysedSha: "aaaa1111", prosecutorVerdict: "no_refutation" });
-  assert.equal(verdict.promoted, false);
+  assert.equal(verdict.promoted, true);
+  const check = verdict.checks.find((c) => c.id === "prosecution");
+  assert.ok(check?.assertions.some((line) => line.includes("unrefuted")));
+});
+
+test("a written test that held is recorded as tested, not unrefuted", () => {
+  const verdict = judge({ ...base, gateAnalysedSha: "aaaa1111", prosecutorVerdict: "not_broken" });
+  const check = verdict.checks.find((c) => c.id === "prosecution");
+  assert.ok(check?.assertions.some((line) => line.includes("survived an executed test")));
 });

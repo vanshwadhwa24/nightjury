@@ -29,12 +29,13 @@
     "surgeon",
     "audit",
     "commit",
-    "tests"
+    "tests",
+    "prosecutor"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
   "outcome": "parked",
   "tirionSessionId": "sess_c661cb02f696c95e",
-  "costUsd": 0.022121,
+  "costUsd": 0.043877,
   "auditFindings": [
     "ISSUE_LINE_UNTOUCHED: the issue is reported at src/rules.ts:131 and no changed line covers it"
   ],
@@ -52,5 +53,8 @@
     "exitCode": 0,
     "passed": true,
     "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2921.471067)"
-  }
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried constructing test inputs like `--`, `---`, `----`, `___`, and `***` to check if `hrRegex` incorrectly matched non-thematic breaks or suffered from backtracking/overlap issues, but the implementation in `src/rules.ts` correctly handl; NO_REFUTATION: I tried constructing test inputs like `--`, `---`, `----`, `___`, and `***` to check if `hrRegex` incorrectly matched non-thematic breaks or suffered from backtracking/overlap issues, but the implementation in `src/rules.ts` correctly handles 3 or 4+ repetitions without exponential backtracking, and existing spec tests already cover thematic breaks rigorously, meaning no test can refute this change.\n\nNO_REFUTATION: I tried constructing test inputs like `--`, `---`, `----`, `___`, and `***` to check if `hrRegex` incorrectly matched non-thematic breaks or suffered from backtrackin",
+  "prosecutorTestExit": null
 }
