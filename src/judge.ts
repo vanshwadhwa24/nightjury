@@ -20,6 +20,8 @@ export interface JudgeInput {
   readonly gateStatus: string;
   /** The commit SonarQube analysed. An OK about another revision is not an OK about this one. */
   readonly gateAnalysedSha?: string | null;
+  /** For a BUG or a VULNERABILITY: the new test executed on both commits. */
+  readonly reproduction?: { files: string[]; parentExit: number; childExit: number } | undefined;
 }
 
 export interface Judgement {
@@ -30,29 +32,6 @@ export interface Judgement {
 }
 
 /** For a bug or a vulnerability the fix must reproduce: red on the parent, green on the child. */
-export function reproductionCheck(input: JudgeInput): ProofCheck {
-  if (input.workItem.issueType === "BUG" || input.workItem.issueType === "VULNERABILITY") {
-    return {
-      id: "reproduction",
-      status: input.childRun.passed ? "passed" : "failed",
-      assertions: [
-        `parent suite: ${input.parentRun.summary}`,
-        `child suite: ${input.childRun.summary}`,
-        `defect class: ${input.workItem.issueType}`,
-      ],
-    };
-  }
-  return {
-    id: "behaviour-preserved",
-    status: input.parentRun.passed && input.childRun.passed ? "passed" : "failed",
-    assertions: [
-      `parent suite: ${input.parentRun.summary}`,
-      `child suite: ${input.childRun.summary}`,
-      "code smell: the fix must not change observable behaviour",
-    ],
-  };
-}
-
 export function auditCheck(input: JudgeInput): ProofCheck {
   const clean = input.auditFindings.length === 0 && input.policyStatus === "passed";
   return {
@@ -61,6 +40,35 @@ export function auditCheck(input: JudgeInput): ProofCheck {
     assertions: clean
       ? ["no anti-cheat rule fired", "omega patch policy passed"]
       : [...input.auditFindings, `omega patch policy: ${input.policyStatus}`],
+  };
+}
+
+export function reproductionCheck(input: JudgeInput): ProofCheck {
+  const needsReproduction = input.workItem.issueType === "BUG" || input.workItem.issueType === "VULNERABILITY";
+  if (!needsReproduction) {
+    return {
+      id: "reproduction",
+      status: input.childRun.passed ? "passed" : "failed",
+      assertions: [`child suite: ${input.childRun.passed ? "green" : "red"}`, input.childRun.summary.slice(0, 200)],
+    };
+  }
+  const reproduction = input.reproduction;
+  if (reproduction === undefined) {
+    return {
+      id: "reproduction",
+      status: "failed",
+      assertions: [`${input.workItem.issueType} needs a new test that fails on the parent and passes on the change`, "none was executed"],
+    };
+  }
+  const redThenGreen = reproduction.parentExit !== 0 && reproduction.childExit === 0;
+  return {
+    id: "reproduction",
+    status: redThenGreen ? "passed" : "failed",
+    assertions: [
+      `new test: ${reproduction.files.join(", ")}`,
+      `parent exit ${reproduction.parentExit} (must be non-zero)`,
+      `change exit ${reproduction.childExit} (must be zero)`,
+    ],
   };
 }
 

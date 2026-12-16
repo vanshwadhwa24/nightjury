@@ -40,3 +40,7 @@ If a previous attempt at this item was refused, the refusal is below. It is a ha
 Return one JSON object matching the schema you were given. Do not describe your process at length; the fields are the report. `final_text` must be that JSON object and nothing else.
 
 Be exact about `tests_run`: command, exit code, and whether it passed. Never report a command as passing unless you ran it and saw it pass. If you did not run it, say `"not_run"` and why.
+
+## The reproduction requirement
+
+{{reproduction_requirement}}

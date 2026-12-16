@@ -15,7 +15,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { audit, auditIssueLine, refusalReason } from "./anticheat.ts";
+import { audit, auditIssueLine, parseDiff, refusalReason } from "./anticheat.ts";
 import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
@@ -62,6 +62,7 @@ interface RunState {
   proofOk?: boolean | undefined;
   mergeSha?: string | undefined;
   issueStatusAfterMerge?: string | undefined;
+  reproduction?: { files: string[]; parentExit: number; childExit: number } | undefined;
   tirionSessionId?: string | undefined;
   branch?: string | undefined;
   costUsd?: number | undefined;
@@ -258,6 +259,30 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
   await createWorktree(repoDir, parentWorktree, state.baseSha);
   const parentRun = await runTests(parentWorktree, options.checkCommands);
   const childRun = await runTests(state.worktree ?? "", options.checkCommands);
+
+  // For a BUG or a VULNERABILITY the proof is a reproduction: a new test that fails on the parent and passes on the
+  // change. The surgeon is told to write one; this is where it is actually executed on both commits, because a
+  // reproduction that was never run is a claim, not evidence.
+  let reproduction: { files: string[]; parentExit: number; childExit: number } | undefined;
+  if (state.workItem.issueType === "BUG" || state.workItem.issueType === "VULNERABILITY") {
+    const diff = await diffAgainst(state.worktree ?? "", state.baseSha);
+    const parsed = parseDiff(diff);
+    const addedTests = parsed.newFiles.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+    if (addedTests.length > 0) {
+      for (const file of addedTests) {
+        await mkdir(join(parentWorktree, file, ".."), { recursive: true });
+        await copyFile(join(state.worktree ?? "", file), join(parentWorktree, file));
+      }
+      const onParent = await sh("node", ["--test", ...addedTests], parentWorktree);
+      const onChild = await sh("node", ["--test", ...addedTests], state.worktree ?? "");
+      reproduction = { files: [...addedTests], parentExit: onParent.exitCode, childExit: onChild.exitCode };
+      console.log(
+        `reproduction: node --test exited ${onParent.exitCode} on the parent and ${onChild.exitCode} on the change`,
+      );
+    } else {
+      console.log("reproduction: no new test file, so this item has no reproduction");
+    }
+  }
   console.log(`parent: ${parentRun.passed ? "green" : "red"} ${parentRun.summary}`);
   console.log(`child: ${childRun.passed ? "green" : "red"} ${childRun.summary}`);
   await ledger.append({
@@ -269,7 +294,7 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
     reason: `parent ${parentRun.summary} | child ${childRun.summary}`.slice(0, 400),
     commitSha: state.commitSha,
   });
-  return { ...state, parentRun, childRun };
+  return { ...state, parentRun, childRun, reproduction };
 }
 
 async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunState> {

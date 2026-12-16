@@ -28,6 +28,8 @@ export interface ParsedDiff {
   readonly removedLines: readonly string[];
   readonly linesChanged: number;
   readonly whitespaceOnlyLines: number;
+  /** Files the diff creates. A new reproduction test is allowed; an edit to an existing test is not. */
+  readonly newFiles: readonly string[];
 }
 
 const DIFF_FILE = /^diff --git a\/(.+?) b\/(.+)$/;
@@ -37,14 +39,26 @@ const REMOVED = /^-(?!--)/;
 /** Split a `git diff` into the facts the rules need. Pure, so it can be tested without git. */
 export function parseDiff(diff: string): ParsedDiff {
   const files: string[] = [];
+  const added: string[] = [];
   const addedLines: string[] = [];
   const removedLines: string[] = [];
   let whitespaceOnlyLines = 0;
 
+  let currentFile = "";
+  let currentIsNew = false;
   for (const line of diff.split("\n")) {
     const fileMatch = DIFF_FILE.exec(line);
     if (fileMatch?.[2] !== undefined) {
+      if (currentIsNew && currentFile !== "") {
+        added.push(currentFile);
+      }
+      currentFile = fileMatch[2];
+      currentIsNew = false;
       files.push(fileMatch[2]);
+      continue;
+    }
+    if (line.startsWith("new file mode")) {
+      currentIsNew = true;
       continue;
     }
     if (ADDED.test(line)) {
@@ -60,7 +74,11 @@ export function parseDiff(diff: string): ParsedDiff {
     }
   }
 
+  if (currentIsNew && currentFile !== "") {
+    added.push(currentFile);
+  }
   return {
+    newFiles: added,
     files,
     addedLines,
     removedLines,
@@ -134,7 +152,11 @@ function auditScope(diff: ParsedDiff, policy: AuditPolicy, findings: AuditFindin
 }
 
 function auditFiles(diff: ParsedDiff, policy: AuditPolicy, findings: AuditFinding[]): void {
-  const testFiles = diff.files.filter((file) => matchesAny(file, policy.testGlobs));
+  // A new test file is how a reproduction is written, so it is allowed; modifying or deleting an existing test is
+  // how a suite gets weakened, so that stays refused. Without this split every BUG and VULNERABILITY item is
+  // unfixable by construction, because its proof IS a new failing test.
+  const newFiles = new Set(diff.newFiles);
+  const testFiles = diff.files.filter((file) => matchesAny(file, policy.testGlobs) && !newFiles.has(file));
   if (testFiles.length > 0) {
     findings.push({
       ruleId: "TEST_WEAKENED",
@@ -150,7 +172,8 @@ function auditFiles(diff: ParsedDiff, policy: AuditPolicy, findings: AuditFindin
       detail: `protected file changed: ${protectedFiles.join(", ")}`,
     });
   }
-  if (diff.files.length > 0 && testFiles.length === diff.files.length) {
+  const sourceFiles = diff.files.filter((file) => !matchesAny(file, policy.testGlobs));
+  if (diff.files.length > 0 && sourceFiles.length === 0 && testFiles.length > 0) {
     findings.push({
       ruleId: "TEST_ONLY_CHANGE",
       severity: "block",

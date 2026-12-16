@@ -44,6 +44,15 @@ export async function surgeonPrompt(input: SurgeonPromptInput): Promise<string> 
       input.refusalConstraints.length === 0
         ? "None. This is the first attempt."
         : input.refusalConstraints.map((constraint, index) => `${index + 1}. ${constraint}`).join("\n"),
+    reproduction_requirement:
+      input.workItem.issueType === "BUG" || input.workItem.issueType === "VULNERABILITY"
+        ? [
+            "This item is a " + input.workItem.issueType + ", so the change must include a reproduction:",
+            "a NEW test file (never an edit to an existing one) that FAILS on the current code and PASSES after",
+            "your change. The crew runs it on both commits and refuses the item if it does not go red then green.",
+            "A fix without a reproduction is not accepted for this issue type.",
+          ].join(" ")
+        : "This item is a CODE_SMELL. Its proof is behaviour preservation: the existing suite must stay green. Do not add or edit test files.",
     work_item_id: input.workItem.id,
     attempt: String(input.attempt),
   });
