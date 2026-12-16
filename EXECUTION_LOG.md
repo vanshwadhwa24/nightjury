@@ -549,3 +549,28 @@ already exists
 an earlier killed run), the add failed and took the run down. It now clears the directory and prunes the
 registration before adding. That is the exact path a six-hour night will hit after any kill, so it is worth having
 found it by crashing rather than on Friday.
+
+## 17 Dec, 03:50 IST — the second target, and why it was needed
+
+Measured first: marked's fixable pool is 37 source-file issues across 7 files, 22 of them one regex rule
+(`typescript:S8786`) in one file. A six-hour night would run dry or grind on regexes, so a second target was added
+for rule diversity and a fast suite, not for issue count.
+
+- Fork: https://github.com/vanshwadhwa24/express
+- SonarQube project: https://sonarcloud.io/project/overview?id=vanshwadhwa24_express
+- Measured on import: **75 open issues across 29 files** - 40 VULNERABILITY, 24 CODE_SMELL, 11 BUG. Top rules:
+  `javascript:S5332` 32, `javascript:S7773` 12, `javascript:S2871` 7, `javascript:S1313` 6.
+- Suite: `npm test` (mocha), **1290 passing in 3s**.
+- Working clone: `/tmp/nightjury-express`, dependencies installed.
+
+Together the two targets are 112 open issues over 36 files with a spread of rules, which is the queue the night
+needs.
+
+`ensureClone` also learned something real from this repo: express ships no lockfile, so `npm ci` fails outright.
+It now installs dependencies itself, with `npm ci` when there is a lockfile and `npm install` when there is not -
+otherwise every item on that repo would park for a reason that has nothing to do with the code.
+
+Also fixed while getting a merge through: the merge stage used to read Omega's release gate **before** recording the
+review, so it refused forever with `gate is captured, not reviewed`. It now records the review, reads the gate back,
+then merges. And `readGate` picks the furthest-advanced record rather than the newest, because Omega's CLI `--check`
+appends a fresh `captured` gate every time it runs.

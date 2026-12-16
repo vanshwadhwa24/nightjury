@@ -2,6 +2,14 @@
 
 Living document. Last updated: 17 Dec 2026, 01:58 IST.
 
+## Second target, live (17 Dec, 03:50 IST)
+
+- Fork https://github.com/vanshwadhwa24/express, project `vanshwadhwa24_express`, 75 open issues over 29 files
+  (40 VULN, 24 SMELL, 11 BUG), suite `npm test` = 1290 passing in 3s, clone at `/tmp/nightjury-express`.
+- marked: 37 source-file issues over 7 files. Together: 112 issues over 36 files.
+- The crew still runs one target at a time (`TARGET_DIR` and `SONAR_PROJECT` are env vars); spanning both in one
+  night is a small change to the queue, and it is the next thing after the first CLOSED issue.
+
 ## The next two pieces, in order (17 Dec, 03:00 IST)
 
 1. **Run the workflow on Omega's runner.** `src/workflow.ts` defines the graph and passes

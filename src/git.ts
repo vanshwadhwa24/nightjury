@@ -45,6 +45,16 @@ export async function ensureClone(repoUrl: string, dir: string): Promise<string>
       throw new Error(`clone failed: ${cloned.stderr.slice(0, 400)}`);
     }
   }
+  // Dependencies, once. `npm ci` is the right tool when the repository ships a lockfile; some targets (express,
+  // for one) do not, and `npm ci` then fails outright, which would park every item on that repo for the wrong
+  // reason.
+  if (!existsSync(join(dir, "node_modules"))) {
+    const lock = existsSync(join(dir, "package-lock.json")) || existsSync(join(dir, "npm-shrinkwrap.json"));
+    const installed = await sh("npm", [lock ? "ci" : "install", "--no-audit", "--no-fund"], dir);
+    if (installed.exitCode !== 0) {
+      throw new Error(`dependency install failed: ${installed.stderr.slice(-400)}`);
+    }
+  }
   return dir;
 }
 

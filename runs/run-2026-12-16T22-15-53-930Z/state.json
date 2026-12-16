@@ -1,0 +1,41 @@
+{
+  "runId": "run-2026-12-16T22-15-53-930Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21",
+  "outcome": "parked",
+  "tirionSessionId": "sess_22b287e7ea24d079",
+  "costUsd": 0.021475,
+  "auditFindings": [
+    "SUPPRESSION_ADDED: // eslint-disable-next-line prefer-const"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: SUPPRESSION_ADDED: // eslint-disable-next-line prefer-const"
+}
