@@ -6,7 +6,7 @@
 
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { symlink } from "node:fs/promises";
+import { rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
@@ -59,6 +59,13 @@ export async function resolveSha(repoDir: string, ref: string): Promise<string> 
 /** A detached worktree at the base commit, plus the dependencies the tests need. */
 export async function createWorktree(repoDir: string, path: string, sha: string): Promise<void> {
   await sh("git", ["worktree", "remove", "--force", path], repoDir);
+  // A worktree left behind by a killed run (or by a second attempt on the same item) makes `worktree add` fail with
+  // "already exists" and takes the whole run down. Clear the directory and prune the registration first: this is
+  // exactly the crash-recovery path the six-hour run will hit.
+  if (existsSync(path)) {
+    await rm(path, { recursive: true, force: true });
+    await sh("git", ["worktree", "prune"], repoDir);
+  }
   const added = await sh("git", ["worktree", "add", "--detach", path, sha], repoDir);
   if (added.exitCode !== 0) {
     throw new Error(`worktree add failed: ${added.stderr.slice(0, 400)}`);

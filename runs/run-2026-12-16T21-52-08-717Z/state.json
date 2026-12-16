@@ -29,14 +29,19 @@
     "surgeon",
     "audit",
     "commit",
-    "tests"
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21-a2",
   "constraints": [
     "Attempt 1 was refused: prosecution: verdict: no_refutation"
   ],
-  "costUsd": 0.088593,
-  "outcome": "completed",
+  "costUsd": 0.120314,
+  "outcome": "parked",
   "tirionSessionId": "sess_d428e108510f7112",
   "auditFindings": [],
   "policyStatus": "passed",
@@ -53,5 +58,15 @@
     "exitCode": 0,
     "passed": true,
     "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3836.92865)"
-  }
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js exited 0; I have successfully created and verified the prosecution test at `test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` covering the change in `src/defaults.ts`, committed the test, and confirmed that the test passes successfully.\n\nI have completed the task as requested:\n\n1. **What was done**: Created a new test file `test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` verifying that `changeDefaults` mutates the exported `_defaults` object in place rather than replacing the object reference, keeping references stable.\n2. **Commit**: Committed the test file as requested (`git ",
+  "prosecutorTestExit": 0,
+  "branch": "night/typescript-s6861-src-defaults-ts-21-attempt-2",
+  "pullRequest": 11,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/11",
+  "gateWaitedMs": 41908,
+  "gateAnalysedSha": "3fc2d4bdbfd6ff3ffad90872677486b9792f28e7",
+  "proofOk": true,
+  "refusal": "Omega release gate captured"
 }

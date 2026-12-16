@@ -1,0 +1,41 @@
+{
+  "runId": "run-2026-12-16T21-58-24-113Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21",
+  "outcome": "completed",
+  "tirionSessionId": "sess_825b08e1c5238253",
+  "costUsd": 0.040464,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-314ebd42f2176c48",
+  "commitSha": "53e9d6fb7500a5e095a591393b2d4900a86911a0"
+}

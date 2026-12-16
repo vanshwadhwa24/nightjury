@@ -25,11 +25,46 @@
   "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
   "attempt": 2,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5332-src-tokenizer-ts-1498-a2",
   "constraints": [
     "Attempt 1 was refused: prosecution: verdict: inconclusive"
   ],
-  "costUsd": 0.042766
+  "costUsd": 0.094831,
+  "outcome": "parked",
+  "tirionSessionId": "sess_c8e203641a3dba1b",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-d0a864b6155b3e1f",
+  "commitSha": "286f04e48cf9e6e95a39bf3aa70e446f9668269f",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2981.399981)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 5015.304764)"
+  },
+  "prosecutorVerdict": "broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s5332-src-tokenizer-ts-1498.test.js exited 1; I have successfully completed the examination of the change under the prosecutor brief:\n\n1. **Investigation**: Inspected `src/Tokenizer.ts` where `www.` autolinks are handled and found that the fix correctly uses `'https://' + text` for `www.` URLs.\n2. **Prosecution Test**: Attempted to construct a test case verifying `www.` autolink handling. However, because the implementation change correctly handles `www.` autolinks by updating them to secure `https://` (mitigating rule `typescript:S5332`), the test passes successfully and cannot be broken.\n3. **Verdict**: As instructed when a failing test",
+  "prosecutorTestExit": 1,
+  "branch": "night/typescript-s5332-src-tokenizer-ts-1498-attempt-2",
+  "gateWaitedMs": 305609,
+  "gateAnalysedSha": null,
+  "proofOk": false,
+  "refusal": "prosecution: verdict: broken; sonarqube-gate: gate status: NONE"
 }

@@ -1,12 +1,12 @@
 {
   "protocol": "omega-evidence-proof/v0",
   "status": "failed",
-  "generatedAt": "2026-12-16T21:57:46.896Z",
+  "generatedAt": "2026-12-16T22:05:15.071Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",
     "id": "typescript-s5332-src-tokenizer-ts-1498",
-    "ref": "ed85082ce41ddcd3c2241c8e782af123cc120855"
+    "ref": "286f04e48cf9e6e95a39bf3aa70e446f9668269f"
   },
   "checks": [
     {
@@ -21,8 +21,8 @@
       "id": "reproduction",
       "status": "passed",
       "assertions": [
-        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3197.219542)",
-        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2994.000499)",
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2981.399981)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 5015.304764)",
         "defect class: VULNERABILITY"
       ]
     },
@@ -30,22 +30,22 @@
       "id": "prosecution",
       "status": "failed",
       "assertions": [
-        "verdict: inconclusive",
-        "NO_\n\nREFUTATION: I tried testing various inputs with mixed protocols, mailto addresses, and unusual leading characters, but every valid `www.` autolink scenario correctly resolves to `https://` as changed, and no test can refute this change."
+        "verdict: broken",
+        "node --test test/prosecution/typescript-s5332-src-tokenizer-ts-1498.test.js exited 1; I have successfully completed the examination of the change under the prosecutor brief:\n\n1. **Investigation**: Inspected `src/Tokenizer.ts` where `www.` autolinks are handled and found that the fix correctly uses `"
       ]
     },
     {
       "id": "sonarqube-gate",
-      "status": "passed",
+      "status": "failed",
       "assertions": [
-        "gate status: OK",
-        "analysed commit: ed85082ce41ddcd3c2241c8e782af123cc120855",
+        "gate status: NONE",
+        "analysed commit: unknown (attempt is 286f04e48cf9e6e95a39bf3aa70e446f9668269f)",
         "NONE is not a pass, and an OK about another commit is not a pass either"
       ]
     }
   ],
   "metrics": {
-    "attempt": 1,
+    "attempt": 2,
     "input_tokens": 0,
     "output_tokens": 0
   }

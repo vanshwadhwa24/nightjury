@@ -1,12 +1,12 @@
 {
   "protocol": "omega-evidence-proof/v0",
-  "status": "failed",
-  "generatedAt": "2026-12-16T21:55:27.583Z",
+  "status": "passed",
+  "generatedAt": "2026-12-16T22:01:51.729Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",
     "id": "typescript-s6861-src-defaults-ts-21",
-    "ref": "c44718c877a8e13edccee461f8f39052cd813237"
+    "ref": "3fc2d4bdbfd6ff3ffad90872677486b9792f28e7"
   },
   "checks": [
     {
@@ -21,17 +21,17 @@
       "id": "behaviour-preserved",
       "status": "passed",
       "assertions": [
-        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2908.195092)",
-        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2882.926339)",
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 5588.461843)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3836.92865)",
         "code smell: the fix must not change observable behaviour"
       ]
     },
     {
       "id": "prosecution",
-      "status": "failed",
+      "status": "passed",
       "assertions": [
-        "verdict: no_refutation",
-        "no_refutation: I tried testing partial updates and default options assignment behaviors, but Object.assign correctly merges/updates defaults and all existing and new tests pass cleanly against the fix.; NO_REFUTATION: I tried testing partial updates and default options assignment behaviors, but Obje"
+        "verdict: not_broken",
+        "node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js exited 0; I have successfully created and verified the prosecution test at `test/prosecution/typescript-s6861-src-defaults-ts-21.test.js` covering the change in `src/defaults.ts`, committed the test, and confirmed that the test"
       ]
     },
     {
@@ -39,13 +39,13 @@
       "status": "passed",
       "assertions": [
         "gate status: OK",
-        "analysed commit: c44718c877a8e13edccee461f8f39052cd813237",
+        "analysed commit: 3fc2d4bdbfd6ff3ffad90872677486b9792f28e7",
         "NONE is not a pass, and an OK about another commit is not a pass either"
       ]
     }
   ],
   "metrics": {
-    "attempt": 1,
+    "attempt": 2,
     "input_tokens": 0,
     "output_tokens": 0
   }

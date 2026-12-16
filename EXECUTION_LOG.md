@@ -535,3 +535,17 @@ bookkeeping.
 What is still true and worth saying: the three refusals above are real refusals (the surgeon's changes did not
 satisfy the audit), so the loop ran its full three passes and the item ended refused. The graph working and the item
 being fixed are different claims.
+
+## 17 Dec, 03:36 IST — the crash-recovery bug, found by crashing
+
+A resumed run died at the tests stage:
+
+```
+Error: worktree add failed: fatal: '/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21-parent'
+already exists
+```
+
+`createWorktree` removed and re-added, but when the remove did not clear the directory (a worktree left behind by
+an earlier killed run), the add failed and took the run down. It now clears the directory and prunes the
+registration before adding. That is the exact path a six-hour night will hit after any kill, so it is worth having
+found it by crashing rather than on Friday.
