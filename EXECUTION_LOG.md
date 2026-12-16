@@ -347,3 +347,25 @@ That is a capability finding, not a bug, and it changes the target strategy rath
 Three NightJury commits are on the fork's master (`5c4cf350`, `05f6b540`, `f2c05926`) and none of them closed the
 issue. They are behaviour-preserving in the parts the suite covers, the suites are green on master, and no ledger
 entry, receipt or log claims otherwise.
+
+## 17 Dec, 02:31 IST — the model is the bottleneck, measured
+
+Same item, same pipeline, one variable changed. `gemini-3.5-flash-lite` as the surgeon, one attempt:
+
+```
+-  listTextInterrupt: /^(?:[><]|#{1,6}(?:[ \t]|$)|```|~~~|(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)|(?:=+|-+)[ \t]*$|(?:[-*_][ \t]*){3,})|\|/,
++  listTextInterrupt: /^(?:[><]|#{1,6}(?:[ \t]|$)|```|~~~|(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)|(?:=+|-+)[ \t]*$|(?:[-*_][ \t]*){3,}|\|)/,
+```
+
+That is the fix S5850 asks for: the alternation is grouped, `\|\|` moved inside the outer group, so the precedence
+is explicit rather than accidental. `gemini-3.1-flash-lite` failed this item three times out of three; the 3.5 lite
+model got it on the first attempt, for $0.0202.
+
+The commit is pushed as `night/s5850-flash35-attempt-1` (`5b6d8d51`) rather than merged: the prosecutor wrote
+nothing on that run, and "nobody managed to refute it" is not the same as "it holds", so the Judge refused it and
+the crew did not merge. The measurement stands on its own and it is the input the six-hour run needs:
+`TIRION_MODEL=gemini-3.5-flash-lite` is now a supported override on the surgeon, and the per-rule close rate is the
+number to watch rather than the number of attempts.
+
+The prosecutor writing nothing is the next reliability problem: two of the last four prosecution runs produced no
+test at all. A prosecutor that does not write a test cannot refute anything, and the item parks.

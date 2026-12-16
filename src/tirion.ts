@@ -81,7 +81,7 @@ export async function runTirion(options: TirionRunOptions): Promise<TirionResult
     "--timeout",
     String(options.timeoutSeconds ?? 420),
     "--build-base-model",
-    options.model ?? "gemini-3.1-flash-lite",
+    options.model ?? process.env.TIRION_MODEL ?? "gemini-3.1-flash-lite",
   ];
   if (options.schemaPath !== undefined) {
     args.push("--output-schema", `@${options.schemaPath}`);
