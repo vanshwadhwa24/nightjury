@@ -59,3 +59,12 @@ action. The rule that matters most: nothing is marked done without a command out
   is the new `AQ.*` format, created as "Gemini API Key 3" in the same project. Do not reuse an AIza string.
 - Groq: no key on this box yet. Create one on his existing Groq account (key name `nightshift-instinct` is
   already taken by the other agent; name this one `nightjury-build`) before the first Groq-backed step.
+
+## Scout filters learned from the live issue list (17 Dec, 00:17)
+
+- Skip every `githubactions:*` rule: those files are in `protected_globs`, so a fix there can never pass the audit.
+- Skip `docs/**` and `dev/` paths for the same reason: they are not part of the verified surface, and the marked
+  spec suite does not cover them.
+- Prefer issues whose component is under `src/` with a test file that imports the same module, because that is
+  where a reproduction test can exist at all.
+- marked's gate reads `NONE` right now, so the Judge must treat `NONE` as "not passed" and never as "fine".

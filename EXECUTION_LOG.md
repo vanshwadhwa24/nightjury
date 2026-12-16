@@ -62,3 +62,23 @@ The auditor's tests are deliberately written as the diffs an agent produces whil
 a `// NOSONAR`, an `it.skip`, a widened coverage exclusion, a swallowing `catch`, a four-file diff, an empty diff.
 Each one is refused by name. That is the property the whole project rests on, so it was built first and it is
 covered before any model touches the repository.
+
+### 00:17 — the crew can read its own work list (live, not mocked)
+
+`node scripts/smoke-sonar.ts` against the real SonarQube Cloud projects:
+
+```
+marked: first 5 open issues
+  githubactions:S6505 MAJOR .github/workflows/tests.yml:28 - Omitting "--ignore-scripts" allows lifecycle scripts to run during package insta
+  javascript:S9383 MAJOR docs/demo/demo.js:186 - Promises must be awaited, end with a call to .catch ...
+marked open issues: 116
+marked gate: {"status":"NONE","failedConditions":[]}
+nightjury open issues: 0
+nightjury gate: {"status":"OK","failedConditions":[]}
+```
+
+Two facts from that output that shape the Scout: our own project's gate reads OK on main, and marked's gate reads
+NONE, which means the gate needs an analysis of the branch we are measuring before it can be quoted as evidence.
+Also the first issues marked returns are in `.github/workflows/` and `docs/`, which the anti-cheat rules already
+refuse to touch; the Scout has to filter to source files under `src/` before it picks work, or every attempt will
+be refused for a reason that is not the agent's fault.
