@@ -580,8 +580,17 @@ async function main(): Promise<void> {
       state = await runStage(stage, state, options, ledger);
       state.completed.push(stage);
       await saveState(state);
-      if ((stage === "audit" && state.policyStatus === "blocked") || (stage === "commit" && state.commitSha === undefined)) {
-        console.log(`stopping early after ${stage}`);
+      // An audit refusal is a constraint for the next attempt, not the end of the item: the auditor said exactly
+      // what was wrong with the change, and that sentence is what the next surgeon needs to read.
+      if (stage === "audit" && state.policyStatus === "blocked") {
+        const refusal = `audit refused the change: ${(state.auditFindings ?? []).join("; ")}`;
+        console.log(refusal);
+        state = { ...state, outcome: "parked", refusal };
+        await saveState(state);
+        break;
+      }
+      if (stage === "commit" && state.commitSha === undefined) {
+        console.log("stopping early after commit: the attempt produced no change");
         return;
       }
     }
