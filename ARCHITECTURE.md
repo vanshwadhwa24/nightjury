@@ -82,6 +82,28 @@ ledger entry (hash-chained) ──▶ scribe ──▶ runs/<run-id>/MORNING_REP
 - SonarQube Cloud: issues API for the Scout, gate status API for the Judge, branch/PR analysis on the free OSS plan.
 - git worktrees per attempt; no long-lived branches.
 
+## The gate on the free OSS plan (a design decision, not a gap)
+
+SonarQube Cloud's free plan does not include Vortex: `tirion vortex status` reports `phase: disabled` for this
+organisation, and we will not buy a paid plan for a target repository that is not ours. So the Judge does not
+depend on Vortex at all. It reads the quality gate from the SonarQube Web API
+(`/api/qualitygates/project_status?projectKey=<key>&pullRequest=<n>` or `&branch=<name>`), which is the same
+verdict Vortex would surface, and it records the raw API response in the proof receipt. Vortex, when it is
+available, is an accelerator for humans, never a source of truth for the crew.
+
+The consequence we designed for: a project with a single analysis on its default branch has no new-code
+baseline, so SonarQube answers `status: NONE` with zero conditions. `NONE` is not a pass. The Judge requires an
+explicit `OK` for the exact revision under review and treats everything else as not-promoted:
+
+| Gate API answer for the revision | Judge verdict | Effect |
+|---|---|---|
+| `OK` | passed | promotion may proceed |
+| `ERROR` | failed | revert, refusal entry, item re-queued with the failing conditions as a constraint |
+| `NONE`, or no analysis for that revision | `gate_missing` | item parked as `needs_human`; nothing is promoted and no receipt claims a pass |
+
+That is the anti-cheat rule applied to ourselves: absence of evidence is never evidence of quality, and a green
+gate on somebody else's commit is not a green gate on ours.
+
 ## What we deliberately do not build
 
 - No dashboard. The ledger and the report are the interface; a UI would be the first thing to break and the last
