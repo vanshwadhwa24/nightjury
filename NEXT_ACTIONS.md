@@ -1,6 +1,24 @@
 # NEXT_ACTIONS.md
 
-Living document. Last updated: 17 Dec 2026, 01:10 IST.
+Living document. Last updated: 17 Dec 2026, 01:58 IST.
+
+## Resume here (17 Dec, 01:58 IST)
+
+Run `run-2026-12-16T20-20-00-985Z` is mid-flight at **attempt 2**, commit `685ed42e`, completed through `tests`.
+The surgeon this time changed the reported line (the audit's new `ISSUE_LINE_UNTOUCHED` rule confirms it), so this
+attempt is the first one that is actually about the issue.
+
+    cd /tmp/nightjury
+    export PATH=$HOME/.local/bin:$HOME/.npm-global/bin:$PATH
+    export GEMINI_API_KEY=$(cat $HOME/.nightjury/gemini.key) TIRION_BUILD_PROVIDER_PROFILE=google
+    export MAX_ATTEMPTS=2 GATE_DEADLINE_MS=240000
+    node src/cli.ts --run run-2026-12-16T20-20-00-985Z --until=verify
+
+That runs prosecutor -> publish (push, PR, gate bound to the analysed commit) -> judge -> merge -> verify. The
+verify stage is the one that matters: it waits for SonarQube to analyse the merged revision and reports whether
+issue `AaKAKUkC5YKgPPERkDNU` actually closed. That answer, not the green suite, is the proof the item is fixed.
+
+If verify reports OPEN again, the change was still not the fix, and that is the next constraint to feed forward.
 
 ## Where the build actually stands (17 Dec, 01:10 IST)
 

@@ -23,40 +23,35 @@
     "maxAttempts": 3
   },
   "baseSha": "6821a853472fd3ff701c84b3ab71d72de1dcbd50",
-  "attempt": 1,
+  "attempt": 2,
   "completed": [
     "pick",
     "surgeon",
     "audit",
     "commit",
-    "tests",
-    "prosecutor",
-    "publish"
+    "tests"
   ],
-  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
-  "tirionSessionId": "sess_80c2ed49ed2a4401",
-  "costUsd": 0.038610000000000005,
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a2",
+  "constraints": [
+    "Attempt 1 was refused: prosecution: verdict: inconclusive"
+  ],
+  "costUsd": 0.053132000000000006,
+  "outcome": "completed",
+  "tirionSessionId": "sess_3e5a01f29e1f31c9",
   "auditFindings": [],
   "policyStatus": "passed",
-  "patchRecordId": "odw-cb0cde5c68fce815",
+  "patchRecordId": "odw-6551485b9041c053",
+  "commitSha": "685ed42e462bdeb8aa1d9b7a6af3ac9c491535e0",
   "parentRun": {
     "command": "npm run build:esbuild && npm run test:unit",
     "exitCode": 0,
     "passed": true,
-    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2926.309275)"
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2924.369259)"
   },
   "childRun": {
     "command": "npm run build:esbuild && npm run test:unit",
     "exitCode": 0,
     "passed": true,
-    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3066.245788)"
-  },
-  "commitSha": "288e2d376755acd2df8f6d15eac96a9fd1ac9920",
-  "prosecutorVerdict": "inconclusive",
-  "prosecutorDetail": "",
-  "prosecutorTestExit": null,
-  "branch": "night/typescript-s5850-src-rules-ts-131-attempt-1",
-  "pullRequest": 2,
-  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/2",
-  "gateWaitedMs": 346
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2914.397071)"
+  }
 }
