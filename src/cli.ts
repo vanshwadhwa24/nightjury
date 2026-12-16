@@ -382,6 +382,24 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     maxModelRequests: Number(process.env.PROSECUTOR_MAX_REQUESTS ?? 14),
   });
   await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}.json`), JSON.stringify(run, null, 2), "utf8");
+  if (run.rateLimited) {
+    // A prosecutor that never reached the model has not failed and has not written nothing: the quota did.
+    // Saying "wrote nothing" here is the misleading evidence this project exists to refuse.
+    const resetsIn = run.retryAfterSeconds === null ? "at an unstated time" : `in ${Math.round(run.retryAfterSeconds / 60)} minutes`;
+    const detail = `capacity: the prosecutor's model quota is exhausted and resets ${resetsIn} (${(run.error ?? "").slice(0, 200)})`;
+    console.log(`prosecutor: rate limited, quota resets ${resetsIn}`);
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "capacity_exhausted",
+      actor: "prosecutor",
+      reason: detail.slice(0, 400),
+      commitSha: state.commitSha,
+      costUsd: run.costUsd,
+    });
+    return { ...state, outcome: "rate_limited", refusal: detail, prosecutorVerdict: "inconclusive", prosecutorDetail: detail, costUsd: (state.costUsd ?? 0) + run.costUsd };
+  }
   // A verdict has to be evidence, not a directory listing. The prosecutor's test is executed against the
   // child commit; only a test that FAILS refutes the change. A file that passes, a run that writes nothing, or
   // an unfinished Tirion session are all "no refutation", and no refutation is never a pass for the item: the
@@ -457,6 +475,9 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(second, null, 2), "utf8");
     extraCost += second.costUsd;
     await stageAll(prosecutorWorktree);
+    if (second.rateLimited) {
+      return { verdict: "inconclusive" as const, testExit: null, testDetail: `capacity: the prosecutor's model quota is exhausted, so the retry never ran` };
+    }
     const files = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
     const refusal = /NO_REFUTATION:\s*(.+)/.exec(second.finalText);
     const result = await evaluate(files, "retry");
