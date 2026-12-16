@@ -29,3 +29,16 @@ You fail the change if you can. A change you cannot break is the only change tha
 ## What to report
 
 Return one JSON object matching the schema. `verdict` is `broken` when you have a failing test, `not_broken` when you do not, `inconclusive` when the environment stopped you (say exactly what stopped you). Include the command you ran and its exit code. Never report a test as failing unless you ran it and saw it fail.
+
+## The output contract (this is not optional)
+
+You must end with exactly one of these two outcomes, and nothing else counts as an answer:
+
+1. **A test you wrote and ran.** A new file at `test/prosecution/{{work_item_id}}.test.js` that fails on the
+   current code, plus the command you ran and its exit code.
+2. **A one-line refusal to refute.** If you cannot construct a failing test, your last line must be exactly:
+
+   `NO_REFUTATION: <one sentence saying what you tried and why no test can refute this change>`
+
+Writing nothing, writing a test you did not run, or writing a test that passes on the current code are all
+failures of this contract, and the crew records them as such. Do not claim a verdict you did not produce.

@@ -15,7 +15,7 @@ export interface JudgeInput {
   readonly policyStatus: "passed" | "blocked";
   readonly parentRun: TestRun;
   readonly childRun: TestRun;
-  readonly prosecutorVerdict: "broken" | "not_broken" | "inconclusive";
+  readonly prosecutorVerdict: "broken" | "not_broken" | "inconclusive" | "no_refutation";
   readonly prosecutorDetail: string;
   readonly gateStatus: string;
 }

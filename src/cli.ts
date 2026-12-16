@@ -49,7 +49,7 @@ interface RunState {
   auditFindings?: string[] | undefined;
   parentRun?: TestRun | undefined;
   childRun?: TestRun | undefined;
-  prosecutorVerdict?: "broken" | "not_broken" | "inconclusive" | undefined;
+  prosecutorVerdict?: "broken" | "not_broken" | "inconclusive" | "no_refutation" | undefined;
   prosecutorDetail?: string | undefined;
   prosecutorTestExit?: number | null | undefined;
   pullRequest?: number | undefined;
@@ -278,6 +278,9 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   await createWorktree(TARGET_DIR, prosecutorWorktree, state.commitSha ?? state.baseSha);
   const diff = await diffAgainst(worktree, state.baseSha);
   const run = await runTirion({
+    // The prosecutor is the last line of defence, so it runs on the stronger lite model by default: a cheap
+    // prosecutor that writes nothing parks an item the surgeon has already been paid for.
+    model: process.env.PROSECUTOR_MODEL ?? "gemini-3.5-flash-lite",
     workdir: prosecutorWorktree,
     prompt: await prosecutorPrompt({
       root: ROOT,
@@ -302,7 +305,13 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   let verdict: RunState["prosecutorVerdict"];
   let testExit: number | null = null;
   let testDetail = "";
-  if (added.length === 0) {
+  const noRefutation = /NO_REFUTATION:\s*(.+)/.exec(run.finalText);
+  if (added.length === 0 && noRefutation?.[1] !== undefined) {
+    // "I could not construct a refutation, and here is why" is a different claim from "the change survived my
+    // test". Both refuse the item; only one of them is evidence about the change.
+    verdict = "no_refutation";
+    testDetail = `no_refutation: ${noRefutation[1].trim().slice(0, 240)}`;
+  } else if (added.length === 0) {
     verdict = "inconclusive";
   } else if (tests.length === 0) {
     verdict = "inconclusive";

@@ -369,3 +369,19 @@ number to watch rather than the number of attempts.
 
 The prosecutor writing nothing is the next reliability problem: two of the last four prosecution runs produced no
 test at all. A prosecutor that does not write a test cannot refute anything, and the item parks.
+
+## 17 Dec, 02:35 IST — the prosecutor gets a contract and the stronger model; close rate becomes the metric
+
+Per the brief: the prosecutor now runs on `gemini-3.5-flash-lite` by default (`PROSECUTOR_MODEL` overrides), and
+its brief ends with an explicit output contract - either a test it wrote and ran, or exactly one line:
+
+    NO_REFUTATION: <what you tried and why no test can refute this change>
+
+Those are recorded as different outcomes (`no_refutation` vs `not_broken` vs `inconclusive`), because "I could not
+construct a test" and "the change survived my test" are different claims and must not look the same in a morning
+report.
+
+`scripts/measure-close-rate.sh` is the first version of the queue: it picks items from the volume rules, runs each
+one end to end, and appends one CSV row per item with the rule, the outcome, the prosecutor's verdict, whether the
+issue closed, and the commit. It is resumable through `measure/measured-keys.txt`, so a run boundary costs the
+item in flight and nothing else.
