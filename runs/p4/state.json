@@ -31,6 +31,7 @@
     "commit",
     "tests",
     "prosecutor",
+    "publish",
     "judge"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
@@ -55,5 +56,8 @@
   "branch": "night/typescript-s5850-attempt-1",
   "prosecutorVerdict": "inconclusive",
   "prosecutorDetail": "",
-  "prosecutorTestExit": null
+  "prosecutorTestExit": null,
+  "pullRequest": 1,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/1",
+  "gateWaitedMs": 524
 }

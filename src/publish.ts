@@ -1,0 +1,108 @@
+/**
+ * Getting the attempt out of the box.
+ *
+ * A verdict nobody can see is not evidence. The attempt commit exists only in a worktree until it is pushed, and
+ * SonarQube cannot analyse a revision it never received, so the gate would answer NONE forever. This module is
+ * the only place that writes to the network on the target repository: it pushes the attempt as a branch, opens
+ * the pull request that makes it reviewable, and waits for SonarQube to finish analysing that pull request
+ * before the Judge is allowed to read a verdict.
+ *
+ * Everything here is scoped to one attempt and one branch. Nothing merges: merging is the Judge's decision and
+ * the release gate's, never this module's.
+ */
+
+import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+import { sh } from "./git.ts";
+import { gateStatus, type GateStatus, type SonarConfig } from "./sonar.ts";
+
+const API = "https://api.github.com";
+
+async function token(): Promise<string> {
+  return (await readFile(join(homedir(), ".nightjury", "gh.token"), "utf8")).trim();
+}
+
+/** `owner/repo` of the target's origin remote, so the crew never has to be told its own fork. */
+export async function forkSlug(targetDir: string): Promise<string> {
+  const remote = await sh("git", ["remote", "get-url", "origin"], targetDir);
+  const match = remote.stdout.trim().match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/);
+  if (match?.[1] === undefined || match[2] === undefined) {
+    throw new Error(`cannot read the fork from origin: ${remote.stdout.trim()}`);
+  }
+  return `${match[1]}/${match[2]}`;
+}
+
+/** Push the attempt commit as `branch`. Idempotent: re-pushing the same sha is not an error. */
+export async function pushBranch(targetDir: string, sha: string, branch: string): Promise<void> {
+  const basic = Buffer.from(`x-access-token:${await token()}`).toString("base64");
+  const pushed = await sh(
+    "git",
+    ["-c", `http.extraheader=AUTHORIZATION: basic ${basic}`, "push", "origin", `${sha}:refs/heads/${branch}`],
+    targetDir,
+  );
+  if (pushed.exitCode !== 0) {
+    throw new Error(`push of ${sha} to ${branch} failed: ${pushed.stderr.slice(-400)}`);
+  }
+}
+
+interface PullRequest {
+  readonly number: number;
+  readonly html_url: string;
+}
+
+async function github<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`${API}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${await token()}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (!response.ok) {
+    throw new Error(`github ${method} ${path} answered ${response.status} ${(await response.text()).slice(0, 200)}`);
+  }
+  return (await response.json()) as T;
+}
+
+/** Open the pull request for this branch, or return the one that already exists for it. */
+export async function openPullRequest(
+  slug: string,
+  branch: string,
+  base: string,
+  title: string,
+  body: string,
+): Promise<PullRequest> {
+  const [owner] = slug.split("/");
+  const existing = await github<PullRequest[]>("GET", `/repos/${slug}/pulls?state=all&head=${owner}:${encodeURIComponent(branch)}`);
+  const found = existing[0];
+  if (found !== undefined) {
+    return found;
+  }
+  return github<PullRequest>("POST", `/repos/${slug}/pulls`, { title, head: branch, base, body });
+}
+
+/**
+ * Wait for SonarQube to analyse this revision, then return its gate.
+ *
+ * `NONE` right after a push means "not analysed yet", not "no conditions apply": the free plan takes a few
+ * minutes. Reading it too early is how a green change gets reported as a gate failure, so this polls until the
+ * gate says something or the deadline passes, and the caller gets the last answer either way.
+ */
+export async function waitForGate(
+  config: SonarConfig,
+  scope: { branch?: string; pullRequest?: string },
+  deadlineMs: number,
+  pollMs = 20_000,
+): Promise<{ gate: GateStatus; waitedMs: number }> {
+  const started = Date.now();
+  let gate = await gateStatus(config, scope);
+  while (gate.status === "NONE" && Date.now() - started < deadlineMs) {
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+    gate = await gateStatus(config, scope);
+  }
+  return { gate, waitedMs: Date.now() - started };
+}

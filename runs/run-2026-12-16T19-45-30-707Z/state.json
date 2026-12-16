@@ -1,0 +1,54 @@
+{
+  "runId": "run-2026-12-16T19-45-30-707Z",
+  "workItem": {
+    "id": "typescript-s5850-src-rules-ts-131",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "6821a853472fd3ff701c84b3ab71d72de1dcbd50",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNU"
+    ],
+    "ruleKey": "typescript:S5850",
+    "ruleName": "typescript:S5850",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "131",
+    "issueMessage": "Group parts of the regex together to make the intended operator precedence explicit.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "6821a853472fd3ff701c84b3ab71d72de1dcbd50",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
+  "outcome": "completed",
+  "tirionSessionId": "sess_f18bcaaa389c5415",
+  "costUsd": 0.024009,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-9ac739187d9f6fa3",
+  "commitSha": "f1624138efa71bdc4eb1c129d020a4844808582c",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2934.765482)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2876.856482)"
+  }
+}

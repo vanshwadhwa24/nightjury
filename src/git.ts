@@ -77,7 +77,19 @@ export async function removeWorktree(repoDir: string, path: string): Promise<voi
  * first makes the audit see exactly what the commit will contain.
  */
 export async function stageAll(worktree: string): Promise<void> {
-  await sh("git", ["add", "--all"], worktree);
+  await sh("git", ["add", "--all", "--", ".", ":!node_modules", ":!.omega"], worktree);
+}
+
+/**
+ * Fold whatever the worker committed back into the working tree, so the attempt is one change against the base.
+ *
+ * The worker runs with git available and commits its own work under its own author. Left alone, the attempt's
+ * commit would carry a machine author and the orchestrator's own commit would contain only the leftovers -
+ * which is exactly what happened on the first run of this stage. Resetting softly to the base keeps the changes
+ * and drops the worker's commit, so the crew commits the whole attempt once, as him.
+ */
+export async function resetSoft(worktree: string, baseSha: string): Promise<void> {
+  await sh("git", ["reset", "--soft", baseSha], worktree);
 }
 
 export async function diffAgainst(worktree: string, baseSha: string): Promise<string> {
@@ -99,7 +111,7 @@ export async function commitAttempt(
   message: string,
   author: { name: string; email: string },
 ): Promise<string | null> {
-  await sh("git", ["add", "--all"], worktree);
+  await sh("git", ["add", "--all", "--", ".", ":!node_modules", ":!.omega"], worktree);
   const staged = await sh("git", ["diff", "--cached", "--name-only"], worktree);
   if (staged.stdout.trim() === "") {
     return null;

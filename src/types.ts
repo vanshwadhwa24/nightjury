@@ -52,6 +52,7 @@ export type LedgerEvent =
   | "audit_failed"
   | "audit_passed"
   | "prosecuted"
+  | "published"
   | "reproduction_failed"
   | "reproduction_passed"
   | "gate_failed"
@@ -68,6 +69,7 @@ export type LedgerActor =
   | "surgeon"
   | "auditor"
   | "prosecutor"
+  | "publisher"
   | "judge"
   | "scribe"
   | "supervisor";

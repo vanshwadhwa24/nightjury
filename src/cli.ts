@@ -16,13 +16,14 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { audit, refusalReason } from "./anticheat.ts";
-import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resolveSha, sh, stageAll } from "./git.ts";
+import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
 import { findPullRequest, gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
+import { forkSlug, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
 import { runTirion } from "./tirion.ts";
 import type { TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
@@ -32,8 +33,8 @@ const TARGET_DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-target";
 const STATE_DIR = join(ROOT, "state");
 const RUNS_DIR = join(ROOT, "runs");
 
-type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "judge";
-const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "judge"];
+type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "publish" | "judge";
+const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "publish", "judge"];
 
 interface RunState {
   runId: string;
@@ -51,6 +52,11 @@ interface RunState {
   prosecutorVerdict?: "broken" | "not_broken" | "inconclusive" | undefined;
   prosecutorDetail?: string | undefined;
   prosecutorTestExit?: number | null | undefined;
+  pullRequest?: number | undefined;
+  pullRequestUrl?: string | undefined;
+  gateWaitedMs?: number | undefined;
+  constraints?: string[] | undefined;
+  refusal?: string | undefined;
   tirionSessionId?: string | undefined;
   branch?: string | undefined;
   costUsd?: number | undefined;
@@ -168,7 +174,7 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
     root: ROOT,
     workItem: state.workItem,
     attempt: state.attempt,
-    refusalConstraints: state.auditFindings ?? [],
+    refusalConstraints: [...(state.constraints ?? []), ...(state.auditFindings ?? [])],
     checkCommands: options.checkCommands,
   });
   await writeFile(join(RUNS_DIR, state.runId, `prompt-attempt-${state.attempt}.md`), prompt, "utf8");
@@ -197,6 +203,7 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
 async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
   const policy = await loadPolicy(join(ROOT, "rules", "anticheat.rules.json"));
   const worktree = state.worktree ?? "";
+  await resetSoft(worktree, state.baseSha);
   await stageAll(worktree);
   const diff = await diffAgainst(worktree, state.baseSha);
   const result = audit(diff, policy);
@@ -280,7 +287,10 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   // an unfinished Tirion session are all "no refutation", and no refutation is never a pass for the item: the
   // judge treats anything but a real, failing test as unproven.
   const added = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
-  const tests = added.filter((file) => file.startsWith("test/prosecution/") && /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+  // Any test file the prosecutor added or changed is its refutation. Insisting on a particular directory made a
+  // real test at test/unit/... read as "no test written", which is the same class of mistake as counting a
+  // directory: the verdict must come from running the code, not from where the file happens to live.
+  const tests = added.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
   let verdict: RunState["prosecutorVerdict"];
   let testExit: number | null = null;
   let testDetail = "";
@@ -313,6 +323,56 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     prosecutorTestExit: testExit,
     costUsd: (state.costUsd ?? 0) + run.costUsd,
   };
+}
+
+
+/**
+ * Push the attempt, open its pull request, and wait for SonarQube to analyse it.
+ *
+ * An attempt the prosecutor refuted is still pushed: the branch is the record of what was tried, and a judge
+ * reading the repository later should see the attempt that failed, not a tidy history that hides it. It does not
+ * get a pull request, because a pull request is a proposal to merge and a refuted attempt is not one.
+ */
+async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> {
+  const sha = state.commitSha;
+  if (sha === undefined) {
+    throw new Error("publish: nothing to push, the attempt has no commit");
+  }
+  const branch = state.branch ?? `night/${state.workItem.id}-attempt-${state.attempt}`;
+  const slug = await forkSlug(TARGET_DIR);
+  await pushBranch(TARGET_DIR, sha, branch);
+  console.log(`pushed ${sha.slice(0, 8)} to ${slug} ${branch}`);
+
+  let pullRequest: number | undefined = state.pullRequest;
+  let pullRequestUrl: string | undefined = state.pullRequestUrl;
+  if (state.prosecutorVerdict !== "broken" && pullRequest === undefined) {
+    const pr = await openPullRequest(
+      slug,
+      branch,
+      process.env.TARGET_BASE ?? "master",
+      `NightJury attempt ${state.attempt}: ${state.workItem.ruleKey} in ${state.workItem.filePath}`,
+      `Automated attempt by NightJury for \`${state.workItem.issueKeys.join(", ")}\`.\n\nCommit: ${sha}\n\nThe ledger, the proof receipt and the refusal record for this item are in https://github.com/vanshwadhwa24/nightjury.`,
+    );
+    pullRequest = pr.number;
+    pullRequestUrl = pr.html_url;
+    console.log(`pull request #${pr.number} ${pr.html_url}`);
+  }
+
+  const config = sonarConfig(await secret("sonar.token"));
+  const scope = pullRequest === undefined ? { branch } : { pullRequest: String(pullRequest) };
+  const { gate, waitedMs } = await waitForGate(config, scope, Number(process.env.GATE_DEADLINE_MS ?? 360_000));
+  console.log(`gate after ${Math.round(waitedMs / 1000)}s: ${gate.status}${gate.failedConditions.length > 0 ? ` (${gate.failedConditions.join(",")})` : ""}`);
+
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: "published",
+    actor: "publisher",
+    reason: `${branch}${pullRequest === undefined ? "" : ` pr#${pullRequest}`}; gate ${gate.status} after ${Math.round(waitedMs / 1000)}s`,
+    commitSha: sha,
+  });
+  return { ...state, branch, pullRequest, pullRequestUrl, gateWaitedMs: waitedMs };
 }
 
 async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
@@ -356,7 +416,11 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
   });
   const chain = await ledger.verify();
   console.log(`ledger: ${chain === null ? "chain verifies" : `BROKEN at ${chain}`}`);
-  return state;
+  return {
+    ...state,
+    outcome: judgement.promoted && proof.ok ? "promoted" : "parked",
+    refusal: judgement.refusal ?? `release gate ${gateResult.status}`,
+  };
 }
 
 async function runStage(stage: Stage, state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
@@ -373,6 +437,8 @@ async function runStage(stage: Stage, state: RunState, options: Options, ledger:
       return stageTests(state, options, ledger);
     case "prosecutor":
       return stageProsecutor(state, ledger);
+    case "publish":
+      return stagePublish(state, ledger);
     case "judge":
       return stageJudge(state, ledger);
   }
@@ -390,20 +456,46 @@ async function main(): Promise<void> {
       ? { runId, workItem: {} as WorkItem, baseSha: "", attempt: 1, completed: [] }
       : await loadState(runId);
 
+  const maxAttempts = Number(process.env.MAX_ATTEMPTS ?? 3);
   const untilIndex = STAGES.indexOf(options.until);
-  for (const stage of STAGES.slice(0, untilIndex + 1)) {
-    if (state.completed.includes(stage)) {
-      continue;
+
+  for (;;) {
+    for (const stage of STAGES.slice(0, untilIndex + 1)) {
+      if (state.completed.includes(stage)) {
+        continue;
+      }
+      state = await runStage(stage, state, options, ledger);
+      state.completed.push(stage);
+      await saveState(state);
+      if ((stage === "audit" && state.policyStatus === "blocked") || (stage === "commit" && state.commitSha === undefined)) {
+        console.log(`stopping early after ${stage}`);
+        return;
+      }
     }
-    state = await runStage(stage, state, options, ledger);
-    state.completed.push(stage);
-    await saveState(state);
-    if ((stage === "audit" && state.policyStatus === "blocked") || (stage === "commit" && state.commitSha === undefined)) {
-      console.log(`stopping early after ${stage}`);
+    console.log(`attempt ${state.attempt}: ${state.completed.join(" -> ")}`);
+
+    // A refusal is a constraint for the next attempt, not a dead end. The reason goes back into the surgeon's
+    // brief and the attempt counter moves, which is what makes "three attempts" mean anything.
+    if (state.outcome !== "parked" || options.until !== "judge" || state.attempt >= maxAttempts) {
+      console.log(state.outcome === "parked" ? `parked after ${state.attempt} attempt(s)` : `done: ${state.completed.join(" -> ")}`);
       return;
     }
+    const attempt = state.attempt + 1;
+    const worktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-a${attempt}`);
+    await createWorktree(TARGET_DIR, worktree, state.baseSha);
+    state = {
+      runId: state.runId,
+      workItem: state.workItem,
+      baseSha: state.baseSha,
+      attempt,
+      completed: ["pick"],
+      worktree,
+      constraints: [...(state.constraints ?? []), `Attempt ${state.attempt} was refused: ${state.refusal ?? "no reason recorded"}`],
+      costUsd: state.costUsd,
+    };
+    await saveState(state);
+    console.log(`attempt ${attempt} starts with ${state.constraints?.length ?? 0} constraint(s)`);
   }
-  console.log(`done: ${state.completed.join(" -> ")}`);
 }
 
 await main();

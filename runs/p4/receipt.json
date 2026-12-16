@@ -1,7 +1,7 @@
 {
   "protocol": "omega-evidence-proof/v0",
   "status": "failed",
-  "generatedAt": "2026-12-16T19:41:48.987Z",
+  "generatedAt": "2026-12-16T19:44:30.980Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",

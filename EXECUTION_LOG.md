@@ -188,3 +188,33 @@ hand tonight), there is no queue/worker/lease/pacer or Omega agent runtime, `sta
 the three-attempt loop and the refusal-to-constraint loop do not exist, crash recovery at the commit stage is
 broken, the receipt's reproduction check passes on a green child without a red parent, and `TEST_WEAKENED`
 blocks exactly the red-then-green test those items need.
+
+## 17 Dec, 01:12–01:21 IST — the crew publishes, the gate is read on its own PR, and a refusal becomes a constraint
+
+The auditor's first two priorities are now closed inside the code, not by hand.
+
+**Publishing is a stage.** `publish` pushes the attempt commit as `night/<item>-attempt-<n>`, opens the pull
+request (or finds the one already open for that branch), then polls SonarQube until it has analysed that pull
+request, with a deadline. A refuted attempt is still pushed — the branch is the record of what was tried — but it
+gets no pull request, because a pull request is a proposal to merge. Run evidence:
+
+```
+pushed faf89418 to vanshwadhwa24/marked night/typescript-s5850-src-rules-ts-131-attempt-1
+pull request #2 https://github.com/vanshwadhwa24/marked/pull/2
+gate after 41s: OK
+gate: OK; judge: refuse prosecution: verdict: inconclusive
+attempt 2 starts with 1 constraint(s)
+```
+
+That is the whole loop the project is about: a real revision, analysed on its own pull request, a gate verdict
+that belongs to it, a refusal for the stated reason, and the refusal carried into the next attempt.
+
+**The attempt is now one change against the base.** The surgeon runs with git available and commits its own work
+under its own author, so the orchestrator's commit contained only the leftovers (`.omega/delegated-work.json`
+and the `node_modules` symlink) while the actual fix sat in a commit authored by a machine. The audit stage now
+resets softly to the base before staging, so the crew commits the whole attempt once, as him, and the staging
+pathspec excludes `node_modules` and `.omega`.
+
+**The prosecutor's test is found wherever it is written.** Insisting on `test/prosecution/` made a real test
+written at `test/unit/listTextInterrupt.test.js` read as "no test written", which is the same class of mistake as
+counting a directory. Any added or changed `*.test.*`/`*.spec.*` file is now the refutation, and it is executed.
