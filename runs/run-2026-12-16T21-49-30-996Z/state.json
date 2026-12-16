@@ -27,7 +27,9 @@
   "completed": [
     "pick",
     "surgeon",
-    "audit"
+    "audit",
+    "commit",
+    "tests"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
   "outcome": "parked",
@@ -38,5 +40,18 @@
     "ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it"
   ],
   "policyStatus": "blocked",
-  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it"
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it",
+  "commitSha": "036c0ced4ec87aad052308419de23834dea9ec21",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2885.495289)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2856.497676)"
+  }
 }

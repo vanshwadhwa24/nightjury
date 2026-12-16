@@ -12,7 +12,8 @@
     "test": "node --test test/*.test.ts",
     "night": "node src/cli.ts --until=verify",
     "typecheck": "tsc -p tsconfig.json",
-    "night:loop": "node src/night.ts"
+    "night:loop": "node src/night.ts",
+    "night:workflow": "node src/workflow-run.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.1",

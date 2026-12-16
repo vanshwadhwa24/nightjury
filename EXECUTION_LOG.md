@@ -506,3 +506,32 @@ hand-offs are a workflow rather than a pile of CLI calls. It does not yet *run* 
 driver still executes the stages. Wiring the runner (tool nodes calling the stage functions, agent nodes the two
 Tirion roles, checkpoints through Omega's journal) is the next piece, and it is the difference between "a project
 that uses Omega" and "a project that runs on it".
+
+## 17 Dec, 03:20 IST — the pipeline now runs on Omega's workflow runner
+
+`src/workflow-run.ts` (`npm run night:workflow -- --issue <key>`) runs one work item on
+`AgentWorkflowRunner` from `@future-agi/omega-core`, with the graph from `src/workflow.ts`. Every node is a tool
+node: Tirion is the worker runtime and Omega is the orchestrator, so a surgeon is a Tirion session rather than an
+Omega agent, and no work is paid for twice.
+
+Real output:
+
+```
+workflow: succeeded run=run-2026-12-16T21-49-30-996Z
+  scout tool succeeded
+  surgeon tool succeeded
+  auditor tool succeeded
+  prosecutor tool succeeded
+  judge decision succeeded
+  refuse tool succeeded
+  ... x3 (the refusal edge looped three times, which is maxPasses)
+```
+
+37 checkpoint lines in `state/workflow-checkpoints.jsonl` (`after_superstep`, then `finished`), and the tool journal
+is wired through `FileOmegaDurableTaskJournalStore` keyed on the run id, so a restart with the same run id replays
+a stage that already succeeded instead of paying for it again. That is Omega's recovery story, not the Node loop's
+bookkeeping.
+
+What is still true and worth saying: the three refusals above are real refusals (the surgeon's changes did not
+satisfy the audit), so the loop ran its full three passes and the item ended refused. The graph working and the item
+being fixed are different claims.
