@@ -1,0 +1,56 @@
+{
+  "runId": "run-2026-12-16T21-47-43-178Z",
+  "workItem": {
+    "id": "typescript-s5850-src-rules-ts-131",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNU"
+    ],
+    "ruleKey": "typescript:S5850",
+    "ruleName": "typescript:S5850",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "131",
+    "issueMessage": "Group parts of the regex together to make the intended operator precedence explicit.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
+  "outcome": "parked",
+  "tirionSessionId": "sess_c661cb02f696c95e",
+  "costUsd": 0.022121,
+  "auditFindings": [
+    "ISSUE_LINE_UNTOUCHED: the issue is reported at src/rules.ts:131 and no changed line covers it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: ISSUE_LINE_UNTOUCHED: the issue is reported at src/rules.ts:131 and no changed line covers it",
+  "commitSha": "53b5d7e9e412c8d99ba6afc0a28bc3232a600de7",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2848.18432)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2921.471067)"
+  }
+}

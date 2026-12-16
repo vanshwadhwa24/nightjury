@@ -1,0 +1,87 @@
+{
+  "id": "workflow_run_d4a67793-c5a9-4e9a-96c7-11cad5a2d696",
+  "workflowId": "nightjury-night-shift",
+  "traceId": "trace_161e51bc-d38a-4833-96f5-7a1af6dcdf35",
+  "status": "failed",
+  "startedAt": "2026-12-16T21:44:48.580Z",
+  "endedAt": "2026-12-16T21:44:48.591Z",
+  "supersteps": 1,
+  "output": {
+    "error": "Omega durable task requires a non-empty taskId."
+  },
+  "steps": [
+    {
+      "nodeId": "scout",
+      "kind": "tool",
+      "status": "failed",
+      "superstep": 0,
+      "startedAt": "2026-12-16T21:44:48.582Z",
+      "endedAt": "2026-12-16T21:44:48.589Z",
+      "input": {
+        "issueKey": "AaKAKUkC5YKgPPERkDNU",
+        "runId": "run-2026-12-16T21-44-48-028Z"
+      },
+      "error": "Omega durable task requires a non-empty taskId."
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "workflow_checkpoint_947aab23-6183-4e6d-89d9-063e1df34476",
+      "phase": "failed",
+      "superstep": 0,
+      "createdAt": "2026-12-16T21:44:48.590Z",
+      "completedNodeIds": [],
+      "scheduledNodeIds": [
+        "scout"
+      ],
+      "matchedEdgeIds": [],
+      "nextNodeIds": [],
+      "state": {
+        "input": {
+          "issueKey": "AaKAKUkC5YKgPPERkDNU",
+          "runId": "run-2026-12-16T21-44-48-028Z"
+        },
+        "nodes": {},
+        "steps": [
+          {
+            "nodeId": "scout",
+            "kind": "tool",
+            "status": "failed",
+            "superstep": 0,
+            "startedAt": "2026-12-16T21:44:48.582Z",
+            "endedAt": "2026-12-16T21:44:48.589Z",
+            "input": {
+              "issueKey": "AaKAKUkC5YKgPPERkDNU",
+              "runId": "run-2026-12-16T21-44-48-028Z"
+            },
+            "error": "Omega durable task requires a non-empty taskId."
+          }
+        ],
+        "toolJournalRunId": "workflow_lineage_cbdb16e6-2ff5-4d66-9021-915de4a38bdb",
+        "loops": {
+          "e11": {
+            "pass": 1,
+            "maxPasses": 3,
+            "status": "pending"
+          }
+        }
+      },
+      "graphFingerprint": "a2d0286e7ea439d899879756cc9ca028427116030b56b84fe18824c02017f8ae"
+    }
+  ],
+  "stopReason": {
+    "kind": "failed",
+    "message": "Failed: Omega durable task requires a non-empty taskId.: loop \"e11\" not reached",
+    "loops": [
+      {
+        "edgeId": "e11",
+        "source": "refuse",
+        "target": "surgeon",
+        "maxPasses": 3,
+        "pass": 1,
+        "status": "pending",
+        "message": "not reached"
+      }
+    ]
+  }
+}
