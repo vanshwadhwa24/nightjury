@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-16T21:16:14.000Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "ref": "d2d37fe5db7f86d0d7020206ff1d40093b81599e"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2988.350707)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3026.152186)",
+        "defect class: VULNERABILITY"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: not_broken",
+        "node --test test/prosecution/typescript-s5332-src-tokenizer-ts-1498.test.js exited 0; As the Prosecutor, I examined the change in `src/Tokenizer.ts` for rule `typescript:S5332`, which updated `www.` autolinks to use `https://` instead of `http://`. \n\nI attempted to construct a case where the defect "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: d2d37fe5db7f86d0d7020206ff1d40093b81599e",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

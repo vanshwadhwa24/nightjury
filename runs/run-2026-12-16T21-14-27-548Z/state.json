@@ -1,0 +1,69 @@
+{
+  "runId": "run-2026-12-16T21-14-27-548Z",
+  "workItem": {
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUjp5YKgPPERkDNT"
+    ],
+    "ruleKey": "typescript:S5332",
+    "ruleName": "typescript:S5332",
+    "issueType": "VULNERABILITY",
+    "severity": "MINOR",
+    "filePath": "src/Tokenizer.ts",
+    "lineRange": "1498",
+    "issueMessage": "Using http protocol is insecure. Use https instead.",
+    "allowedPaths": [
+      "src/Tokenizer.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "VULNERABILITY MINOR on src/Tokenizer.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5332-src-tokenizer-ts-1498",
+  "outcome": "parked",
+  "tirionSessionId": "sess_171406f0132ecc47",
+  "costUsd": 0.03829200000000001,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-9443870300d99682",
+  "commitSha": "d2d37fe5db7f86d0d7020206ff1d40093b81599e",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2988.350707)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3026.152186)"
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s5332-src-tokenizer-ts-1498.test.js exited 0; As the Prosecutor, I examined the change in `src/Tokenizer.ts` for rule `typescript:S5332`, which updated `www.` autolinks to use `https://` instead of `http://`. \n\nI attempted to construct a case where the defect or insecure behavior remained reachable or where `https://` caused an unexpected regression or invalid behavior. However, `www.` autolinks correctly emit `https://` as desired for secure protocol handling, and all existing spec tests and our new prosecution unit test (`test/prosecution/typescript-s5332-src-tokenizer-ts-1498.test.js`) passed successfully. \n\nUnable to break or refute t",
+  "prosecutorTestExit": 0,
+  "branch": "night/typescript-s5332-src-tokenizer-ts-1498-attempt-1",
+  "pullRequest": 7,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/7",
+  "gateWaitedMs": 41503,
+  "gateAnalysedSha": "d2d37fe5db7f86d0d7020206ff1d40093b81599e",
+  "proofOk": true,
+  "refusal": "Omega release gate blocked"
+}

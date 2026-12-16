@@ -432,3 +432,34 @@ Those 44 issues are `<input>` elements without labels inside marked's HTML test 
 produces nothing at all. The issue count that made marked look like a rich target is inflated by fixtures that are
 not fixable work. The harness now filters to source files (`src/**.ts|js`), and the close-rate number has to be
 measured on that pool, not on the raw total.
+
+## 17 Dec, 02:44 IST — the night driver exists and runs
+
+`src/night.ts` (`npm run night:loop`) is the multi-item driver the audit said was missing. It owns:
+
+- **a lease**: `state/night.lock` with pid, host and a one-minute heartbeat; a second night exits instead of
+  competing, and a lease with no heartbeat for fifteen minutes is taken over rather than blocking forever;
+- **a time budget**: `--minutes` (default 360) and `--max-items`, so the run stops by itself instead of being
+  killed by whatever is watching it;
+- **a resumable queue**: `state/night-queue.json`, filled from SonarQube with source-file issues only, and a
+  `done` list so a restart continues instead of re-paying;
+- **a pacer**: `--pace-seconds` between items, because a burst of refusals is still a burst of model calls;
+- **the log the hackathon asks for**: `runs/night-shift.log`, one timestamped line per event, appended as it
+  happens, readable cold in the morning;
+- **isolation**: each item runs in a child process, so a crash in one item cannot take the night down.
+
+First real output, verbatim:
+
+```
+2026-12-16T21:14:27.391Z night starts: budget 8m, max 2 items, 1 already done
+2026-12-16T21:14:27.392Z item AaKAKUjp5YKgPPERkDNT starts
+2026-12-16T21:16:16.329Z item AaKAKUjp5YKgPPERkDNT parked (run-2026-12-16T21-14-27-548Z)
+2026-12-16T21:16:19.332Z item AaKAKUjp5YKgPPERkDNS starts
+```
+
+The first item was refused by the audit (`ISSUE_LINE_UNTOUCHED`), which is the loop behaving: the driver records
+the refusal and moves to the next item rather than stopping.
+
+Still missing from the six-hour story: Omega's agent runtime (`omega agents run`, a workflow, durable tasks) is not
+used yet - the driver is a Node loop over the same stages. That is the next piece of tool depth, and it is
+deliberately after the loop that works.

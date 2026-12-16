@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node --test test/*.test.ts",
     "night": "node src/cli.ts --until=verify",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "night:loop": "node src/night.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.1",

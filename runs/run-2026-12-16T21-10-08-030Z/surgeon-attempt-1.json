@@ -1,0 +1,11 @@
+{
+  "outcome": "completed",
+  "finalText": "```json\n{\n  \"behaviour_change\": null,\n  \"tests_run\": {\n    \"command\": \"npm run build:esbuild && npm run test:unit\",\n    \"exit_code\": 0,\n    \"result\": \"passed\"\n  },\n  \"needs_human\": false\n}\n```",
+  "structuredOutput": null,
+  "sessionId": "sess_ed2d33f1e9adbcef",
+  "costUsd": 0.014154,
+  "inputTokens": 95657,
+  "outputTokens": 632,
+  "exitCode": 0,
+  "error": null
+}

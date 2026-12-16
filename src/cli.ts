@@ -594,6 +594,8 @@ async function main(): Promise<void> {
   await mkdir(join(RUNS_DIR, runId), { recursive: true });
   await mkdir(STATE_DIR, { recursive: true });
   const ledger = new Ledger(join(RUNS_DIR, runId, "ledger.jsonl"));
+  // The run id is the first thing printed, so a driver (or a human reading a log) can follow one run end to end.
+  console.log(`run ${runId}`);
 
   let state: RunState =
     options.runId === undefined

@@ -1,0 +1,42 @@
+{
+  "runId": "run-2026-12-16T21-10-53-817Z",
+  "workItem": {
+    "id": "web-inputwithoutlabelcheck-test-specs-new-list-loose-nested-tasks-h-5",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUgd5YKgPPERkDMp"
+    ],
+    "ruleKey": "Web:InputWithoutLabelCheck",
+    "ruleName": "Web:InputWithoutLabelCheck",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "test/specs/new/list_loose_nested_tasks.html",
+    "lineRange": "5",
+    "issueMessage": "Add an \"id\" attribute to this input field and associate it with a label.",
+    "allowedPaths": [
+      "test/specs/new/list_loose_nested_tasks.html"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on test/specs/new/list_loose_nested_tasks.html",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-list-loose-nested-tasks-h-5",
+  "outcome": "parked",
+  "tirionSessionId": "sess_1600d11e30fabd62",
+  "costUsd": 0.010702,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/list_loose_nested_tasks.html and the diff does not touch it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/list_loose_nested_tasks.html and the diff does not touch it"
+}

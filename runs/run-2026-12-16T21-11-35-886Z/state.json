@@ -1,0 +1,41 @@
+{
+  "runId": "run-2026-12-16T21-11-35-886Z",
+  "workItem": {
+    "id": "typescript-s9383-src-instance-ts-407",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUil5YKgPPERkDNP"
+    ],
+    "ruleKey": "typescript:S9383",
+    "ruleName": "typescript:S9383",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/Instance.ts",
+    "lineRange": "407",
+    "issueMessage": "An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the `void` operator.",
+    "allowedPaths": [
+      "src/Instance.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/Instance.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s9383-src-instance-ts-407",
+  "outcome": "parked",
+  "tirionSessionId": "sess_badd9f51ceb31521",
+  "costUsd": 0.026175,
+  "auditFindings": [
+    "ISSUE_LINE_UNTOUCHED: the issue is reported at src/Instance.ts:407 and no changed line covers it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: ISSUE_LINE_UNTOUCHED: the issue is reported at src/Instance.ts:407 and no changed line covers it"
+}

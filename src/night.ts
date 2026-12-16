@@ -1,0 +1,217 @@
+/**
+ * The night shift: one process that keeps working through a time budget.
+ *
+ * Everything else in this repository runs one work item and exits. That is fine for a demo and useless for the
+ * six-hour requirement, which is about a system that keeps choosing, attempting and refusing while nobody is
+ * watching, and that leaves a log a human can read in the morning.
+ *
+ * What this driver owns, and why each piece exists:
+ * - a lease, so two nights cannot work the same target at once (`state/night.lock`, with a heartbeat);
+ * - a time budget, so the run stops by itself rather than being killed;
+ * - a pacer, so a burst of refusals cannot turn into a burst of model calls;
+ * - a durable log, `runs/night-shift.log`, one timestamped line per event, appended as it happens;
+ * - a resumable queue, `measure/night-queue.json`, so a restart continues instead of re-paying.
+ */
+
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { hostname } from "node:os";
+import { join } from "node:path";
+import { spawn } from "node:child_process";
+import { parseArgs } from "node:util";
+
+import { listIssues, type SonarConfig } from "./sonar.ts";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const STATE_DIR = join(ROOT, "state");
+const RUNS_DIR = join(ROOT, "runs");
+const QUEUE = join(STATE_DIR, "night-queue.json");
+const LOCK = join(STATE_DIR, "night.lock");
+const LOG = join(RUNS_DIR, "night-shift.log");
+
+interface NightState {
+  startedAt: string;
+  deadline: string;
+  queue: string[];
+  done: { issueKey: string; outcome: string; closed: boolean; at: string }[];
+}
+
+/** Fill the queue from SonarQube: source files only, because fixture issues are not work (see EXECUTION_LOG). */
+async function fillQueue(state: NightState): Promise<void> {
+  const token = (await readFile(join(process.env.HOME ?? ".", ".nightjury", "sonar.token"), "utf8")).trim();
+  const config: SonarConfig = {
+    host: "https://sonarcloud.io",
+    token,
+    projectKey: process.env.SONAR_PROJECT ?? "vanshwadhwa24_marked",
+  };
+  const issues = await listIssues(config, 200);
+  const done = new Set(state.done.map((entry) => entry.issueKey));
+  const queued = new Set(state.queue);
+  for (const issue of issues) {
+    if (done.has(issue.key) || queued.has(issue.key)) {
+      continue;
+    }
+    const path = issue.component.split(":").at(-1) ?? "";
+    if (path.startsWith("test/") || !path.endsWith(".ts")) {
+      continue;
+    }
+    state.queue.push(issue.key);
+    queued.add(issue.key);
+    if (state.queue.length >= 40) {
+      break;
+    }
+  }
+  await log(`queue filled with ${state.queue.length} source-file items`);
+}
+
+async function log(line: string): Promise<void> {
+  const stamp = new Date().toISOString();
+  await appendFile(LOG, `${stamp} ${line}\n`, "utf8");
+  console.log(`${stamp} ${line}`);
+}
+
+/** One night at a time. A stale lease (no heartbeat for 15 minutes) is taken over rather than blocking forever. */
+async function acquireLease(): Promise<boolean> {
+  await mkdir(STATE_DIR, { recursive: true });
+  if (existsSync(LOCK)) {
+    try {
+      const held = JSON.parse(await readFile(LOCK, "utf8")) as { pid: number; host: string; heartbeat: string };
+      const age = Date.now() - Date.parse(held.heartbeat);
+      const alive = held.host !== hostname() || age < 15 * 60 * 1000;
+      if (alive) {
+        await log(`lease held by pid ${held.pid} on ${held.host} (heartbeat ${Math.round(age / 1000)}s ago); exiting`);
+        return false;
+      }
+      await log(`taking over a stale lease from pid ${held.pid}`);
+    } catch {
+      await log("lease file was unreadable; replacing it");
+    }
+  }
+  await writeFile(LOCK, JSON.stringify({ pid: process.pid, host: hostname(), heartbeat: new Date().toISOString() }), "utf8");
+  return true;
+}
+
+async function heartbeat(): Promise<void> {
+  await writeFile(LOCK, JSON.stringify({ pid: process.pid, host: hostname(), heartbeat: new Date().toISOString() }), "utf8");
+}
+
+async function releaseLease(): Promise<void> {
+  if (existsSync(LOCK)) {
+    const held = JSON.parse(await readFile(LOCK, "utf8")) as { pid: number };
+    if (held.pid === process.pid) {
+      await writeFile(LOCK, "", "utf8");
+    }
+  }
+}
+
+async function loadQueue(): Promise<NightState> {
+  if (existsSync(QUEUE)) {
+    return JSON.parse(await readFile(QUEUE, "utf8")) as NightState;
+  }
+  return { startedAt: new Date().toISOString(), deadline: "", queue: [], done: [] };
+}
+
+async function saveQueue(state: NightState): Promise<void> {
+  await writeFile(QUEUE, JSON.stringify(state, null, 2), "utf8");
+}
+
+/** Run one item in a child process, so a crash in a stage cannot take the night down with it. */
+async function runItem(issueKey: string): Promise<{ outcome: string; closed: boolean; runId: string | null }> {
+  return await new Promise((resolve) => {
+    const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
+      cwd: ROOT,
+      env: { ...process.env },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      out += chunk.toString();
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      out += chunk.toString();
+    });
+    child.on("close", async () => {
+      const runMatch = /^run (run-[0-9TZ-]+)$/m.exec(out);
+      let outcome = "crashed";
+      let closed = false;
+      const runId = runMatch?.[1] ?? null;
+      if (runId !== null) {
+        try {
+          const state = JSON.parse(await readFile(join(RUNS_DIR, runId, "state.json"), "utf8")) as {
+            outcome?: string;
+            issueStatusAfterMerge?: string;
+          };
+          outcome = state.outcome ?? "no_outcome";
+          closed = state.issueStatusAfterMerge === "CLOSED";
+        } catch {
+          outcome = "no_state";
+        }
+      }
+      if (runId === null) {
+        // A crash with no run id is the one case where the child's own words matter, so keep the tail.
+        await log(`child output tail: ${out.trim().split("\n").slice(-3).join(" | ").slice(0, 400)}`);
+      }
+      resolve({ outcome, closed, runId });
+    });
+  });
+}
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: {
+      minutes: { type: "string", default: "360" },
+      "max-items": { type: "string", default: "40" },
+      "pace-seconds": { type: "string", default: "5" },
+    },
+  });
+  const minutes = Number(values.minutes);
+  const maxItems = Number(values["max-items"]);
+  const pace = Number(values["pace-seconds"]) * 1000;
+
+  await mkdir(RUNS_DIR, { recursive: true });
+  if (!(await acquireLease())) {
+    return;
+  }
+  const state = await loadQueue();
+  if (state.queue.length === 0) {
+    await fillQueue(state);
+    await saveQueue(state);
+  }
+  const deadline = Date.now() + minutes * 60 * 1000;
+  state.deadline = new Date(deadline).toISOString();
+  await log(`night starts: budget ${minutes}m, max ${maxItems} items, ${state.done.length} already done`);
+
+  const timer = setInterval(() => {
+    void heartbeat();
+  }, 60_000);
+
+  let processed = 0;
+  try {
+    while (Date.now() < deadline && processed < maxItems) {
+      const issueKey = state.queue.shift();
+      if (issueKey === undefined) {
+        await log("queue empty; stopping");
+        break;
+      }
+      await heartbeat();
+      await log(`item ${issueKey} starts`);
+      const result = await runItem(issueKey);
+      processed += 1;
+      state.done.push({ issueKey, outcome: result.outcome, closed: result.closed, at: new Date().toISOString() });
+      await saveQueue(state);
+      await log(
+        `item ${issueKey} ${result.outcome}${result.closed ? " issue CLOSED" : ""}${result.runId === null ? "" : ` (${result.runId})`}`,
+      );
+      // Pace between items: a burst of refusals is still a burst of model calls, and the free tier counts requests
+      // per minute, not per hour.
+      await new Promise((resolve) => setTimeout(resolve, pace));
+    }
+  } finally {
+    clearInterval(timer);
+    await releaseLease();
+    const closed = state.done.filter((entry) => entry.closed).length;
+    await log(`night ends: ${processed} items this session, ${state.done.length} total, ${closed} issues closed`);
+  }
+}
+
+await main();

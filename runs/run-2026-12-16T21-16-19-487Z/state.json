@@ -1,0 +1,58 @@
+{
+  "runId": "run-2026-12-16T21-16-19-487Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21",
+  "outcome": "completed",
+  "tirionSessionId": "sess_ea19a74382c96e20",
+  "costUsd": 0.044525999999999996,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-4d1560279fcc3558",
+  "commitSha": "0b419c45a9182ba3b281e6cf332cda5ca6f16e0c",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2890.295869)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2937.277635)"
+  },
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js\",\n  \"exit_code\": 1\n}\n```\n\n```json\n{\n  \"verdict\": \"broken\",\n  \"command\": \"npm run build:esbuild && node --test test/prosecution/typescript-s6861-src-defaults-ts-21.test.js\",\n  \"exit_code\": 1\n}\n```",
+  "prosecutorTestExit": null
+}

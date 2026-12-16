@@ -1,0 +1,11 @@
+{
+  "outcome": "incomplete",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_badd9f51ceb31521",
+  "costUsd": 0.026175,
+  "inputTokens": 263061,
+  "outputTokens": 872,
+  "exitCode": 1,
+  "error": "dd src/Instance.ts && git commit -m \"fix(src): add void operator to Promise.all in sync context for walkTokens\" && git status --short\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: incomplete after 26s, 14 tool calls, 1 failed, 1 file, gemini-3.5-flash-lite, 263,061 input and 872 output tokens, $0.03, session sess_badd9f51ceb31521\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 14 model requests available for this turn, continue it in the session with `tirion --resume sess_badd9f51ceb31521`\n"
+}

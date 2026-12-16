@@ -25,7 +25,18 @@
   "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
   "attempt": 1,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit"
   ],
-  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-list-loose-nested-tasks-h-2"
+  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-list-loose-nested-tasks-h-2",
+  "outcome": "parked",
+  "tirionSessionId": "sess_ed2d33f1e9adbcef",
+  "costUsd": 0.014154,
+  "auditFindings": [
+    "TEST_WEAKENED: test file changed: test/specs/new/list_loose_nested_tasks.html",
+    "TEST_ONLY_CHANGE: every changed file is a test file"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: TEST_WEAKENED: test file changed: test/specs/new/list_loose_nested_tasks.html; TEST_ONLY_CHANGE: every changed file is a test file"
 }
