@@ -15,7 +15,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { audit, auditIssueLine, parseDiff, refusalReason } from "./anticheat.ts";
+import { audit, auditIssueLine, matchesAny, parseDiff, refusalReason } from "./anticheat.ts";
 import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
@@ -260,6 +260,7 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
   const parentRun = await runTests(parentWorktree, options.checkCommands);
   const childRun = await runTests(state.worktree ?? "", options.checkCommands);
 
+  const policy = await loadPolicy(join(ROOT, "rules", "anticheat.rules.json"));
   // For a BUG or a VULNERABILITY the proof is a reproduction: a new test that fails on the parent and passes on the
   // change. The surgeon is told to write one; this is where it is actually executed on both commits, because a
   // reproduction that was never run is a claim, not evidence.
@@ -267,17 +268,20 @@ async function stageTests(state: RunState, options: Options, ledger: Ledger): Pr
   if (state.workItem.issueType === "BUG" || state.workItem.issueType === "VULNERABILITY") {
     const diff = await diffAgainst(state.worktree ?? "", state.baseSha);
     const parsed = parseDiff(diff);
-    const addedTests = parsed.newFiles.filter((file) => /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+    // A new test file in whatever form the target uses: a .test.js on express, a spec fixture pair on marked.
+    // The reproduction is the project's own suite run on both commits with those new files in place, because that
+    // is how each target actually executes its tests.
+    const addedTests = parsed.newFiles.filter((file) => matchesAny(file, policy.testGlobs));
     if (addedTests.length > 0) {
       for (const file of addedTests) {
         await mkdir(join(parentWorktree, file, ".."), { recursive: true });
         await copyFile(join(state.worktree ?? "", file), join(parentWorktree, file));
       }
-      const onParent = await sh("node", ["--test", ...addedTests], parentWorktree);
-      const onChild = await sh("node", ["--test", ...addedTests], state.worktree ?? "");
+      const onParent = await runTests(parentWorktree, options.checkCommands);
+      const onChild = await runTests(state.worktree ?? "", options.checkCommands);
       reproduction = { files: [...addedTests], parentExit: onParent.exitCode, childExit: onChild.exitCode };
       console.log(
-        `reproduction: node --test exited ${onParent.exitCode} on the parent and ${onChild.exitCode} on the change`,
+        `reproduction: the suite with the new test exited ${onParent.exitCode} on the parent and ${onChild.exitCode} on the change`,
       );
     } else {
       console.log("reproduction: no new test file, so this item has no reproduction");
