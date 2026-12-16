@@ -282,3 +282,19 @@ the line it actually touched passes, and a change in another file is refused. 24
 
 Replayed against the attempt that merged, the rule refuses it - which is the point: the crew would have gone to
 attempt 3 with the constraint "the issue is reported at src/rules.ts:131 and no changed line covers it".
+
+## 17 Dec, 01:53–01:57 IST — three more defects the second run exposed
+
+1. **The exclusion pathspecs did not exclude.** `git add --all -- . ':!node_modules' ':!.omega'` left both staged,
+   so the crew's commit carried the `node_modules` symlink and Tirion's `final_report.json`. The stage now adds
+   everything and unstages the noise by name, which is duller and works. Verified: the next attempt commit
+   `288e2d37` contains `src/rules.ts` and nothing else.
+2. **A retried attempt could not be pushed.** The attempt branch already existed on the fork with a different
+   head, so the push was rejected as non-fast-forward. The attempt branch is the crew's own, so it is pushed with
+   `--force-with-lease`; the lease still refuses if somebody else moved it.
+3. **A gate verdict about the wrong commit.** After the force-push, PR #2's SonarQube entry still carried the
+   previous head's analysis and the gate answered `OK` in zero seconds for a commit it had never seen. The wait
+   now compares the analysed commit from `/api/project_pull_requests/list` with the sha being published, and keeps
+   waiting while they differ.
+
+The rule from tonight, in one line: every verdict has to name the revision it is about.

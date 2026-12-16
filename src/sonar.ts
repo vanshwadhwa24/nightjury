@@ -155,3 +155,14 @@ export async function latestAnalysisRevision(config: SonarConfig): Promise<strin
   });
   return body.analyses?.[0]?.revision ?? null;
 }
+
+/** The commit SonarQube actually analysed for a pull request: the only revision a PR gate verdict can be about. */
+export async function pullRequestAnalysis(config: SonarConfig, pullRequest: string): Promise<string | null> {
+  const body = await getJson<{ pullRequests?: { key?: string; commit?: { sha?: string } }[] }>(
+    config,
+    "/api/project_pull_requests/list",
+    { project: config.projectKey },
+  );
+  const match = (body.pullRequests ?? []).find((pr) => pr.key === pullRequest);
+  return match?.commit?.sha ?? null;
+}

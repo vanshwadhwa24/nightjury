@@ -16,7 +16,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { sh } from "./git.ts";
-import { gateStatus, type GateStatus, type SonarConfig } from "./sonar.ts";
+import { gateStatus, pullRequestAnalysis, type GateStatus, type SonarConfig } from "./sonar.ts";
 
 const API = "https://api.github.com";
 
@@ -39,7 +39,9 @@ export async function pushBranch(targetDir: string, sha: string, branch: string)
   const basic = Buffer.from(`x-access-token:${await token()}`).toString("base64");
   const pushed = await sh(
     "git",
-    ["-c", `http.extraheader=AUTHORIZATION: basic ${basic}`, "push", "origin", `${sha}:refs/heads/${branch}`],
+    // The attempt branch belongs to the crew: a retried attempt legitimately rewrites it, so the lease is ours to
+    // take. `--force-with-lease` still refuses if somebody else moved it in the meantime.
+    ["-c", `http.extraheader=AUTHORIZATION: basic ${basic}`, "push", "--force-with-lease", "origin", `${sha}:refs/heads/${branch}`],
     targetDir,
   );
   if (pushed.exitCode !== 0) {
@@ -77,7 +79,7 @@ export async function openPullRequest(
   body: string,
 ): Promise<PullRequest> {
   const [owner] = slug.split("/");
-  const existing = await github<PullRequest[]>("GET", `/repos/${slug}/pulls?state=all&head=${owner}:${encodeURIComponent(branch)}`);
+  const existing = await github<PullRequest[]>("GET", `/repos/${slug}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`);
   const found = existing[0];
   if (found !== undefined) {
     return found;
@@ -117,13 +119,22 @@ export async function waitForGate(
   config: SonarConfig,
   scope: { branch?: string; pullRequest?: string },
   deadlineMs: number,
+  expectedSha?: string,
   pollMs = 20_000,
-): Promise<{ gate: GateStatus; waitedMs: number }> {
+): Promise<{ gate: GateStatus; waitedMs: number; analysedSha: string | null }> {
   const started = Date.now();
-  let gate = await gateStatus(config, scope);
-  while (gate.status === "NONE" && Date.now() - started < deadlineMs) {
+  const settled = async (): Promise<{ gate: GateStatus; analysedSha: string | null }> => {
+    const gate = await gateStatus(config, scope);
+    const analysedSha = scope.pullRequest === undefined ? null : await pullRequestAnalysis(config, scope.pullRequest);
+    return { gate, analysedSha };
+  };
+  let state = await settled();
+  // A verdict about a different commit is not a verdict about this one. On the first retried attempt the PR still
+  // carried the previous head's analysis, and the gate answered OK in zero seconds for a commit it had never seen.
+  const stale = (): boolean => expectedSha !== undefined && state.analysedSha !== null && state.analysedSha !== expectedSha;
+  while ((state.gate.status === "NONE" || stale()) && Date.now() - started < deadlineMs) {
     await new Promise((resolve) => setTimeout(resolve, pollMs));
-    gate = await gateStatus(config, scope);
+    state = await settled();
   }
-  return { gate, waitedMs: Date.now() - started };
+  return { ...state, waitedMs: Date.now() - started };
 }

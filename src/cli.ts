@@ -368,8 +368,16 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
 
   const config = sonarConfig(await secret("sonar.token"));
   const scope = pullRequest === undefined ? { branch } : { pullRequest: String(pullRequest) };
-  const { gate, waitedMs } = await waitForGate(config, scope, Number(process.env.GATE_DEADLINE_MS ?? 360_000));
-  console.log(`gate after ${Math.round(waitedMs / 1000)}s: ${gate.status}${gate.failedConditions.length > 0 ? ` (${gate.failedConditions.join(",")})` : ""}`);
+  const { gate, waitedMs, analysedSha } = await waitForGate(
+    config,
+    scope,
+    Number(process.env.GATE_DEADLINE_MS ?? 360_000),
+    sha,
+  );
+  const onOwnCommit = analysedSha === null || analysedSha === sha;
+  console.log(
+    `gate after ${Math.round(waitedMs / 1000)}s: ${gate.status}${onOwnCommit ? "" : ` but analysis is of ${analysedSha?.slice(0, 8)} not ${sha.slice(0, 8)}`}`,
+  );
 
   await ledger.append({
     runId: state.runId,

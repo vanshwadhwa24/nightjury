@@ -77,7 +77,19 @@ export async function removeWorktree(repoDir: string, path: string): Promise<voi
  * first makes the audit see exactly what the commit will contain.
  */
 export async function stageAll(worktree: string): Promise<void> {
-  await sh("git", ["add", "--all", "--", ".", ":!node_modules", ":!.omega"], worktree);
+  await sh("git", ["add", "--all"], worktree);
+  await unstageNoise(worktree);
+}
+
+/**
+ * Unstage what is not part of the change.
+ *
+ * The exclusion pathspecs (`:!node_modules`) did not take effect here, so the crew's first commit on this path
+ * swept in the `node_modules` symlink and Tirion's `final_report.json`. Unstaging by name afterwards is duller
+ * and works.
+ */
+export async function unstageNoise(worktree: string): Promise<void> {
+  await sh("git", ["reset", "-q", "--", "node_modules", ".omega", "final_report.json"], worktree);
 }
 
 /**
@@ -111,7 +123,8 @@ export async function commitAttempt(
   message: string,
   author: { name: string; email: string },
 ): Promise<string | null> {
-  await sh("git", ["add", "--all", "--", ".", ":!node_modules", ":!.omega"], worktree);
+  await sh("git", ["add", "--all"], worktree);
+  await unstageNoise(worktree);
   const staged = await sh("git", ["diff", "--cached", "--name-only"], worktree);
   if (staged.stdout.trim() === "") {
     return null;
