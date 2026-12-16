@@ -1,0 +1,67 @@
+{
+  "runId": "run-2026-12-16T22-20-26-669Z",
+  "workItem": {
+    "id": "javascript-s7773-lib-utils-js-111",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "sonarProjectKey": "vanshwadhwa24_express",
+    "issueKeys": [
+      "AaKA6MUa4rSHQmZEITGL"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "lib/utils.js",
+    "lineRange": "111",
+    "issueMessage": "Prefer `Number.parseFloat` over `parseFloat`.",
+    "allowedPaths": [
+      "lib/utils.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on lib/utils.js",
+    "maxAttempts": 3
+  },
+  "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/javascript-s7773-lib-utils-js-111",
+  "outcome": "parked",
+  "tirionSessionId": "sess_b18240aa1ffa28db",
+  "costUsd": 0.032660999999999996,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-27365b4b99e55936",
+  "commitSha": "a328790c4960b2271aed93e2eb1f6dcdf03e1e92",
+  "parentRun": {
+    "command": "npm test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm test exit 0 (  1290 passing (3s))"
+  },
+  "childRun": {
+    "command": "npm test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm test exit 0 (  1290 passing (3s))"
+  },
+  "prosecutorVerdict": "broken",
+  "prosecutorDetail": "node --test test/prosecution/javascript-s7773-lib-utils-js-111.test.js exited 1; NO_REFUTATION: I tried various input cases including out-of-range quality values (e.g. q=1.5, q=-0.5), multiple q parameters, and trailing characters (e.g. q=1.0foo), but all of them successfully executed and passed on the current implementation because switching from parseFloat to Number.parseFloat preserves the same parsing behavior for these edge cases without introducing stricter domain validation.",
+  "prosecutorTestExit": 1,
+  "branch": "night/javascript-s7773-lib-utils-js-111-attempt-1",
+  "gateWaitedMs": 304309,
+  "gateAnalysedSha": null,
+  "proofOk": false,
+  "refusal": "prosecution: verdict: broken; sonarqube-gate: gate status: NONE"
+}

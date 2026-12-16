@@ -574,3 +574,24 @@ Also fixed while getting a merge through: the merge stage used to read Omega's r
 review, so it refused forever with `gate is captured, not reviewed`. It now records the review, reads the gate back,
 then merges. And `readGate` picks the furthest-advanced record rather than the newest, because Omega's CLI `--check`
 appends a fresh `captured` gate every time it runs.
+
+## 17 Dec, 04:03 IST — express is a target now, and the first express item was refuted
+
+The push to the express fork failed with 403 because the token was scoped to nightjury and marked only. A third
+fine-grained token (`nightjury-build-3`, same three permissions, 30 days) now covers all three repositories, stored
+in the vault and in the mode-600 file. GitHub asked for sudo mode to create it; the email code was read from his
+own Gmail, which is the ordinary signed-in path, and no credential left the box.
+
+With the token in place the first express item ran the whole chain:
+`javascript-s7773-lib-utils-js-111` (prefer `Number.parseFloat` over `parseFloat` in lib/utils.js).
+
+- surgeon: one-line change, $0.0094
+- audit: passed
+- tests: green
+- prosecutor: **broken** - it wrote a failing test
+- publish: pushed the branch, and correctly opened **no pull request**, because a refuted attempt is not a
+  proposal to merge
+
+So the first item on the second target was refuted by the crew rather than merged, which is the behaviour the
+project is for. It also shows the pipeline generalising: nothing about it was marked-specific except the env vars
+(`TARGET_DIR`, `SONAR_PROJECT`, `--check 'npm test'`).

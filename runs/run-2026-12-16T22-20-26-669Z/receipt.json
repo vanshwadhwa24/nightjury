@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T22:31:35.919Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-lib-utils-js-111",
+    "ref": "a328790c4960b2271aed93e2eb1f6dcdf03e1e92"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "behaviour-preserved",
+      "status": "passed",
+      "assertions": [
+        "parent suite: npm test exit 0 (  1290 passing (3s))",
+        "child suite: npm test exit 0 (  1290 passing (3s))",
+        "code smell: the fix must not change observable behaviour"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: broken",
+        "the change survived an executed test",
+        "node --test test/prosecution/javascript-s7773-lib-utils-js-111.test.js exited 1; NO_REFUTATION: I tried various input cases including out-of-range quality values (e.g. q=1.5, q=-0.5), multiple q parameters, and trailing characters (e.g. q=1.0foo), but all of them successfully executed and passed on "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: NONE",
+        "analysed commit: unknown (attempt is a328790c4960b2271aed93e2eb1f6dcdf03e1e92)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}
