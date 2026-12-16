@@ -272,3 +272,13 @@ refusal, however green everything else looks.
 The fix that is on the fork's master stays there for now: it is a behaviour-preserving parenthesisation, tests are
 green on master, and reverting it would cost more than leaving it. It is not counted as a fixed issue anywhere in
 the ledger, the receipt or this log.
+
+## 17 Dec, 01:50 IST — the rule that would have stopped it
+
+`auditIssueLine` is now part of the audit: the diff must cover the line the issue is reported on, not merely the
+file it lives in. Two new blocks, `ISSUE_FILE_UNTOUCHED` and `ISSUE_LINE_UNTOUCHED`, and three tests over the
+real diff shapes from tonight: the line-45 change against the line-131 issue is refused, the same change against
+the line it actually touched passes, and a change in another file is refused. 24 tests, all green.
+
+Replayed against the attempt that merged, the rule refuses it - which is the point: the crew would have gone to
+attempt 3 with the constraint "the issue is reported at src/rules.ts:131 and no changed line covers it".

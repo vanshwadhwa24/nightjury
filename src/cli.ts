@@ -15,7 +15,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { audit, refusalReason } from "./anticheat.ts";
+import { audit, auditIssueLine, refusalReason } from "./anticheat.ts";
 import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
@@ -209,7 +209,12 @@ async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
   await resetSoft(worktree, state.baseSha);
   await stageAll(worktree);
   const diff = await diffAgainst(worktree, state.baseSha);
-  const result = audit(diff, policy);
+  const base = audit(diff, policy);
+  // The change has to be about the reported line, not merely in the reported file.
+  const reportedLine = Number(state.workItem.lineRange);
+  const lineFindings =
+    Number.isFinite(reportedLine) && reportedLine > 0 ? auditIssueLine(diff, state.workItem.filePath, reportedLine) : [];
+  const result = { verdict: lineFindings.length > 0 ? ("block" as const) : base.verdict, findings: [...base.findings, ...lineFindings] };
   const files = await changedFiles(worktree, state.baseSha);
   console.log(`audit: ${result.verdict} files=${files.join(",") || "none"} ${refusalReason(result)}`);
   const findings = result.findings.map((finding) => `${finding.ruleId}: ${finding.detail}`);

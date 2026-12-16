@@ -199,3 +199,48 @@ export function refusalReason(result: AuditResult): string {
   }
   return blocks.map((finding) => `${finding.ruleId}: ${finding.detail}`).join("; ");
 }
+
+/**
+ * Did the change touch the line the issue is reported on?
+ *
+ * A work item names a file and a line. Everything else in this audit can pass while the change sits somewhere
+ * else in the same file: on the first merged item the surgeon fixed a sibling occurrence of the same pattern,
+ * the suites stayed green and the issue stayed open. This rule is the difference between "a plausible change in
+ * the right file" and "a change to the reported problem".
+ */
+export function auditIssueLine(diffText: string, filePath: string, line: number): AuditFinding[] {
+  const findings: AuditFinding[] = [];
+  const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
+  let inFile = false;
+  let touched = false;
+  let sawFile = false;
+  for (const raw of diffText.split("\n")) {
+    const fileMatch = DIFF_FILE.exec(raw);
+    if (fileMatch?.[2] !== undefined) {
+      inFile = fileMatch[2] === filePath || fileMatch[2] === `b/${filePath}` || fileMatch[2].endsWith(`/${filePath}`);
+      sawFile = sawFile || inFile;
+      continue;
+    }
+    if (!inFile) {
+      continue;
+    }
+    const range = hunk.exec(raw);
+    if (range?.[1] !== undefined) {
+      const start = Number(range[1]);
+      const count = range[2] === undefined ? 1 : Number(range[2]);
+      if (line >= start && line <= start + Math.max(count, 1) - 1) {
+        touched = true;
+      }
+    }
+  }
+  if (!sawFile) {
+    findings.push({ ruleId: "ISSUE_FILE_UNTOUCHED", severity: "block", detail: `the issue is in ${filePath} and the diff does not touch it` });
+  } else if (!touched) {
+    findings.push({
+      ruleId: "ISSUE_LINE_UNTOUCHED",
+      severity: "block",
+      detail: `the issue is reported at ${filePath}:${line} and no changed line covers it`,
+    });
+  }
+  return findings;
+}
