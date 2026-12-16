@@ -1,0 +1,11 @@
+{
+  "outcome": "completed",
+  "finalText": "{\n  \"tests_run\": {\n    \"command\": \"npm run build:esbuild && npm run test:unit\",\n    \"exit_code\": 0,\n    \"status\": \"passed\"\n  },\n  \"behaviour_change\": null,\n  \"needs_human\": false,\n  \"final_text\": \"Successfully verified build and unit tests.\"\n}",
+  "structuredOutput": null,
+  "sessionId": "sess_404ae4b8589f0c5d",
+  "costUsd": 0.012616,
+  "inputTokens": 84163,
+  "outputTokens": 291,
+  "exitCode": 0,
+  "error": null
+}

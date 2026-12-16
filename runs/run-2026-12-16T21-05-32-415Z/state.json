@@ -25,7 +25,18 @@
   "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
   "attempt": 1,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit"
   ],
-  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-tasklist-checkbox-text-ht-2"
+  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-tasklist-checkbox-text-ht-2",
+  "outcome": "parked",
+  "tirionSessionId": "sess_8146cc482343de32",
+  "costUsd": 0.034224,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/tasklist_checkbox_text.html and the diff does not touch it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/tasklist_checkbox_text.html and the diff does not touch it"
 }

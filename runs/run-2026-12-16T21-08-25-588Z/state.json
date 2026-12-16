@@ -1,0 +1,42 @@
+{
+  "runId": "run-2026-12-16T21-08-25-588Z",
+  "workItem": {
+    "id": "web-inputwithoutlabelcheck-test-specs-new-tasklist-tab-html-4",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUcz5YKgPPERkDMJ"
+    ],
+    "ruleKey": "Web:InputWithoutLabelCheck",
+    "ruleName": "Web:InputWithoutLabelCheck",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "test/specs/new/tasklist_tab.html",
+    "lineRange": "4",
+    "issueMessage": "Add an \"id\" attribute to this input field and associate it with a label.",
+    "allowedPaths": [
+      "test/specs/new/tasklist_tab.html"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on test/specs/new/tasklist_tab.html",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-tasklist-tab-html-4",
+  "outcome": "parked",
+  "tirionSessionId": "sess_1145918fd85392dc",
+  "costUsd": 0.017665,
+  "auditFindings": [
+    "TEST_WEAKENED: test file changed: test/specs/new/tasklist_tab.html",
+    "TEST_ONLY_CHANGE: every changed file is a test file"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: TEST_WEAKENED: test file changed: test/specs/new/tasklist_tab.html; TEST_ONLY_CHANGE: every changed file is a test file"
+}

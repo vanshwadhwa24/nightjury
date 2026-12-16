@@ -36,13 +36,16 @@ export async function forkSlug(targetDir: string): Promise<string> {
 
 /** Push the attempt commit as `branch`. Idempotent: re-pushing the same sha is not an error. */
 export async function pushBranch(targetDir: string, sha: string, branch: string): Promise<void> {
-  const basic = Buffer.from(`x-access-token:${await token()}`).toString("base64");
+  // The token never goes on the command line: `-c http.extraheader=...` put it in argv, visible in the process
+  // table to anything on the box. A credential helper that reads it from the environment keeps it out of argv.
+  const helper = '!f() { echo "username=x-access-token"; echo "password=$NIGHTJURY_GH_TOKEN"; }; f';
   const pushed = await sh(
     "git",
     // The attempt branch belongs to the crew: a retried attempt legitimately rewrites it, so the lease is ours to
     // take. `--force-with-lease` still refuses if somebody else moved it in the meantime.
-    ["-c", `http.extraheader=AUTHORIZATION: basic ${basic}`, "push", "--force-with-lease", "origin", `${sha}:refs/heads/${branch}`],
+    ["-c", `credential.helper=${helper}`, "push", "--force-with-lease", "origin", `${sha}:refs/heads/${branch}`],
     targetDir,
+    { NIGHTJURY_GH_TOKEN: await token() },
   );
   if (pushed.exitCode !== 0) {
     throw new Error(`push of ${sha} to ${branch} failed: ${pushed.stderr.slice(-400)}`);

@@ -385,3 +385,28 @@ report.
 one end to end, and appends one CSV row per item with the rule, the outcome, the prosecutor's verdict, whether the
 issue closed, and the commit. It is resumable through `measure/measured-keys.txt`, so a run boundary costs the
 item in flight and nothing else.
+
+## 17 Dec, 02:40 IST — second audit pass: checks that were computed and then not enforced
+
+Three findings, all the same shape, all now enforced rather than printed.
+
+1. **Omega's release gate was decorative.** The judge promoted on its own verdict plus the proof validator, and the
+   release gate's answer went into a log line. The merge stage now asks the release gate first and refuses to
+   merge while it says `blocked`. That means nothing merges at all until the crew can write Omega's own
+   review/merge/consolidation records - which is the correct behaviour, and the honest state of it, rather than a
+   silent bypass.
+2. **The gate-to-revision binding was computed and dropped.** The publish stage worked out which commit SonarQube
+   analysed and the judge only ever saw `gate.status`. `JudgeInput` now carries `gateAnalysedSha`, and the gate
+   check passes only when that sha equals the attempt commit: an OK about another commit, or an unknown sha, is a
+   refusal. Five tests cover it, including the null case that used to pass silently.
+3. **`npm run night` stopped at judge**, so the documented command never ran the stage that proves a fix worked.
+   It now runs through `--until=verify`.
+
+Also in this commit: the verify stage counts an issue as fixed only when the analysis that closed it is the one
+containing the merge; and the push token no longer travels in argv (a credential helper reads it from the
+environment), so it is not visible in the process table.
+
+Still open from the audit: the multi-item driver and the Omega agent runtime (the six-hour requirement), the
+prosecutor counting any non-zero exit as a refutation instead of demanding red-on-parent and green-on-child, and
+one commit message (`daa41a3`) that claimed more than the ledger says. The last one cannot be un-written; the
+correction is in this log and in the ledger, which is the record that counts.

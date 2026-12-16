@@ -55,6 +55,7 @@ interface RunState {
   pullRequest?: number | undefined;
   pullRequestUrl?: string | undefined;
   gateWaitedMs?: number | undefined;
+  gateAnalysedSha?: string | null | undefined;
   constraints?: string[] | undefined;
   refusal?: string | undefined;
   proofOk?: boolean | undefined;
@@ -383,7 +384,7 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
     Number(process.env.GATE_DEADLINE_MS ?? 360_000),
     sha,
   );
-  const onOwnCommit = analysedSha === null || analysedSha === sha;
+  const onOwnCommit = analysedSha === sha;
   console.log(
     `gate after ${Math.round(waitedMs / 1000)}s: ${gate.status}${onOwnCommit ? "" : ` but analysis is of ${analysedSha?.slice(0, 8)} not ${sha.slice(0, 8)}`}`,
   );
@@ -397,7 +398,7 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
     reason: `${branch}${pullRequest === undefined ? "" : ` pr#${pullRequest}`}; gate ${gate.status} after ${Math.round(waitedMs / 1000)}s`,
     commitSha: sha,
   });
-  return { ...state, branch, pullRequest, pullRequestUrl, gateWaitedMs: waitedMs };
+  return { ...state, branch, pullRequest, pullRequestUrl, gateWaitedMs: waitedMs, gateAnalysedSha: analysedSha };
 }
 
 async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
@@ -421,6 +422,7 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
     prosecutorVerdict: state.prosecutorVerdict ?? "inconclusive",
     prosecutorDetail: state.prosecutorDetail ?? "",
     gateStatus: gate.status,
+    gateAnalysedSha: state.gateAnalysedSha ?? null,
   });
   const proof = await validateReceipt(judgement.receipt, state.worktree ?? ROOT);
   await writeFile(join(RUNS_DIR, state.runId, "receipt.json"), JSON.stringify(judgement.receipt, null, 2), "utf8");
@@ -487,6 +489,24 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     console.log(`merge: skipped (${state.outcome ?? "no verdict"}, proof ${state.proofOk === true ? "ok" : "not ok"})`);
     return state;
   }
+  // The release gate is the authority, not a decoration. Nothing merges while Omega's own record of this patch
+  // says blocked; until the merge stage can write Omega's review/merge/consolidation records, that means nothing
+  // merges at all, which is the correct behaviour and an honest gap rather than a silent bypass.
+  const release = await releaseGate(state.patchRecordId ?? "", state.worktree ?? ROOT);
+  if (!release.passed) {
+    console.log(`merge: refused by Omega's release gate (${release.status}: ${release.detail.slice(0, 160)})`);
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "parked",
+      actor: "judge",
+      reason: `release gate ${release.status}: ${release.detail}`.slice(0, 300),
+      commitSha: state.commitSha,
+      patchRecordId: state.patchRecordId,
+    });
+    return { ...state, outcome: "parked", refusal: `Omega release gate ${release.status}` };
+  }
   if (state.pullRequest === undefined || state.commitSha === undefined) {
     console.log("merge: skipped, no pull request for this attempt");
     return state;
@@ -536,7 +556,9 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
     revision = await latestAnalysisRevision(config);
   }
   const issue = await issueStatus(config, issueKey);
-  const fixed = issue.status === "CLOSED";
+  // "Closed" only counts if the analysis that closed it is the one containing the merge. Otherwise an old
+  // analysis, or somebody else's commit, could be credited to this attempt.
+  const fixed = revision === state.mergeSha && issue.status === "CLOSED";
   console.log(
     `verify: analysis ${revision?.slice(0, 8) ?? "none"} ${revision === state.mergeSha ? "contains" : "does not contain"} the merge; issue ${issueKey} is ${issue.status}${issue.resolution === null ? "" : ` (${issue.resolution})`}`,
   );

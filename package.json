@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "night": "node src/cli.ts",
+    "night": "node src/cli.ts --until=verify",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

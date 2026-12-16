@@ -1,0 +1,42 @@
+{
+  "runId": "run-2026-12-16T21-07-03-115Z",
+  "workItem": {
+    "id": "web-inputwithoutlabelcheck-test-specs-new-tasklist-checkbox-text-ht-5",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUeC5YKgPPERkDMM"
+    ],
+    "ruleKey": "Web:InputWithoutLabelCheck",
+    "ruleName": "Web:InputWithoutLabelCheck",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "test/specs/new/tasklist_checkbox_text.html",
+    "lineRange": "5",
+    "issueMessage": "Add an \"id\" attribute to this input field and associate it with a label.",
+    "allowedPaths": [
+      "test/specs/new/tasklist_checkbox_text.html"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on test/specs/new/tasklist_checkbox_text.html",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/web-inputwithoutlabelcheck-test-specs-new-tasklist-checkbox-text-ht-5",
+  "outcome": "parked",
+  "tirionSessionId": "sess_f32bcb997098d940",
+  "costUsd": 0.015414,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/tasklist_checkbox_text.html and the diff does not touch it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/tasklist_checkbox_text.html and the diff does not touch it"
+}

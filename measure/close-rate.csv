@@ -1,2 +1,7 @@
 issue_key,rule,file,line,outcome,prosecutor,issue_after_merge,commit,merge,run
 AaKAKUfi5YKgPPERkDMU,Web:InputWithoutLabelCheck,test/specs/new/html_block_type1_end_tag.html,10,parked,-,-,-,-,run-2026-12-16T21-05-12-177Z
+AaKAKUeC5YKgPPERkDML,Web:InputWithoutLabelCheck,test/specs/new/tasklist_checkbox_text.html,2,parked,-,-,-,-,run-2026-12-16T21-05-32-415Z
+AaKAKUeC5YKgPPERkDMM,Web:InputWithoutLabelCheck,test/specs/new/tasklist_checkbox_text.html,5,parked,-,-,-,-,run-2026-12-16T21-07-03-115Z
+AaKAKUeC5YKgPPERkDMN,Web:InputWithoutLabelCheck,test/specs/new/tasklist_checkbox_text.html,10,parked,-,-,-,-,run-2026-12-16T21-07-35-727Z
+AaKAKUcz5YKgPPERkDMI,Web:InputWithoutLabelCheck,test/specs/new/tasklist_tab.html,3,parked,-,-,-,-,run-2026-12-16T21-08-08-825Z
+AaKAKUcz5YKgPPERkDMJ,Web:InputWithoutLabelCheck,test/specs/new/tasklist_tab.html,4,parked,-,-,-,-,run-2026-12-16T21-08-25-588Z

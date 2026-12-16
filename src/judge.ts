@@ -18,6 +18,8 @@ export interface JudgeInput {
   readonly prosecutorVerdict: "broken" | "not_broken" | "inconclusive" | "no_refutation";
   readonly prosecutorDetail: string;
   readonly gateStatus: string;
+  /** The commit SonarQube analysed. An OK about another revision is not an OK about this one. */
+  readonly gateAnalysedSha?: string | null;
 }
 
 export interface Judgement {
@@ -74,10 +76,16 @@ export function prosecutorCheck(input: JudgeInput): ProofCheck {
 }
 
 export function gateCheck(input: JudgeInput): ProofCheck {
+  const own = input.gateAnalysedSha !== undefined && input.gateAnalysedSha !== null && input.gateAnalysedSha === input.commitSha;
+  const status = input.gateStatus === "OK" && own ? "passed" : "failed";
   return {
     id: "sonarqube-gate",
-    status: input.gateStatus === "OK" ? "passed" : "failed",
-    assertions: [`gate status: ${input.gateStatus}`, "NONE is not a pass"],
+    status,
+    assertions: [
+      `gate status: ${input.gateStatus}`,
+      `analysed commit: ${input.gateAnalysedSha ?? "unknown"}${own ? "" : ` (attempt is ${input.commitSha})`}`,
+      "NONE is not a pass, and an OK about another commit is not a pass either",
+    ],
   };
 }
 

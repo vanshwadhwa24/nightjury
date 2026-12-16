@@ -19,9 +19,14 @@ export interface CommandResult {
 }
 
 /** Run a command without a shell, capturing everything. A non-zero exit is data, not an exception. */
-export async function sh(command: string, args: readonly string[], cwd: string): Promise<CommandResult> {
+export async function sh(
+  command: string,
+  args: readonly string[],
+  cwd: string,
+  extraEnv: Record<string, string> = {},
+): Promise<CommandResult> {
   try {
-    const { stdout, stderr } = await run(command, [...args], { cwd, maxBuffer: 32 * 1024 * 1024 });
+    const { stdout, stderr } = await run(command, [...args], { cwd, env: { ...process.env, ...extraEnv }, maxBuffer: 32 * 1024 * 1024 });
     return { stdout, stderr, exitCode: 0 };
   } catch (error) {
     const failure = error as { stdout?: string; stderr?: string; code?: number };
