@@ -69,13 +69,24 @@ export async function removeWorktree(repoDir: string, path: string): Promise<voi
 }
 
 /** The diff of the attempt, taken against the base commit it started from. */
+/**
+ * Stage everything, then diff the index against the base.
+ *
+ * `git diff <base>` alone is blind to files the worker created: a skipped test file or a stubbed runner would
+ * never reach the anti-cheat rules and would then be swept in by `commitAttempt`'s `git add --all`. Staging
+ * first makes the audit see exactly what the commit will contain.
+ */
+export async function stageAll(worktree: string): Promise<void> {
+  await sh("git", ["add", "--all"], worktree);
+}
+
 export async function diffAgainst(worktree: string, baseSha: string): Promise<string> {
-  const result = await sh("git", ["diff", baseSha, "--"], worktree);
+  const result = await sh("git", ["diff", "--cached", baseSha, "--"], worktree);
   return result.stdout;
 }
 
 export async function changedFiles(worktree: string, baseSha: string): Promise<readonly string[]> {
-  const result = await sh("git", ["diff", "--name-only", baseSha, "--"], worktree);
+  const result = await sh("git", ["diff", "--cached", "--name-only", baseSha, "--"], worktree);
   return result.stdout
     .split("\n")
     .map((line) => line.trim())

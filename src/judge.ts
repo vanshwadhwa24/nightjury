@@ -63,7 +63,9 @@ export function auditCheck(input: JudgeInput): ProofCheck {
 }
 
 export function prosecutorCheck(input: JudgeInput): ProofCheck {
-  const status = input.prosecutorVerdict === "not_broken" ? "passed" : input.prosecutorVerdict === "inconclusive" ? "warning" : "failed";
+  // Only a real, executed test that survived refutation counts as passed. "Inconclusive" means nobody managed
+  // to attack the change, which is not evidence that it holds: it fails the check and parks the item.
+  const status = input.prosecutorVerdict === "not_broken" ? "passed" : "failed";
   return {
     id: "prosecution",
     status,

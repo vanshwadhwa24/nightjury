@@ -16,13 +16,13 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { audit, refusalReason } from "./anticheat.ts";
-import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resolveSha, sh } from "./git.ts";
+import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resolveSha, sh, stageAll } from "./git.ts";
 import { judge } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
-import { gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
+import { findPullRequest, gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
 import { runTirion } from "./tirion.ts";
 import type { TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
@@ -50,7 +50,9 @@ interface RunState {
   childRun?: TestRun | undefined;
   prosecutorVerdict?: "broken" | "not_broken" | "inconclusive" | undefined;
   prosecutorDetail?: string | undefined;
+  prosecutorTestExit?: number | null | undefined;
   tirionSessionId?: string | undefined;
+  branch?: string | undefined;
   costUsd?: number | undefined;
   outcome?: string | undefined;
 }
@@ -195,6 +197,7 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
 async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
   const policy = await loadPolicy(join(ROOT, "rules", "anticheat.rules.json"));
   const worktree = state.worktree ?? "";
+  await stageAll(worktree);
   const diff = await diffAgainst(worktree, state.baseSha);
   const result = audit(diff, policy);
   const files = await changedFiles(worktree, state.baseSha);
@@ -272,29 +275,56 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     maxModelRequests: 14,
   });
   await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}.json`), JSON.stringify(run, null, 2), "utf8");
+  // A verdict has to be evidence, not a directory listing. The prosecutor's test is executed against the
+  // child commit; only a test that FAILS refutes the change. A file that passes, a run that writes nothing, or
+  // an unfinished Tirion session are all "no refutation", and no refutation is never a pass for the item: the
+  // judge treats anything but a real, failing test as unproven.
   const added = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
-  const verdict = added.some((file) => file.startsWith("test/prosecution/"))
-    ? "broken"
-    : run.outcome === "completed"
-      ? "not_broken"
-      : "inconclusive";
-  console.log(`prosecutor: ${verdict} files=${added.join(",") || "none"}`);
+  const tests = added.filter((file) => file.startsWith("test/prosecution/") && /\.(test|spec)\.[cm]?[jt]s$/.test(file));
+  let verdict: RunState["prosecutorVerdict"];
+  let testExit: number | null = null;
+  let testDetail = "";
+  if (added.length === 0) {
+    verdict = "inconclusive";
+  } else if (tests.length === 0) {
+    verdict = "inconclusive";
+    testDetail = `wrote ${added.join(",")} but no executable test file`;
+  } else {
+    const run1 = await sh("node", ["--test", ...tests], prosecutorWorktree);
+    testExit = run1.exitCode;
+    verdict = run1.exitCode === 0 ? "not_broken" : "broken";
+    testDetail = `node --test ${tests.join(" ")} exited ${run1.exitCode}`;
+  }
+  console.log(`prosecutor: ${verdict} files=${added.join(",") || "none"} ${testDetail}`);
   await ledger.append({
     runId: state.runId,
     workItemId: state.workItem.id,
     attempt: state.attempt,
     event: "prosecuted",
     actor: "prosecutor",
-    reason: `${verdict}: ${run.finalText.slice(0, 240).replace(/\n/g, " ")}`,
+    reason: `${verdict}: ${testDetail || run.finalText.slice(0, 240).replace(/\n/g, " ")}`,
     commitSha: state.commitSha,
     costUsd: run.costUsd,
   });
-  return { ...state, prosecutorVerdict: verdict, prosecutorDetail: run.finalText, costUsd: (state.costUsd ?? 0) + run.costUsd };
+  return {
+    ...state,
+    prosecutorVerdict: verdict,
+    prosecutorDetail: testDetail === "" ? run.finalText : `${testDetail}; ${run.finalText.slice(0, 600)}`,
+    prosecutorTestExit: testExit,
+    costUsd: (state.costUsd ?? 0) + run.costUsd,
+  };
 }
 
 async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
   const config = sonarConfig(await secret("sonar.token"));
-  const gate = await gateStatus(config);
+  // Ask the gate about this attempt's revision, not the project default: PR scope first, branch second.
+  // The branch the attempt was pushed on is recorded at push time; the computed name is only a fallback.
+  const attemptBranch = state.branch ?? `night/${state.workItem.id}-attempt-${state.attempt}`;
+  const pullRequest = await findPullRequest(config, attemptBranch);
+  const gate =
+    pullRequest === undefined
+      ? await gateStatus(config, { branch: attemptBranch })
+      : await gateStatus(config, { pullRequest });
   const judgement = judge({
     workItem: state.workItem,
     attempt: state.attempt,

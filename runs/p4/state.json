@@ -30,11 +30,12 @@
     "audit",
     "commit",
     "tests",
-    "prosecutor"
+    "prosecutor",
+    "judge"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131",
   "tirionSessionId": "sess_80aae729f4c7dce1",
-  "costUsd": 0.12461900000000001,
+  "costUsd": 0.20136500000000002,
   "auditFindings": [],
   "policyStatus": "passed",
   "patchRecordId": "odw-5a82c85125b5eb4f",
@@ -51,6 +52,8 @@
     "passed": true,
     "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2916.856174)"
   },
-  "prosecutorVerdict": "broken",
-  "prosecutorDetail": ""
+  "branch": "night/typescript-s5850-attempt-1",
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "",
+  "prosecutorTestExit": null
 }

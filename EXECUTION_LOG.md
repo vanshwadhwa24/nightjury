@@ -148,13 +148,43 @@ at `state/worktrees/typescript-s5850-src-rules-ts-131-prosecution`, writing
 `broken`. So the first attempt really does fail the issue, and the refusal was not an artefact of the shared
 worktree.
 
-**The gate answers `NONE`, and that is now a documented decision rather than a hole.** A push to a branch and an
-open pull request both leave `project_status` at `NONE` with zero conditions; the only analysis SonarQube holds
-for `vanshwadhwa24_marked` is the import-time analysis of `master` at `6821a853` (16 Dec 18:41 UTC). Two facts
-follow: the free plan gives no Vortex, and it gives no branch/PR analysis for this fork without CI of our own.
-`ARCHITECTURE.md` now carries both: the Judge reads the Web API, `NONE` is never a pass, and an unanalysed
-revision yields `gate_missing` -> `needs_human`, never a promotion.
+**The gate does analyse pull requests on the free plan, with a delay.** Right after the push both the branch and
+the PR read `NONE` with zero conditions, which looked like "the free plan cannot do this". It was not: about five
+minutes later `project_status?projectKey=vanshwadhwa24_marked&pullRequest=1` returned `OK` with five real
+conditions (new_reliability/security/maintainability rating 1, duplicated lines 0.0, hotspots reviewed 100) and
+0 new bugs, 0 new smells, 0 new vulnerabilities. The lesson is in NEXT_ACTIONS.md: never read a gate verdict
+inside the first minutes after a push.
+
+**The gate was not bound to the change, and now is.** The first version asked for the project's default branch, so
+it could only ever answer `NONE` for a work item. `gateStatus` now takes a scope, `findPullRequest` maps the
+attempt's branch to its PR, and the Judge asks about that PR (branch as fallback). Re-run: `gate: OK; judge:
+refuse prosecution: verdict: inconclusive` - the gate passed on the attempt's own revision, and the refusal is
+the prosecutor's.
 
 **One operational bug worth remembering.** The headless runs need `~/.local/bin` on `PATH`; without it the
 Tirion spawn fails with exit 1 and an empty stderr, which reads like a model failure and is not one. The
 orchestrator should set the path itself instead of inheriting it from the shell.
+
+## 17 Dec, 01:10 IST - the auditor was right about the prosecutor, and the fix is in
+
+The independent auditor's first pass found that the prosecutor's verdict was a directory listing: `broken` iff a
+file existed under `test/prosecution/`, with nothing executing that file. So the earlier "broken" verdicts were
+the check firing, not a real refutation. Three fixes, all in this commit:
+
+1. **The prosecutor's test is now executed against the child commit.** `node --test <files>` in the prosecution
+   worktree; non-zero exit is `broken`, zero is `not_broken`, and writing no executable test is `inconclusive`.
+   The exit code is recorded in state and in the ledger reason. Re-run on the same item: the prosecutor wrote
+   nothing this time, verdict `inconclusive`.
+2. **`inconclusive` no longer promotes.** It was a `warning` check, and warnings do not block. It is now a
+   failure: nobody managed to attack the change is not evidence that the change holds. Re-run: `judge: refuse
+   prosecution: verdict: inconclusive`, with the gate passing on the same revision - the refusal is now for the
+   right reason.
+3. **The audit sees files the surgeon creates.** `diffAgainst`/`changedFiles` read `git diff <base>`, which
+   ignores untracked files while `commitAttempt` swept them in with `git add --all`. The audit stage now stages
+   everything first and diffs the index, so a skipped test file or a stubbed runner reaches the rules.
+
+Still open from the audit, in priority order: nothing pushes or opens a PR from inside the crew (it was done by
+hand tonight), there is no queue/worker/lease/pacer or Omega agent runtime, `state.attempt` never increments so
+the three-attempt loop and the refusal-to-constraint loop do not exist, crash recovery at the commit stage is
+broken, the receipt's reproduction check passes on a green child without a red parent, and `TEST_WEAKENED`
+blocks exactly the red-then-green test those items need.

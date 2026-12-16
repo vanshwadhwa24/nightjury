@@ -2,10 +2,10 @@
   "outcome": "incomplete",
   "finalText": "",
   "structuredOutput": null,
-  "sessionId": "sess_531c75bea1cede62",
-  "costUsd": 0.067763,
-  "inputTokens": 503180,
-  "outputTokens": 1064,
+  "sessionId": "sess_e2be25bf9e9a0668",
+  "costUsd": 0.076746,
+  "inputTokens": 508301,
+  "outputTokens": 2226,
   "exitCode": 1,
-  "error": "ution/typescript-s5850-src-rules-ts-131.html <hr /> EOF\ntool: shell, git add test/prosecution/typescript-s5850-src-rules-ts-131.html && git commit -m \"test: add expected output for S5850 regression test\" && git status --short\ntirion: incomplete after 1m 34s, 14 tool calls, 2 files, gemini-3.1-flash-lite, 503,180 input and 1,064 output tokens, $0.07, session sess_531c75bea1cede62\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 14 model requests available for this turn, continue it in the session with `tirion --resume sess_531c75bea1cede62`\n"
+  "error": "not_broken' as I cannot find a case that breaks it with the current regex. echo '{\"verdict\":\"not_broken\",\"reason\":\"I tried several test cases for list interruption but could not break the new regex. The fix appears to  …[cut]\ntirion: incomplete after 1m 39s, 14 tool calls, 2 files, gemini-3.1-flash-lite, 508,301 input and 2,226 output tokens, $0.08, session sess_e2be25bf9e9a0668\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 14 model requests available for this turn, continue it in the session with `tirion --resume sess_e2be25bf9e9a0668`\n"
 }

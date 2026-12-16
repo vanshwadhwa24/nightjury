@@ -91,12 +91,39 @@ export async function countOpenIssues(config: SonarConfig): Promise<number> {
 }
 
 /** The gate as SonarQube reports it for a branch. The Judge refuses to promote without OK here. */
-export async function gateStatus(config: SonarConfig, branch?: string): Promise<GateStatus> {
-  const params: Record<string, string> = { projectKey: config.projectKey };
-  if (branch !== undefined) {
-    params.branch = branch;
+/** The PR that carries this branch, if SonarQube has analysed one: the scope the gate should be asked about. */
+export async function findPullRequest(config: SonarConfig, branch: string): Promise<string | undefined> {
+  try {
+    const body = await getJson<{ pullRequests?: { key?: string; branch?: string }[] }>(
+      config,
+      "/api/project_pull_requests/list",
+      { project: config.projectKey },
+    );
+    const match = (body.pullRequests ?? []).find((pr) => pr.branch === branch);
+    return match?.key;
+  } catch {
+    return undefined;
   }
-  const body = await getJson<GateResponse>(config, "/api/qualitygates/project_status", params);
+}
+
+export async function gateStatus(config: SonarConfig, scope?: { branch?: string; pullRequest?: string }): Promise<GateStatus> {
+  const params: Record<string, string> = { projectKey: config.projectKey };
+  // The gate must be asked about the revision under review, never about the project's default branch: a green
+  // gate on somebody else's commit says nothing about ours. A pull request is the preferred scope; a branch
+  // name is the fallback for a pushed branch with no PR yet.
+  if (scope?.pullRequest !== undefined) {
+    params.pullRequest = scope.pullRequest;
+  } else if (scope?.branch !== undefined) {
+    params.branch = scope.branch;
+  }
+  // An unanalysed revision answers 404, not an empty gate: that is "no evidence for this revision", which the
+  // Judge must see as gate_missing rather than crash on.
+  let body: GateResponse;
+  try {
+    body = await getJson<GateResponse>(config, "/api/qualitygates/project_status", params);
+  } catch {
+    return { status: "NONE", failedConditions: [] };
+  }
   const status = body.projectStatus?.status ?? "NONE";
   const failed = (body.projectStatus?.conditions ?? [])
     .filter((condition) => condition.status === "ERROR")

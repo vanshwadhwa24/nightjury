@@ -1,7 +1,7 @@
 {
   "protocol": "omega-evidence-proof/v0",
   "status": "failed",
-  "generatedAt": "2026-12-16T19:31:56.361Z",
+  "generatedAt": "2026-12-16T19:41:48.987Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",
@@ -28,7 +28,7 @@
     },
     {
       "id": "prosecution",
-      "status": "warning",
+      "status": "failed",
       "assertions": [
         "verdict: inconclusive",
         ""
@@ -36,9 +36,9 @@
     },
     {
       "id": "sonarqube-gate",
-      "status": "failed",
+      "status": "passed",
       "assertions": [
-        "gate status: NONE",
+        "gate status: OK",
         "NONE is not a pass"
       ]
     }
