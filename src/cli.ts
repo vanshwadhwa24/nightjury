@@ -208,8 +208,32 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
     checkCommands: options.checkCommands,
   });
   await writeFile(join(RUNS_DIR, state.runId, `prompt-attempt-${state.attempt}.md`), prompt, "utf8");
-  const surgeon = await runTirion({ workdir: state.worktree ?? "", prompt, timeoutSeconds: 420, maxModelRequests: 14 });
+  const surgeon = await runTirion({
+    workdir: state.worktree ?? "",
+    prompt,
+    // A stronger model thinks longer; the 7-minute cap cancelled gemini-3.5-flash mid-edit. The cap is a guard
+    // against a runaway, not a schedule, so it is an env knob rather than a constant.
+    timeoutSeconds: Number(process.env.SURGEON_TIMEOUT_SECONDS ?? 420),
+    maxModelRequests: Number(process.env.SURGEON_MAX_REQUESTS ?? 14),
+  });
   await writeFile(join(RUNS_DIR, state.runId, `surgeon-attempt-${state.attempt}.json`), JSON.stringify(surgeon, null, 2), "utf8");
+  if (surgeon.rateLimited) {
+    // A capacity event, said plainly. The reset time is what makes it actionable; "failed" is not.
+    const resetsIn = surgeon.retryAfterSeconds === null ? "at an unstated time" : `in ${Math.round(surgeon.retryAfterSeconds / 60)} minutes`;
+    const detail = `capacity: the model quota is exhausted and resets ${resetsIn} (${(surgeon.error ?? "").slice(0, 200)})`;
+    console.log(`surgeon: rate limited, quota resets ${resetsIn}`);
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "capacity_exhausted",
+      actor: "surgeon",
+      reason: detail.slice(0, 400),
+      tirionSessionId: surgeon.sessionId ?? undefined,
+      costUsd: surgeon.costUsd,
+    });
+    return { ...state, outcome: "rate_limited", refusal: detail, tirionSessionId: surgeon.sessionId ?? undefined, costUsd: (state.costUsd ?? 0) + surgeon.costUsd };
+  }
   console.log(`surgeon: ${surgeon.outcome} session=${surgeon.sessionId ?? "none"} cost=$${surgeon.costUsd.toFixed(4)}`);
   console.log(`surgeon said: ${surgeon.finalText.slice(0, 240).replace(/\n/g, " ")}`);
   await ledger.append({
@@ -354,8 +378,8 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
       surgeonClaim: `attempt ${state.attempt}, session ${state.tirionSessionId ?? "unknown"}`,
       diffSummary: diff.slice(0, 3000),
     }),
-    timeoutSeconds: 420,
-    maxModelRequests: 14,
+    timeoutSeconds: Number(process.env.PROSECUTOR_TIMEOUT_SECONDS ?? 420),
+    maxModelRequests: Number(process.env.PROSECUTOR_MAX_REQUESTS ?? 14),
   });
   await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}.json`), JSON.stringify(run, null, 2), "utf8");
   // A verdict has to be evidence, not a directory listing. The prosecutor's test is executed against the
@@ -424,8 +448,8 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
       model: process.env.PROSECUTOR_MODEL ?? "gemini-3.5-flash-lite",
       workdir: prosecutorWorktree,
       prompt: `${brief}\n\n## Reminder: ${why}`,
-      timeoutSeconds: 300,
-      maxModelRequests: 10,
+      timeoutSeconds: Number(process.env.PROSECUTOR_RETRY_TIMEOUT_SECONDS ?? 300),
+      maxModelRequests: Number(process.env.PROSECUTOR_RETRY_MAX_REQUESTS ?? 10),
     });
     await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(second, null, 2), "utf8");
     extraCost += second.costUsd;

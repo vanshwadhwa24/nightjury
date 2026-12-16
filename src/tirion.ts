@@ -25,7 +25,7 @@ export interface TirionRunOptions {
 }
 
 export interface TirionResult {
-  readonly outcome: "completed" | "incomplete" | "failed" | "cancelled" | "unknown";
+  readonly outcome: "completed" | "incomplete" | "failed" | "cancelled" | "rate_limited" | "unknown";
   readonly finalText: string;
   readonly structuredOutput: unknown;
   readonly sessionId: string | null;
@@ -34,6 +34,15 @@ export interface TirionResult {
   readonly outputTokens: number;
   readonly exitCode: number;
   readonly error: string | null;
+  /**
+   * True when the provider refused the call because the quota is spent, not because the work failed.
+   *
+   * These two look identical in an exit code and they are not the same event: a 429 has a reset time and no
+   * bearing on the change under review, while a model failure is evidence about the item. A ledger that records
+   * "surgeon failed" when the truth is "we ran out of quota" is misleading evidence, so the distinction travels.
+   */
+  readonly rateLimited: boolean;
+  readonly retryAfterSeconds: number | null;
 }
 
 interface ResultJson {
@@ -45,6 +54,18 @@ interface ResultJson {
     readonly session?: { readonly input_tokens?: number; readonly output_tokens?: number; readonly estimated_usd_micros?: number };
   };
   readonly error?: string;
+}
+
+/** "Please retry in 8h45m19.1s" is the only place the reset time is stated; read it rather than guess. */
+function retryAfter(text: string): number | null {
+  const match = /retry in (?:([0-9]+)h)?(?:([0-9]+)m)?([0-9.]+)s/i.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const hours = Number(match[1] ?? 0);
+  const minutes = Number(match[2] ?? 0);
+  const seconds = Number(match[3] ?? 0);
+  return Math.round(hours * 3600 + minutes * 60 + seconds);
 }
 
 function asOutcome(status: string | undefined): TirionResult["outcome"] {
@@ -93,8 +114,10 @@ export async function runTirion(options: TirionRunOptions): Promise<TirionResult
   const result = await sh("tirion", args, options.workdir);
   const parsed = parseResultJson(result.stdout);
 
+  const errorText = `${parsed?.error ?? ""} ${result.stderr ?? ""}`;
+  const rateLimited = /RESOURCE_EXHAUSTED|quota|rate limit|too many requests|\b429\b/i.test(errorText);
   return {
-    outcome: asOutcome(parsed?.outcome?.status),
+    outcome: rateLimited ? "rate_limited" : asOutcome(parsed?.outcome?.status),
     finalText: parsed?.final_text ?? "",
     structuredOutput: parsed?.structured_output ?? null,
     sessionId: parsed?.session_id ?? null,
@@ -103,6 +126,8 @@ export async function runTirion(options: TirionRunOptions): Promise<TirionResult
     outputTokens: parsed?.usage?.session?.output_tokens ?? 0,
     exitCode: result.exitCode,
     error: parsed?.error ?? (result.exitCode === 0 ? null : result.stderr.slice(-600)),
+    rateLimited,
+    retryAfterSeconds: rateLimited ? retryAfter(errorText) : null,
   };
 }
 

@@ -49,6 +49,7 @@ export type LedgerEvent =
   | "scouted"
   | "attempt_started"
   | "surgeon_finished"
+  | "capacity_exhausted"
   | "audit_failed"
   | "audit_passed"
   | "prosecuted"
