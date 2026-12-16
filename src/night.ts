@@ -31,7 +31,7 @@ const LOG = join(RUNS_DIR, "night-shift.log");
 
 const BUDGET = join(STATE_DIR, "model-budget.json");
 /** Measured on 17 Dec: 12-16 Tirion calls per item, plus one prosecutor retry. */
-const ESTIMATE_CALLS_PER_ITEM = 18;
+const ESTIMATE_CALLS_PER_ITEM = 30;
 
 interface ModelBudget {
   day: string;
@@ -220,6 +220,9 @@ async function main(): Promise<void> {
   }, 60_000);
 
   let processed = 0;
+  // The night has two stop conditions and the log has to say which one ended it: a judge reading "night ends"
+  // cannot tell a planned stop from a queue that ran dry.
+  let stopReason = "time budget reached";
   try {
     while (Date.now() < deadline && processed < maxItems) {
       let issueKey = state.queue.shift();
@@ -229,7 +232,8 @@ async function main(): Promise<void> {
         await saveQueue(state);
         issueKey = state.queue.shift();
         if (issueKey === undefined) {
-          await log("no further items available on this target; stopping");
+          stopReason = "no further items available on this target";
+          await log(`${stopReason}; stopping`);
           break;
         }
       }
@@ -237,7 +241,8 @@ async function main(): Promise<void> {
       // dies at 03:00 with nothing to show. The estimate per item is the measured 12-16 calls plus one retry.
       const budget = await readBudget();
       if (budget.remaining < ESTIMATE_CALLS_PER_ITEM) {
-        await log(`model budget exhausted (${budget.remaining} calls left of ${budget.cap}); stopping`);
+        stopReason = `model budget exhausted (${budget.remaining} calls left of ${budget.cap})`;
+        await log(`${stopReason}; stopping`);
         break;
       }
       await heartbeat();
@@ -262,7 +267,10 @@ async function main(): Promise<void> {
     clearInterval(timer);
     await releaseLease();
     const closed = state.done.filter((entry) => entry.closed).length;
-    await log(`night ends: ${processed} items this session, ${state.done.length} total, ${closed} issues closed`);
+    if (processed >= maxItems) {
+      stopReason = `item cap reached (${maxItems})`;
+    }
+    await log(`night ends: ${processed} items this session, ${state.done.length} total, ${closed} issues closed; stopped by ${stopReason}`);
   }
 }
 
