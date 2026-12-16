@@ -1,0 +1,379 @@
+/**
+ * One work item, end to end, in resumable stages.
+ *
+ * The stages exist because a night is long and a run can die anywhere: pick, surgeon, audit, commit, tests,
+ * prosecutor, judge. Each stage writes its result to `runs/<id>/state.json` before the next one starts, so a
+ * second invocation with `--run <id>` continues from the last completed stage instead of paying for the
+ * surgeon again. That is the same property the project promises for its agents, applied to its own runner.
+ *
+ * Run with: node src/cli.ts --auto --until=judge
+ * Resume:   node src/cli.ts --run <run-id> --until=judge
+ */
+
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+
+import { audit, refusalReason } from "./anticheat.ts";
+import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resolveSha, sh } from "./git.ts";
+import { judge } from "./judge.ts";
+import { Ledger } from "./ledger.ts";
+import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
+import { loadPolicy } from "./policy.ts";
+import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
+import { gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
+import { runTirion } from "./tirion.ts";
+import type { TestRun, WorkItem } from "./types.ts";
+import { isTouchable, rank, toWorkItem } from "./workitem.ts";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const TARGET_DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-target";
+const STATE_DIR = join(ROOT, "state");
+const RUNS_DIR = join(ROOT, "runs");
+
+type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "judge";
+const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "judge"];
+
+interface RunState {
+  runId: string;
+  workItem: WorkItem;
+  baseSha: string;
+  attempt: number;
+  completed: Stage[];
+  worktree?: string | undefined;
+  commitSha?: string | undefined;
+  patchRecordId?: string | undefined;
+  policyStatus?: "passed" | "blocked" | undefined;
+  auditFindings?: string[] | undefined;
+  parentRun?: TestRun | undefined;
+  childRun?: TestRun | undefined;
+  prosecutorVerdict?: "broken" | "not_broken" | "inconclusive" | undefined;
+  prosecutorDetail?: string | undefined;
+  tirionSessionId?: string | undefined;
+  costUsd?: number | undefined;
+  outcome?: string | undefined;
+}
+
+async function secret(name: string): Promise<string> {
+  return (await readFile(join(homedir(), ".nightjury", name), "utf8")).trim();
+}
+
+function sonarConfig(token: string): SonarConfig {
+  return {
+    host: process.env.SONAR_HOST ?? "https://sonarcloud.io",
+    token,
+    projectKey: process.env.SONAR_PROJECT ?? "vanshwadhwa24_marked",
+  };
+}
+
+async function pickIssue(config: SonarConfig, issueKey: string | undefined): Promise<SonarIssue> {
+  const issues = await listIssues(config, 200);
+  if (issueKey !== undefined) {
+    const match = issues.find((issue) => issue.key === issueKey);
+    if (match === undefined) {
+      throw new Error(`issue ${issueKey} is not in the open list`);
+    }
+    return match;
+  }
+  const candidate = rank(issues.filter(isTouchable))[0];
+  if (candidate === undefined) {
+    throw new Error("no touchable issue in the open list");
+  }
+  return candidate;
+}
+
+/** Run commands in a worktree. The exit code is the verdict; the tail is what the report quotes. */
+async function runTests(worktree: string, commands: readonly string[]): Promise<TestRun> {
+  const parts: string[] = [];
+  let exitCode = 0;
+  for (const command of commands) {
+    const [binary, ...args] = command.split(" ");
+    const result = await sh(binary ?? "true", args, worktree);
+    if (result.exitCode !== 0 && exitCode === 0) {
+      exitCode = result.exitCode;
+    }
+    const tail = `${result.stdout}\n${result.stderr}`.trim().split("\n").at(-1) ?? "";
+    parts.push(`${command} exit ${result.exitCode}${tail === "" ? "" : ` (${tail.slice(0, 70)})`}`);
+  }
+  return { command: commands.join(" && "), exitCode, passed: exitCode === 0, summary: parts.join("; ") };
+}
+
+async function loadState(runId: string): Promise<RunState> {
+  return JSON.parse(await readFile(join(RUNS_DIR, runId, "state.json"), "utf8")) as RunState;
+}
+
+async function saveState(state: RunState): Promise<void> {
+  await mkdir(join(RUNS_DIR, state.runId), { recursive: true });
+  await writeFile(join(RUNS_DIR, state.runId, "state.json"), JSON.stringify(state, null, 2), "utf8");
+}
+
+interface Options {
+  readonly issueKey: string | undefined;
+  readonly runId: string | undefined;
+  readonly until: Stage;
+  readonly checkCommands: readonly string[];
+}
+
+function parseRunOptions(): Options {
+  const { values } = parseArgs({
+    options: {
+      issue: { type: "string" },
+      auto: { type: "boolean" },
+      run: { type: "string" },
+      until: { type: "string", default: "judge" },
+      check: { type: "string", multiple: true },
+    },
+  });
+  const checks = values.check ?? [];
+  return {
+    issueKey: values.issue,
+    runId: values.run,
+    until: (values.until ?? "judge") as Stage,
+    checkCommands: checks.length > 0 ? checks : ["npm run build:esbuild", "npm run test:unit"],
+  };
+}
+
+async function stagePick(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
+  const config = sonarConfig(await secret("sonar.token"));
+  const issue = await pickIssue(config, options.issueKey);
+  const repoDir = await ensureClone(process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git", TARGET_DIR);
+  const baseSha = await resolveSha(repoDir, process.env.TARGET_REF ?? "origin/HEAD");
+  const workItem = toWorkItem(issue, {
+    targetRepo: "vanshwadhwa24/marked",
+    baseSha,
+    sonarProjectKey: config.projectKey,
+    issueType: issue.type as WorkItem["issueType"],
+    acceptanceCriteria: "the SonarQube issue is closed and the repository's own tests pass",
+  });
+  const worktree = join(STATE_DIR, "worktrees", workItem.id);
+  await createWorktree(repoDir, worktree, baseSha);
+  console.log(`item ${workItem.id} (${workItem.ruleKey} at ${workItem.filePath}:${workItem.lineRange}) base ${baseSha}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: workItem.id,
+    attempt: 1,
+    event: "scouted",
+    actor: "scout",
+    reason: workItem.selectionReason,
+    baseSha,
+  });
+  return { ...state, workItem, baseSha, worktree };
+}
+
+async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
+  const prompt = await surgeonPrompt({
+    root: ROOT,
+    workItem: state.workItem,
+    attempt: state.attempt,
+    refusalConstraints: state.auditFindings ?? [],
+    checkCommands: options.checkCommands,
+  });
+  await writeFile(join(RUNS_DIR, state.runId, `prompt-attempt-${state.attempt}.md`), prompt, "utf8");
+  const surgeon = await runTirion({ workdir: state.worktree ?? "", prompt, timeoutSeconds: 420, maxModelRequests: 14 });
+  await writeFile(join(RUNS_DIR, state.runId, `surgeon-attempt-${state.attempt}.json`), JSON.stringify(surgeon, null, 2), "utf8");
+  console.log(`surgeon: ${surgeon.outcome} session=${surgeon.sessionId ?? "none"} cost=$${surgeon.costUsd.toFixed(4)}`);
+  console.log(`surgeon said: ${surgeon.finalText.slice(0, 240).replace(/\n/g, " ")}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: "surgeon_finished",
+    actor: "surgeon",
+    reason: (surgeon.error ?? surgeon.outcome).slice(0, 300),
+    tirionSessionId: surgeon.sessionId ?? undefined,
+    costUsd: surgeon.costUsd,
+  });
+  return {
+    ...state,
+    outcome: surgeon.outcome,
+    tirionSessionId: surgeon.sessionId ?? undefined,
+    costUsd: (state.costUsd ?? 0) + surgeon.costUsd,
+  };
+}
+
+async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
+  const policy = await loadPolicy(join(ROOT, "rules", "anticheat.rules.json"));
+  const worktree = state.worktree ?? "";
+  const diff = await diffAgainst(worktree, state.baseSha);
+  const result = audit(diff, policy);
+  const files = await changedFiles(worktree, state.baseSha);
+  console.log(`audit: ${result.verdict} files=${files.join(",") || "none"} ${refusalReason(result)}`);
+  const findings = result.findings.map((finding) => `${finding.ruleId}: ${finding.detail}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: result.verdict === "block" ? "audit_failed" : "audit_passed",
+    actor: "auditor",
+    reason: refusalReason(result).slice(0, 300),
+    ruleIds: result.findings.map((finding) => finding.ruleId),
+  });
+  if (result.verdict === "block") {
+    return { ...state, auditFindings: findings, policyStatus: "blocked" };
+  }
+  const patch = await capturePatch(worktree, state.baseSha);
+  const policyEval = await evaluatePatchPolicy(patch.recordId, {
+    maxFiles: policy.limits.maxFilesChanged,
+    maxInsertions: policy.limits.maxLinesChanged,
+    protectedPaths: policy.protectedGlobs,
+    cwd: worktree,
+  });
+  console.log(`patch ${patch.recordId} +${patch.insertions}/-${patch.deletions}; omega policy ${policyEval.status} (${policyEval.riskLevel})`);
+  return { ...state, auditFindings: findings, policyStatus: policyEval.status, patchRecordId: patch.recordId };
+}
+
+async function stageCommit(state: RunState): Promise<RunState> {
+  const commitSha = await commitAttempt(state.worktree ?? "", `NightJury: ${state.workItem.ruleKey} in ${state.workItem.filePath}`, {
+    name: process.env.GIT_AUTHOR_NAME ?? "Vansh Wadhwa",
+    email: process.env.GIT_AUTHOR_EMAIL ?? "vanshreads@gmail.com",
+  });
+  console.log(`commit: ${commitSha ?? "no change"}`);
+  return { ...state, commitSha: commitSha ?? undefined };
+}
+
+async function stageTests(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
+  const repoDir = TARGET_DIR;
+  const parentWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-parent`);
+  await createWorktree(repoDir, parentWorktree, state.baseSha);
+  const parentRun = await runTests(parentWorktree, options.checkCommands);
+  const childRun = await runTests(state.worktree ?? "", options.checkCommands);
+  console.log(`parent: ${parentRun.passed ? "green" : "red"} ${parentRun.summary}`);
+  console.log(`child: ${childRun.passed ? "green" : "red"} ${childRun.summary}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: parentRun.passed && childRun.passed ? "reproduction_passed" : "reproduction_failed",
+    actor: "judge",
+    reason: `parent ${parentRun.summary} | child ${childRun.summary}`.slice(0, 400),
+    commitSha: state.commitSha,
+  });
+  return { ...state, parentRun, childRun };
+}
+
+async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunState> {
+  const worktree = state.worktree ?? "";
+  // The prosecutor gets its own worktree at the attempt commit. It must not be able to move the attempt's
+  // HEAD, and a commit it makes on its own must never look like part of the change under examination.
+  const prosecutorWorktree = join(STATE_DIR, "worktrees", `${state.workItem.id}-prosecution`);
+  await createWorktree(TARGET_DIR, prosecutorWorktree, state.commitSha ?? state.baseSha);
+  const diff = await diffAgainst(worktree, state.baseSha);
+  const run = await runTirion({
+    workdir: prosecutorWorktree,
+    prompt: await prosecutorPrompt({
+      root: ROOT,
+      workItem: state.workItem,
+      attempt: state.attempt,
+      surgeonClaim: `attempt ${state.attempt}, session ${state.tirionSessionId ?? "unknown"}`,
+      diffSummary: diff.slice(0, 3000),
+    }),
+    timeoutSeconds: 420,
+    maxModelRequests: 14,
+  });
+  await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}.json`), JSON.stringify(run, null, 2), "utf8");
+  const added = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
+  const verdict = added.some((file) => file.startsWith("test/prosecution/"))
+    ? "broken"
+    : run.outcome === "completed"
+      ? "not_broken"
+      : "inconclusive";
+  console.log(`prosecutor: ${verdict} files=${added.join(",") || "none"}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: "prosecuted",
+    actor: "prosecutor",
+    reason: `${verdict}: ${run.finalText.slice(0, 240).replace(/\n/g, " ")}`,
+    commitSha: state.commitSha,
+    costUsd: run.costUsd,
+  });
+  return { ...state, prosecutorVerdict: verdict, prosecutorDetail: run.finalText, costUsd: (state.costUsd ?? 0) + run.costUsd };
+}
+
+async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
+  const config = sonarConfig(await secret("sonar.token"));
+  const gate = await gateStatus(config);
+  const judgement = judge({
+    workItem: state.workItem,
+    attempt: state.attempt,
+    commitSha: state.commitSha ?? "",
+    auditFindings: state.auditFindings ?? [],
+    policyStatus: state.policyStatus ?? "blocked",
+    parentRun: state.parentRun ?? { command: "", exitCode: 1, passed: false, summary: "not run" },
+    childRun: state.childRun ?? { command: "", exitCode: 1, passed: false, summary: "not run" },
+    prosecutorVerdict: state.prosecutorVerdict ?? "inconclusive",
+    prosecutorDetail: state.prosecutorDetail ?? "",
+    gateStatus: gate.status,
+  });
+  const proof = await validateReceipt(judgement.receipt, state.worktree ?? ROOT);
+  await writeFile(join(RUNS_DIR, state.runId, "receipt.json"), JSON.stringify(judgement.receipt, null, 2), "utf8");
+  const gateResult = await releaseGate(state.patchRecordId ?? "", state.worktree ?? ROOT);
+  console.log(`gate: ${gate.status}; judge: ${judgement.promoted ? "promote" : "refuse"} ${judgement.refusal ?? ""}`);
+  console.log(
+    `proof: ${proof.ok ? "ok" : `rejected, receipt status ${judgement.receipt.status}${proof.issues.length > 0 ? ` (${proof.issues.join("; ")})` : ""}`}; release gate: ${gateResult.status} (exit ${gateResult.exitCode})`,
+  );
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: judgement.promoted && proof.ok ? "promoted" : "parked",
+    actor: "judge",
+    reason: (judgement.refusal ?? `release gate ${gateResult.status}`).slice(0, 300),
+    commitSha: state.commitSha,
+    patchRecordId: state.patchRecordId,
+  });
+  const chain = await ledger.verify();
+  console.log(`ledger: ${chain === null ? "chain verifies" : `BROKEN at ${chain}`}`);
+  return state;
+}
+
+async function runStage(stage: Stage, state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
+  switch (stage) {
+    case "pick":
+      return stagePick(state, options, ledger);
+    case "surgeon":
+      return stageSurgeon(state, options, ledger);
+    case "audit":
+      return stageAudit(state, ledger);
+    case "commit":
+      return stageCommit(state);
+    case "tests":
+      return stageTests(state, options, ledger);
+    case "prosecutor":
+      return stageProsecutor(state, ledger);
+    case "judge":
+      return stageJudge(state, ledger);
+  }
+}
+
+async function main(): Promise<void> {
+  const options = parseRunOptions();
+  const runId = options.runId ?? `run-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  await mkdir(join(RUNS_DIR, runId), { recursive: true });
+  await mkdir(STATE_DIR, { recursive: true });
+  const ledger = new Ledger(join(RUNS_DIR, runId, "ledger.jsonl"));
+
+  let state: RunState =
+    options.runId === undefined
+      ? { runId, workItem: {} as WorkItem, baseSha: "", attempt: 1, completed: [] }
+      : await loadState(runId);
+
+  const untilIndex = STAGES.indexOf(options.until);
+  for (const stage of STAGES.slice(0, untilIndex + 1)) {
+    if (state.completed.includes(stage)) {
+      continue;
+    }
+    state = await runStage(stage, state, options, ledger);
+    state.completed.push(stage);
+    await saveState(state);
+    if ((stage === "audit" && state.policyStatus === "blocked") || (stage === "commit" && state.commitSha === undefined)) {
+      console.log(`stopping early after ${stage}`);
+      return;
+    }
+  }
+  console.log(`done: ${state.completed.join(" -> ")}`);
+}
+
+await main();

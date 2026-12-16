@@ -1,0 +1,93 @@
+/**
+ * The Scout's judgement, in code where it can be tested. Which SonarQube issues are worth a night:
+ * source files only, bugs and vulnerabilities before smells, cheap to verify, and never a rule the
+ * anti-cheat pass would refuse to touch anyway.
+ */
+
+import type { SonarIssue } from "./sonar.ts";
+import type { IssueType, WorkItem } from "./types.ts";
+
+/** Rules and paths that cannot produce a reviewable change, so they are not work items. */
+const UNTOUCHABLE_RULE_PREFIXES = ["githubactions:", "Web:", "jssecurity:"];
+const UNTOUCHABLE_PATH_PREFIXES = [".github/", "docs/", "dev/", "bin/", "man/"];
+
+export function isTouchable(issue: SonarIssue): boolean {
+  const path = componentPath(issue);
+  if (path === "") {
+    return false;
+  }
+  if (UNTOUCHABLE_PATH_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+    return false;
+  }
+  if (UNTOUCHABLE_RULE_PREFIXES.some((prefix) => issue.rule.startsWith(prefix))) {
+    return false;
+  }
+  return path.startsWith("src/");
+}
+
+export function componentPath(issue: SonarIssue): string {
+  const separator = issue.component.indexOf(":");
+  return separator === -1 ? "" : issue.component.slice(separator + 1);
+}
+
+const TYPE_WEIGHT: Record<string, number> = { BUG: 0, VULNERABILITY: 1, CODE_SMELL: 2, SECURITY_HOTSPOT: 3 };
+const SEVERITY_WEIGHT: Record<string, number> = { BLOCKER: 0, CRITICAL: 1, MAJOR: 2, MINOR: 3, INFO: 4 };
+
+/** Lower is better. Bugs first, then severity, then the files that already carry several issues. */
+export function rank(issues: readonly SonarIssue[]): readonly SonarIssue[] {
+  const perFile = new Map<string, number>();
+  for (const issue of issues) {
+    const path = componentPath(issue);
+    perFile.set(path, (perFile.get(path) ?? 0) + 1);
+  }
+  return [...issues].sort((a, b) => {
+    const typeDelta = (TYPE_WEIGHT[a.type] ?? 9) - (TYPE_WEIGHT[b.type] ?? 9);
+    if (typeDelta !== 0) {
+      return typeDelta;
+    }
+    const severityDelta = (SEVERITY_WEIGHT[a.severity] ?? 9) - (SEVERITY_WEIGHT[b.severity] ?? 9);
+    if (severityDelta !== 0) {
+      return severityDelta;
+    }
+    return (perFile.get(componentPath(b)) ?? 0) - (perFile.get(componentPath(a)) ?? 0);
+  });
+}
+
+export interface WorkItemContext {
+  readonly targetRepo: string;
+  readonly baseSha: string;
+  readonly sonarProjectKey: string;
+  readonly issueType: IssueType;
+  readonly acceptanceCriteria: string;
+}
+
+function slug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+}
+
+/** Turn one issue into a bounded work item. One issue, one file, three attempts at most. */
+export function toWorkItem(issue: SonarIssue, context: WorkItemContext): WorkItem {
+  const path = componentPath(issue);
+  return {
+    id: `${slug(issue.rule)}-${slug(path)}-${issue.line ?? 0}`,
+    targetRepo: context.targetRepo,
+    baseSha: context.baseSha,
+    sonarProjectKey: context.sonarProjectKey,
+    issueKeys: [issue.key],
+    ruleKey: issue.rule,
+    ruleName: issue.rule,
+    issueType: context.issueType,
+    severity: issue.severity,
+    filePath: path,
+    lineRange: issue.line === null ? "?" : String(issue.line),
+    issueMessage: issue.message,
+    allowedPaths: [path],
+    acceptanceCriteria: context.acceptanceCriteria,
+    selectionReason: `${issue.type} ${issue.severity} on ${path}`,
+    maxAttempts: 3,
+  };
+}

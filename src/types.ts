@@ -79,13 +79,13 @@ export interface LedgerEntryInput {
   readonly event: LedgerEvent;
   readonly actor: LedgerActor;
   readonly reason: string;
-  readonly baseSha?: string;
-  readonly commitSha?: string;
-  readonly patchRecordId?: string;
-  readonly proofRecordId?: string;
-  readonly tirionSessionId?: string;
-  readonly ruleIds?: readonly string[];
-  readonly costUsd?: number;
+  readonly baseSha?: string | undefined;
+  readonly commitSha?: string | undefined;
+  readonly patchRecordId?: string | undefined;
+  readonly proofRecordId?: string | undefined;
+  readonly tirionSessionId?: string | undefined;
+  readonly ruleIds?: readonly string[] | undefined;
+  readonly costUsd?: number | undefined;
 }
 
 export interface LedgerEntry extends LedgerEntryInput {

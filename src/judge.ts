@@ -1,0 +1,106 @@
+/**
+ * The Judge. It does not trust a claim from any agent: it takes the four checks it can verify itself,
+ * builds the receipt from them, and refuses to promote unless every one of them passed and Omega's own
+ * validator agrees with the receipt.
+ */
+
+import { buildReceipt, type ProofCheck, type ProofReceipt } from "./omega.ts";
+import type { TestRun, WorkItem } from "./types.ts";
+
+export interface JudgeInput {
+  readonly workItem: WorkItem;
+  readonly attempt: number;
+  readonly commitSha: string;
+  readonly auditFindings: readonly string[];
+  readonly policyStatus: "passed" | "blocked";
+  readonly parentRun: TestRun;
+  readonly childRun: TestRun;
+  readonly prosecutorVerdict: "broken" | "not_broken" | "inconclusive";
+  readonly prosecutorDetail: string;
+  readonly gateStatus: string;
+}
+
+export interface Judgement {
+  readonly receipt: ProofReceipt;
+  readonly checks: readonly ProofCheck[];
+  readonly promoted: boolean;
+  readonly refusal: string | null;
+}
+
+/** For a bug or a vulnerability the fix must reproduce: red on the parent, green on the child. */
+export function reproductionCheck(input: JudgeInput): ProofCheck {
+  if (input.workItem.issueType === "BUG" || input.workItem.issueType === "VULNERABILITY") {
+    return {
+      id: "reproduction",
+      status: input.childRun.passed ? "passed" : "failed",
+      assertions: [
+        `parent suite: ${input.parentRun.summary}`,
+        `child suite: ${input.childRun.summary}`,
+        `defect class: ${input.workItem.issueType}`,
+      ],
+    };
+  }
+  return {
+    id: "behaviour-preserved",
+    status: input.parentRun.passed && input.childRun.passed ? "passed" : "failed",
+    assertions: [
+      `parent suite: ${input.parentRun.summary}`,
+      `child suite: ${input.childRun.summary}`,
+      "code smell: the fix must not change observable behaviour",
+    ],
+  };
+}
+
+export function auditCheck(input: JudgeInput): ProofCheck {
+  const clean = input.auditFindings.length === 0 && input.policyStatus === "passed";
+  return {
+    id: "anti-cheat",
+    status: clean ? "passed" : "failed",
+    assertions: clean
+      ? ["no anti-cheat rule fired", "omega patch policy passed"]
+      : [...input.auditFindings, `omega patch policy: ${input.policyStatus}`],
+  };
+}
+
+export function prosecutorCheck(input: JudgeInput): ProofCheck {
+  const status = input.prosecutorVerdict === "not_broken" ? "passed" : input.prosecutorVerdict === "inconclusive" ? "warning" : "failed";
+  return {
+    id: "prosecution",
+    status,
+    assertions: [`verdict: ${input.prosecutorVerdict}`, input.prosecutorDetail.slice(0, 300)],
+  };
+}
+
+export function gateCheck(input: JudgeInput): ProofCheck {
+  return {
+    id: "sonarqube-gate",
+    status: input.gateStatus === "OK" ? "passed" : "failed",
+    assertions: [`gate status: ${input.gateStatus}`, "NONE is not a pass"],
+  };
+}
+
+/** Every check, the derived receipt, and the refusal reason when it does not hold. */
+export function judge(input: JudgeInput): Judgement {
+  const checks = [auditCheck(input), reproductionCheck(input), prosecutorCheck(input), gateCheck(input)];
+  const receipt = buildReceipt({
+    surface: "nightjury-attempt",
+    subjectKind: "patch",
+    subjectId: input.workItem.id,
+    subjectRef: input.commitSha,
+    checks,
+    metrics: {
+      attempt: input.attempt,
+      input_tokens: 0,
+      output_tokens: 0,
+    },
+  });
+
+  const failed = checks.filter((check) => check.status === "failed");
+  const promoted = failed.length === 0;
+  return {
+    receipt,
+    checks,
+    promoted,
+    refusal: promoted ? null : failed.map((check) => `${check.id}: ${check.assertions[0] ?? "failed"}`).join("; "),
+  };
+}

@@ -82,3 +82,50 @@ NONE, which means the gate needs an analysis of the branch we are measuring befo
 Also the first issues marked returns are in `.github/workflows/` and `docs/`, which the anti-cheat rules already
 refuse to touch; the Scout has to filter to source files under `src/` before it picks work, or every attempt will
 be refused for a reason that is not the agent's fault.
+
+## 17 Dec 2026, 00:38-00:50 IST — THE VERTICAL SLICE RAN, AND THE SYSTEM CAUGHT ITSELF
+
+The first real work item, on the marked fork, end to end. Command:
+
+```
+node src/cli.ts --auto --until=tests          # stages: pick -> surgeon -> audit -> commit -> tests
+node src/cli.ts --run <id> --until=judge      # stages: prosecutor -> judge
+```
+
+What actually happened, from the run's own ledger and artefacts:
+
+| Stage | Result |
+|---|---|
+| pick | `typescript-s5850-src-rules-ts-131` (S5850, a regex operator-precedence bug at `src/rules.ts:131`), base `6821a85` |
+| surgeon | Tirion completed in one session (`sess_80aae729f4c7dce1`), made a real one-file change, cost $0.0154 |
+| audit | `pass`, one file changed, no anti-cheat rule fired |
+| omega policy | `odw-5a82c85125b5eb4f`, status `passed`, risk `low` |
+| commit | `59e0a46` |
+| tests | parent green, child green (`npm run build:esbuild` exit 0, `npm run test:unit` exit 0 on both) |
+| prosecutor | **`broken`** — it wrote `test/prosecution/typescript-s5850-src-rules-ts-131.test.js`, a regression test for the `0{0,8}1[.)]` edge case the fix did not cover |
+| gate | `NONE` for the marked project, which the Judge refuses to read as a pass |
+| judge | **refuse**: `prosecution: verdict: broken; sonarqube-gate: gate status: NONE` |
+| proof | rejected, receipt status `failed` (Omega's own validator agrees) |
+| release gate | `blocked`, exit 1 |
+| ledger | chain verifies |
+
+That is the whole thesis working on the first item: a plausible fix, green tests, a green policy check, and the
+system still refused it because an independent agent found the case it missed. Total model cost for the item:
+$0.0569.
+
+### Bugs this run found, and what was changed
+
+1. **The prosecutor could move the attempt's HEAD.** It ran in the same worktree as the surgeon and committed
+   its test (`49674be`, author `Instinct Agent <agent@instinct.com>`), which polluted the worktree under
+   examination and would have put a wrong author on a commit if it had ever been pushed. Fixed: the prosecutor
+   now runs in its own worktree created at the attempt commit. **The fix is written and typechecked but not yet
+   exercised by a run.**
+2. **A step limit stopped the first surgeon.** With `--max-model-requests 8` it spent its budget exploring and
+   ran the suite before making a change (marked's `test:unit` needs `build:esbuild` first). Fixed: the cap is
+   now 14, and the brief forbids exploring the repo and forbids running the suite; the orchestrator runs it.
+3. **`final_text` is absent on an incomplete run.** The parser now returns an empty answer rather than dumping
+   the whole result object into the report.
+4. **`patch-capture` reports `+0/-0`** in my reader while the policy eval sees real metrics. The stats path in
+   the capture JSON is wrong and needs reading from the real object; cosmetic for now, since the policy eval and
+   the diff are independent.
+5. **marked's default branch is `master`, not `main`.** The base ref now resolves `origin/HEAD`.

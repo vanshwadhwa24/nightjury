@@ -1,0 +1,115 @@
+/**
+ * git, as the crew uses it: one throwaway worktree per attempt, never the running checkout, and a diff
+ * that always names the commit it was taken against. A change that cannot be tied to a base commit is
+ * a change the Judge refuses, so the base sha travels with every artefact.
+ */
+
+import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import { symlink } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+
+export interface CommandResult {
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly exitCode: number;
+}
+
+/** Run a command without a shell, capturing everything. A non-zero exit is data, not an exception. */
+export async function sh(command: string, args: readonly string[], cwd: string): Promise<CommandResult> {
+  try {
+    const { stdout, stderr } = await run(command, [...args], { cwd, maxBuffer: 32 * 1024 * 1024 });
+    return { stdout, stderr, exitCode: 0 };
+  } catch (error) {
+    const failure = error as { stdout?: string; stderr?: string; code?: number };
+    return {
+      stdout: failure.stdout ?? "",
+      stderr: failure.stderr ?? String(error),
+      exitCode: typeof failure.code === "number" ? failure.code : 1,
+    };
+  }
+}
+
+export async function ensureClone(repoUrl: string, dir: string): Promise<string> {
+  if (!existsSync(join(dir, ".git"))) {
+    const cloned = await sh("git", ["clone", "--quiet", repoUrl, dir], "/tmp");
+    if (cloned.exitCode !== 0) {
+      throw new Error(`clone failed: ${cloned.stderr.slice(0, 400)}`);
+    }
+  }
+  return dir;
+}
+
+export async function resolveSha(repoDir: string, ref: string): Promise<string> {
+  const result = await sh("git", ["rev-parse", ref], repoDir);
+  if (result.exitCode !== 0) {
+    throw new Error(`cannot resolve ${ref}: ${result.stderr.slice(0, 200)}`);
+  }
+  return result.stdout.trim();
+}
+
+/** A detached worktree at the base commit, plus the dependencies the tests need. */
+export async function createWorktree(repoDir: string, path: string, sha: string): Promise<void> {
+  await sh("git", ["worktree", "remove", "--force", path], repoDir);
+  const added = await sh("git", ["worktree", "add", "--detach", path, sha], repoDir);
+  if (added.exitCode !== 0) {
+    throw new Error(`worktree add failed: ${added.stderr.slice(0, 400)}`);
+  }
+  const modules = join(repoDir, "node_modules");
+  if (existsSync(modules) && !existsSync(join(path, "node_modules"))) {
+    await symlink(modules, join(path, "node_modules"), "dir");
+  }
+}
+
+export async function removeWorktree(repoDir: string, path: string): Promise<void> {
+  await sh("git", ["worktree", "remove", "--force", path], repoDir);
+}
+
+/** The diff of the attempt, taken against the base commit it started from. */
+export async function diffAgainst(worktree: string, baseSha: string): Promise<string> {
+  const result = await sh("git", ["diff", baseSha, "--"], worktree);
+  return result.stdout;
+}
+
+export async function changedFiles(worktree: string, baseSha: string): Promise<readonly string[]> {
+  const result = await sh("git", ["diff", "--name-only", baseSha, "--"], worktree);
+  return result.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+}
+
+/** Commit the attempt on a detached head. Returns the new sha, or null when nothing changed. */
+export async function commitAttempt(
+  worktree: string,
+  message: string,
+  author: { name: string; email: string },
+): Promise<string | null> {
+  await sh("git", ["add", "--all"], worktree);
+  const staged = await sh("git", ["diff", "--cached", "--name-only"], worktree);
+  if (staged.stdout.trim() === "") {
+    return null;
+  }
+  const committed = await sh(
+    "git",
+    [
+      "-c",
+      `user.name=${author.name}`,
+      "-c",
+      `user.email=${author.email}`,
+      "commit",
+      "--quiet",
+      "--no-verify",
+      "-m",
+      message,
+    ],
+    worktree,
+  );
+  if (committed.exitCode !== 0) {
+    throw new Error(`commit failed: ${committed.stderr.slice(0, 400)}`);
+  }
+  return resolveSha(worktree, "HEAD");
+}
