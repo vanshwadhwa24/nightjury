@@ -26,3 +26,26 @@ the code or the SonarQube project. Everything below is therefore outside any rep
 ## 17 Dec 2026 — build
 
 (appended as work happens)
+
+## 17 Dec 2026, 00:02-00:15 IST — window opens, repo and SonarQube live
+
+| Time | What | Result |
+|---|---|---|
+| 00:03 | Created the public repo `nightjury` on his GitHub, MIT licence, public, with the description | https://github.com/vanshwadhwa24/nightjury |
+| 00:05 | Minted a fine-grained PAT (`nightjury-build`, 30 days, one repo: Contents RW, Pull requests RW, Workflows RW) and stored it in the vault; wrote it to `$HOME/.nightjury/gh.token`, mode 600 | push works |
+| 00:05 | First commit after the window opened: AGENTS.md, the five living docs, the agent briefs, schemas, the anti-cheat rules, the environment and target notes | `e9244d1` on main |
+| 00:06 | Forked markedjs/marked | https://github.com/vanshwadhwa24/marked |
+| 00:06-00:11 | SonarQube Cloud: signed in with GitHub, installed the SonarQubeCloud app on 2 repositories (nightjury, marked), created organization `vanshwadhwa24` on the Free plan, imported the projects | https://sonarcloud.io/organizations/vanshwadhwa24 |
+| 00:11 | Created a SonarQube user token (`nightjury-build`) and stored it in the vault; wrote `$HOME/.nightjury/sonar.token`, mode 600 | API reads work |
+| 00:12 | Measured the target: marked has **116 open issues**, 20,743 ncloc | 65 BUG, 42 CODE_SMELL, 9 VULNERABILITY, 3 BLOCKER, 4 CRITICAL, 106 MAJOR, 3 MINOR |
+| 00:12 | Applied the decision rule in docs-target-repos.md | 116 >= 60 and 74 BUG+VULNERABILITY >= 10, so **marked is the target** |
+| 00:12 | Tried to connect Tirion's Vortex to the org | **Vortex is not enabled for the organization `vanshwadhwa24`**, so the in-writer SonarQube loop is unavailable on the Free plan |
+
+### Decision recorded: no Vortex, so the gate check moves to the Judge
+
+`tirion vortex setup --cloud eu --organization vanshwadhwa24 --project vanshwadhwa24_nightjury` answered
+"Vortex is not enabled for the organization, nothing was saved", and `tirion vortex status --json` reports
+`phase: disabled`. The plan already covered this case: Tirion stays the only writer, and the Judge reads the
+quality gate and the issues through the SonarQube Web API itself. That is still the "nothing merges until
+SonarQube passes it" shape the scorecard asks for; what we lose is the extra in-writer guidelines/analysis pass,
+not the gate. Revisit only if the org can enable Vortex without a paid plan.
