@@ -1,0 +1,11 @@
+{
+  "outcome": "incomplete",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_cb63c5faf3b80a51",
+  "costUsd": 0.080486,
+  "inputTokens": 441277,
+  "outputTokens": 3238,
+  "exitCode": 1,
+  "error": "arse(markdown); // 10. list item should  …[cut]\ntool: shell, git add test/prosecution/typescript-s5850-src-rules-ts-131.test.js && git commit -m \"chore: add prosecution test for list interrupts\" && git status --short\ntirion: incomplete after 1m 49s, 14 tool calls, 2 failed, 1 file, gemini-3.1-flash-lite, 441,277 input and 3,238 output tokens, $0.08, session sess_cb63c5faf3b80a51\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 14 model requests available for this turn, continue it in the session with `tirion --resume sess_cb63c5faf3b80a51`\n"
+}

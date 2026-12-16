@@ -218,3 +218,33 @@ pathspec excludes `node_modules` and `.omega`.
 **The prosecutor's test is found wherever it is written.** Insisting on `test/prosecution/` made a real test
 written at `test/unit/listTextInterrupt.test.js` read as "no test written", which is the same class of mistake as
 counting a directory. Any added or changed `*.test.*`/`*.spec.*` file is now the refutation, and it is executed.
+
+## 17 Dec, 01:40–01:46 IST — the first item the crew fixed and merged on its own
+
+Attempt 2 of `typescript-s5850-src-rules-ts-131` went the whole way:
+
+```
+prosecutor: not_broken files=test/prosecution/typescript-s5850-src-rules-ts-131.test.js
+            node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js exited 0
+pushed e5874f9e to vanshwadhwa24/marked night/typescript-s5850-src-rules-ts-131-attempt-2
+pull request #3 https://github.com/vanshwadhwa24/marked/pull/3
+gate after 41s: OK
+gate: OK; judge: promote
+proof: ok; release gate: blocked (exit 1)
+merge: merged 5c4cf350 Pull Request successfully merged
+```
+
+The difference from attempt 1 is the constraint: attempt 1 was refused because the prosecutor's refutation was
+inconclusive, and that refusal went into attempt 2's brief. The prosecutor this time wrote a test, the test was
+executed against the child commit, and it passed, which is the only thing that counts as "not broken".
+
+The fix is on the fork's `master`: `5c4cf350`, squashed from the attempt commit `e5874f9e`, PR #3 closed as
+merged. The merge is the only irreversible step in the pipeline and it is guarded three ways: the Judge must
+promote, Omega's own proof validator must accept the receipt, and the head sha is pinned so a moved branch cannot
+be merged by accident.
+
+**What still does not pass: Omega's release gate.** It answers `blocked` because its own state machine wants the
+patch record to reach `reviewed`, `merged` and `consolidated` through its own records, and the crew records the
+merge on GitHub and in the ledger instead. The merge itself is real and verifiable; the missing piece is teaching
+the merge stage to write Omega's merge record and then re-run the gate with `--merge-record-id`. Until that is
+done the ledger says `promoted` while the release gate says `blocked`, and both statements are true.

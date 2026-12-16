@@ -1,12 +1,12 @@
 {
   "protocol": "omega-evidence-proof/v0",
-  "status": "failed",
-  "generatedAt": "2026-12-16T19:50:48.361Z",
+  "status": "passed",
+  "generatedAt": "2026-12-16T20:15:01.662Z",
   "surface": "nightjury-attempt",
   "subject": {
     "kind": "patch",
     "id": "typescript-s5850-src-rules-ts-131",
-    "ref": "faf89418923ed60350531ee0ee4f344e0965ea71"
+    "ref": "e5874f9ee3a6783cac6b7aab90884b234d50b9b4"
   },
   "checks": [
     {
@@ -21,17 +21,17 @@
       "id": "reproduction",
       "status": "passed",
       "assertions": [
-        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3194.557168)",
-        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 3041.773491)",
+        "parent suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2960.625694)",
+        "child suite: npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2987.907277)",
         "defect class: BUG"
       ]
     },
     {
       "id": "prosecution",
-      "status": "failed",
+      "status": "passed",
       "assertions": [
-        "verdict: inconclusive",
-        "wrote test/unit/listTextInterrupt.test.js but no executable test file; The fix for the `listTextInterrupt` regex in `src/rules.ts` (adding the `|` character to the non-capturing group) has been implemented, verified, and committed.\n\n1.  **Edits**: The `listTextInterrupt` regex was updated to correct"
+        "verdict: not_broken",
+        "node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js exited 0; "
       ]
     },
     {
@@ -44,7 +44,7 @@
     }
   ],
   "metrics": {
-    "attempt": 1,
+    "attempt": 2,
     "input_tokens": 0,
     "output_tokens": 0
   }

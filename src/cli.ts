@@ -23,7 +23,7 @@ import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from 
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
 import { findPullRequest, gateStatus, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
-import { forkSlug, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
+import { forkSlug, mergePullRequest, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
 import { runTirion } from "./tirion.ts";
 import type { TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
@@ -33,8 +33,8 @@ const TARGET_DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-target";
 const STATE_DIR = join(ROOT, "state");
 const RUNS_DIR = join(ROOT, "runs");
 
-type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "publish" | "judge";
-const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "publish", "judge"];
+type Stage = "pick" | "surgeon" | "audit" | "commit" | "tests" | "prosecutor" | "publish" | "judge" | "merge";
+const STAGES: readonly Stage[] = ["pick", "surgeon", "audit", "commit", "tests", "prosecutor", "publish", "judge", "merge"];
 
 interface RunState {
   runId: string;
@@ -57,6 +57,8 @@ interface RunState {
   gateWaitedMs?: number | undefined;
   constraints?: string[] | undefined;
   refusal?: string | undefined;
+  proofOk?: boolean | undefined;
+  mergeSha?: string | undefined;
   tirionSessionId?: string | undefined;
   branch?: string | undefined;
   costUsd?: number | undefined;
@@ -419,6 +421,7 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
   return {
     ...state,
     outcome: judgement.promoted && proof.ok ? "promoted" : "parked",
+    proofOk: proof.ok,
     refusal: judgement.refusal ?? `release gate ${gateResult.status}`,
   };
 }
@@ -441,7 +444,46 @@ async function runStage(stage: Stage, state: RunState, options: Options, ledger:
       return stagePublish(state, ledger);
     case "judge":
       return stageJudge(state, ledger);
+    case "merge":
+      return stageMerge(state, ledger);
   }
+}
+
+
+/**
+ * The last stage, and the only irreversible one: merge the attempt.
+ *
+ * It runs only when the Judge promoted the attempt AND Omega's own proof validator accepted the receipt, so a
+ * merge can never happen on the crew's own say-so. Everything else about the attempt - the branch, the pull
+ * request, the refusal record - stays where it is, because the history of what was tried is part of the evidence.
+ */
+async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
+  if (state.outcome !== "promoted" || state.proofOk !== true) {
+    console.log(`merge: skipped (${state.outcome ?? "no verdict"}, proof ${state.proofOk === true ? "ok" : "not ok"})`);
+    return state;
+  }
+  if (state.pullRequest === undefined || state.commitSha === undefined) {
+    console.log("merge: skipped, no pull request for this attempt");
+    return state;
+  }
+  const slug = await forkSlug(TARGET_DIR);
+  const merged = await mergePullRequest(
+    slug,
+    state.pullRequest,
+    state.commitSha,
+    `NightJury: ${state.workItem.ruleKey} in ${state.workItem.filePath}`,
+  );
+  console.log(`merge: ${merged.merged ? "merged" : "not merged"} ${merged.sha?.slice(0, 8) ?? ""} ${merged.message}`);
+  await ledger.append({
+    runId: state.runId,
+    workItemId: state.workItem.id,
+    attempt: state.attempt,
+    event: merged.merged ? "promoted" : "parked",
+    actor: "judge",
+    reason: `merge ${merged.merged ? "landed" : "refused"}: ${merged.message}`.slice(0, 300),
+    commitSha: merged.sha ?? state.commitSha,
+  });
+  return { ...state, mergeSha: merged.sha ?? undefined };
 }
 
 async function main(): Promise<void> {

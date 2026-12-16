@@ -25,11 +25,47 @@
   "baseSha": "6821a853472fd3ff701c84b3ab71d72de1dcbd50",
   "attempt": 2,
   "completed": [
-    "pick"
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge"
   ],
   "worktree": "/tmp/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a2",
   "constraints": [
     "Attempt 1 was refused: prosecution: verdict: inconclusive"
   ],
-  "costUsd": 0.054546
+  "costUsd": 0.152088,
+  "tirionSessionId": "sess_a64d1529c59bf761",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "patchRecordId": "odw-7a6fbfa46103621b",
+  "commitSha": "e5874f9ee3a6783cac6b7aab90884b234d50b9b4",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2960.625694)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2987.907277)"
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "node --test test/prosecution/typescript-s5850-src-rules-ts-131.test.js exited 0; ",
+  "prosecutorTestExit": 0,
+  "branch": "night/typescript-s5850-src-rules-ts-131-attempt-2",
+  "pullRequest": 3,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/3",
+  "gateWaitedMs": 40692,
+  "refusal": "release gate blocked",
+  "outcome": "promoted",
+  "proofOk": true,
+  "mergeSha": "5c4cf350bc02757b33be1ff69aefd36087e1d64f"
 }

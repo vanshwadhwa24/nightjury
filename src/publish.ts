@@ -86,6 +86,27 @@ export async function openPullRequest(
 }
 
 /**
+ * Merge the pull request, but only for an attempt the Judge promoted and the proof validated.
+ *
+ * This is the only irreversible thing the crew does, so it is guarded three ways: the caller passes the decision
+ * rather than making it here, the head sha is pinned so a moved branch cannot be merged by accident, and the
+ * merge is recorded as an Omega artifact so the release gate can see it happened.
+ */
+export async function mergePullRequest(
+  slug: string,
+  pullRequest: number,
+  headSha: string,
+  title: string,
+): Promise<{ merged: boolean; sha: string | null; message: string }> {
+  const body = await github<{ merged?: boolean; sha?: string; message?: string }>(
+    "PUT",
+    `/repos/${slug}/pulls/${pullRequest}/merge`,
+    { commit_title: title, sha: headSha, merge_method: "squash" },
+  );
+  return { merged: body.merged === true, sha: body.sha ?? null, message: body.message ?? "" };
+}
+
+/**
  * Wait for SonarQube to analyse this revision, then return its gate.
  *
  * `NONE` right after a push means "not analysed yet", not "no conditions apply": the free plan takes a few

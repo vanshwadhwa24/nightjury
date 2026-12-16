@@ -10,8 +10,10 @@ PR #1 is open; the prosecutor's isolated worktree is exercised and holds.
 
 Open, in priority order:
 
-0. **Attempt 2 is mid-run** in `runs/run-2026-12-16T19-48-11-281Z` (state saved at attempt start, so a resume
-   re-runs that surgeon). Resume with `node src/cli.ts --run run-2026-12-16T19-48-11-281Z --until=judge`.
+0. **Close the release gate.** The first item is fixed and merged (fork master `5c4cf350`, PR #3), and Omega's
+   release gate still answers `blocked` because it wants its own `reviewed`/`merged`/`consolidated` records.
+   Write the merge record from the merge stage and re-run `omega delegated-work patch-release-gate <id>
+   --merge-record-id <id>`.
 1. **Give the gate time before reading it.** PR analysis on the free plan lands a few minutes after the push, not
    immediately; a verdict read in the first two minutes is `NONE` and is not evidence. Anything that waits on the
    gate needs a poll with a deadline.
