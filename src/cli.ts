@@ -386,6 +386,9 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
   // child commit; only a test that FAILS refutes the change. A file that passes, a run that writes nothing, or
   // an unfinished Tirion session are all "no refutation", and no refutation is never a pass for the item: the
   // judge treats anything but a real, failing test as unproven.
+  // `changedFiles` reads the index. The prosecutor writes files and does not stage them, so without this the
+  // crew saw "wrote nothing" every time and parked items whose refutation was sitting in the worktree.
+  await stageAll(prosecutorWorktree);
   const added = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
   // Any test file the prosecutor added or changed is its refutation. Insisting on a particular directory made a
   // real test at test/unit/... read as "no test written", which is the same class of mistake as counting a
@@ -453,6 +456,7 @@ async function stageProsecutor(state: RunState, ledger: Ledger): Promise<RunStat
     });
     await writeFile(join(RUNS_DIR, state.runId, `prosecutor-attempt-${state.attempt}-retry.json`), JSON.stringify(second, null, 2), "utf8");
     extraCost += second.costUsd;
+    await stageAll(prosecutorWorktree);
     const files = await changedFiles(prosecutorWorktree, state.commitSha ?? state.baseSha);
     const refusal = /NO_REFUTATION:\s*(.+)/.exec(second.finalText);
     const result = await evaluate(files, "retry");
