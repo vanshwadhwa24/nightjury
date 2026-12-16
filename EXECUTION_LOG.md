@@ -417,3 +417,18 @@ Its message says "the first item the crew fixed and landed on its own". The ledg
 promoted and the release gate blocked; the verify stage added afterwards says the issue was still open. The
 message overstates what happened, it is in the history, and the correction is this note and the ledger. No later
 commit message in this repository claims a fix that the ledger does not show.
+
+## 17 Dec, 02:41 IST — the volume rule is a trap, measured
+
+The close-rate harness ran six items of `Web:InputWithoutLabelCheck` before I stopped it, and every one parked:
+
+```
+EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in test/specs/new/tasklist_checkbox_text.html
+TEST_WEAKENED: test file changed: test/specs/new/html_block_type1_end_tag.html; TEST_ONLY_CHANGE: every changed file is a test file
+```
+
+Those 44 issues are `<input>` elements without labels inside marked's HTML test fixtures. Editing the fixture
+"fixes" the issue and weakens the test, so the anti-cheat rules refuse - correctly - and the surgeon often
+produces nothing at all. The issue count that made marked look like a rich target is inflated by fixtures that are
+not fixable work. The harness now filters to source files (`src/**.ts|js`), and the close-rate number has to be
+measured on that pool, not on the raw total.

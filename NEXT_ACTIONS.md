@@ -2,6 +2,12 @@
 
 Living document. Last updated: 17 Dec 2026, 01:58 IST.
 
+## The finding that should shape the next run (17 Dec, 02:41 IST)
+
+Measured, not guessed: 44 of marked's open issues (`Web:InputWithoutLabelCheck`) are `<input>` tags without labels
+inside HTML test fixtures. Fixing them means weakening a test, which the anti-cheat rules refuse, so they are not
+work. The close-rate harness now filters to `src/**.ts|js`. Every target decision from here uses that pool.
+
 ## The finding that should shape the next run (17 Dec, 02:30 IST)
 
 Three attempts on `typescript-s5850-src-rules-ts-131` merged changes and closed nothing. The pipeline refused,

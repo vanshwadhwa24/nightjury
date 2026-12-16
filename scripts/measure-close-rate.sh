@@ -37,6 +37,11 @@ for rule in rules:
     for issue in json.loads(out).get("issues", []):
         if issue["key"] in done:
             continue
+        # Fixture issues are not work: 44 of marked's open issues are HTML test fixtures where a <input> has no
+        # label, and editing the fixture would weaken the test rather than fix the code. Measure only source files.
+        component = issue.get("component", "").split(":")[-1]
+        if component.startswith("test/") or not component.endswith((".ts", ".js", ".mjs")):
+            continue
         picked.append(issue["key"])
         if len(picked) >= n:
             break
