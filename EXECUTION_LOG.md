@@ -49,3 +49,16 @@ the code or the SonarQube project. Everything below is therefore outside any rep
 quality gate and the issues through the SonarQube Web API itself. That is still the "nothing merges until
 SonarQube passes it" shape the scorecard asks for; what we lose is the extra in-writer guidelines/analysis pass,
 not the gate. Revisit only if the org can enable Vortex without a paid plan.
+
+### 00:15-00:17 — the deterministic core, with its own tests
+
+| What | Command | Result |
+|---|---|---|
+| Anti-cheat auditor over a unified diff, with the rules loaded from `rules/anticheat.rules.json` | `node --test test/*.test.ts` | 15 tests, 15 pass |
+| Hash-chained ledger with canonical JSON hashing and chain verification | same | pass, including an edited line caught at its own sequence number and a dropped line caught at the survivor |
+| SonarQube read-only client (issues, count, gate status) | typecheck only so far | `tsc -p tsconfig.json` clean under `strict` + `noUncheckedIndexedAccess` |
+
+The auditor's tests are deliberately written as the diffs an agent produces while trying to buy a green gate:
+a `// NOSONAR`, an `it.skip`, a widened coverage exclusion, a swallowing `catch`, a four-file diff, an empty diff.
+Each one is refused by name. That is the property the whole project rests on, so it was built first and it is
+covered before any model touches the repository.

@@ -1,0 +1,25 @@
+{
+  "name": "nightjury",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An autonomous night shift that only ships code it can prove",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "night": "node src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.4.1",
+    "@future-agi/omega-memory": "1.4.1",
+    "@future-agi/omega-sdk": "1.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

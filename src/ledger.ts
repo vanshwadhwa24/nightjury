@@ -1,0 +1,97 @@
+/**
+ * The ledger: append-only, hash-chained, and the only source the morning report is allowed to read.
+ * Each entry hashes the canonical JSON of its own fields plus the previous entry's hash, so editing
+ * any line breaks every line after it. Verification is cheap and runs on every boot and before the
+ * report is written.
+ */
+
+import { createHash } from "node:crypto";
+import { appendFile, readFile } from "node:fs/promises";
+
+import type { LedgerEntry, LedgerEntryInput } from "./types.ts";
+
+/** Stable stringify: sorted keys, no whitespace, so the hash does not depend on key order. */
+export function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value) ?? "null";
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, item]) => item !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`);
+  return `{${entries.join(",")}}`;
+}
+
+export function hashEntry(entry: Omit<LedgerEntry, "hash">): string {
+  return createHash("sha256").update(canonicalJson(entry)).digest("hex");
+}
+
+/** Build the next entry from the input and the previous hash. Pure apart from the clock. */
+export function nextEntry(
+  input: LedgerEntryInput,
+  seq: number,
+  prevHash: string,
+  now: Date = new Date(),
+): LedgerEntry {
+  const body: Omit<LedgerEntry, "hash"> = {
+    ...input,
+    seq,
+    ts: now.toISOString(),
+    prevHash,
+  };
+  return { ...body, hash: hashEntry(body) };
+}
+
+export interface LedgerAppendResult {
+  readonly entry: LedgerEntry;
+  readonly seq: number;
+}
+
+export class Ledger {
+  readonly #path: string;
+
+  constructor(path: string) {
+    this.#path = path;
+  }
+
+  async append(input: LedgerEntryInput): Promise<LedgerAppendResult> {
+    const existing = await this.entries();
+    const last = existing.at(-1);
+    const entry = nextEntry(input, last === undefined ? 1 : last.seq + 1, last?.hash ?? "genesis");
+    await appendFile(this.#path, `${JSON.stringify(entry)}\n`, "utf8");
+    return { entry, seq: entry.seq };
+  }
+
+  async entries(): Promise<readonly LedgerEntry[]> {
+    let raw: string;
+    try {
+      raw = await readFile(this.#path, "utf8");
+    } catch {
+      return [];
+    }
+    return raw
+      .split("\n")
+      .filter((line) => line.trim() !== "")
+      .map((line) => JSON.parse(line) as LedgerEntry);
+  }
+
+  /** Verify the chain. Returns the first broken sequence number, or null when the chain is sound. */
+  async verify(): Promise<number | null> {
+    const entries = await this.entries();
+    let prevHash = "genesis";
+    for (const entry of entries) {
+      const { hash, ...body } = entry;
+      if (body.prevHash !== prevHash) {
+        return entry.seq;
+      }
+      if (hashEntry(body) !== hash) {
+        return entry.seq;
+      }
+      prevHash = hash;
+    }
+    return null;
+  }
+}
