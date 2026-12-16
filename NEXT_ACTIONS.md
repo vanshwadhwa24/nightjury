@@ -10,11 +10,9 @@ PR #1 is open; the prosecutor's isolated worktree is exercised and holds.
 
 Open, in priority order:
 
-1. **Make a real gate verdict reachable.** SonarQube's free plan is not analysing this fork's branches or PRs, so
-   every revision after the import reads `NONE`. Two ways: add a GitHub Actions workflow to the fork that runs
-   `sonar-scanner` with `SONAR_TOKEN` (needs the token as a repo secret and a workflow file), or run the scanner
-   locally per attempt with `sonar.branch.name`. Until one exists the Judge parks every item as `gate_missing`.
-   The decision is already written down in ARCHITECTURE.md; this is the execution of it.
+1. **Give the gate time before reading it.** PR analysis on the free plan lands a few minutes after the push, not
+   immediately; a verdict read in the first two minutes is `NONE` and is not evidence. Anything that waits on the
+   gate needs a poll with a deadline.
 2. **Set PATH in the orchestrator** (`~/.local/bin`, `~/.npm-global/bin`) so a headless Tirion spawn never fails
    silently.
 3. **Attempt 2 for `typescript-s5850-src-rules-ts-131`**: feed the prosecutor's refusal as a constraint to the
