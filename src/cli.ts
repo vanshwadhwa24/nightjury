@@ -598,6 +598,9 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
     prosecutorDetail: state.prosecutorDetail ?? "",
     gateStatus: gate.status,
     gateAnalysedSha: state.gateAnalysedSha ?? null,
+    // The reproduction is computed in the tests stage and saved with the run; without it here the judge reads
+    // every BUG and VULNERABILITY as unproven no matter what the parent and child runs actually exited with.
+    reproduction: state.reproduction,
   });
   const proof = await validateReceipt(judgement.receipt, state.worktree ?? ROOT);
   await writeFile(join(RUNS_DIR, state.runId, "receipt.json"), JSON.stringify(judgement.receipt, null, 2), "utf8");
