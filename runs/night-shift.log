@@ -58,3 +58,14 @@
 2026-12-17T14:27:26.443Z item AaKDycvAX7KMGjen8Zc9 starts on vanshwadhwa24_moment
 2026-12-17T14:27:29.599Z item AaKDycvAX7KMGjen8Zc9 no_state (run-2026-12-17T14-27-28-559Z)
 2026-12-17T14:27:44.605Z night ends: 6 items this session, 6 total, 1 issues closed; stopped by item cap reached (6)
+2026-12-17T14:27:59.314Z lease file was unreadable; replacing it
+2026-12-17T14:27:59.320Z night starts: session 1, budget 20m, max 4 items, 6 already done
+2026-12-17T14:27:59.322Z model budget exhausted (20 calls left of 200); stopping
+2026-12-17T14:27:59.323Z night ends: 0 items this session, 6 total, 1 issues closed; stopped by model budget exhausted (20 calls left of 200)
+2026-12-17T14:28:52.199Z lease file was unreadable; replacing it
+2026-12-17T14:28:52.204Z night starts: session 2, budget 20m, max 4 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-17T14:28:52.206Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-17T14:29:52.424Z taking over a lease from pid 2546: that process is gone
+2026-12-17T14:29:52.438Z night starts: session 3, budget 15m, max 2 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-17T14:29:52.442Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-17T14:29:52.461Z resuming run-2026-12-17T14-28-53-481Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again

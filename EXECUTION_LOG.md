@@ -1120,3 +1120,28 @@ What that means for Friday, and it is the single most important operational fact
 
 Left behind by the killed session, and cleaned up: a stale lease (`state/night.lock`, pid 11624, gone), a 40-item
 queue, and `run-2026-12-17T14-01-19-448Z` for `S7767` which reached PR #2 and will resume rather than repeat.
+
+## 17 Dec, 19:57-20:00 IST - the resume probe, on a real item, mid-flight
+
+The chain of sessions is only safe if a killed item resumes instead of being paid for twice, so it was tested the
+way Friday will run it: a driver session started, an item carried to `tests`, then `kill -9` on the driver and on
+its item child, then a new session started with the same lanes.
+
+```
+2026-12-17T14:29:52.424Z taking over a lease from pid 2546: that process is gone
+2026-12-17T14:29:52.438Z night starts: session 3, budget 15m, max 2 items, 6 already done - a session resumes from the
+                        lease and the queue; this box does not keep a process alive across turns
+2026-12-17T14:29:52.442Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-17T14:29:52.461Z resuming run-2026-12-17T14-28-53-481Z for AaKDycteX7KMGjen8ZcO: that run never reached a
+                        verdict, so its work is not paid for again
+```
+
+The resumed run's `completed` list went `pick -> surgeon -> audit -> commit -> tests -> prosecutor`: it continued from
+where the kill landed and did not re-run the surgeon. No second run directory was created for that issue (118 before
+and after). It then parked as `rate_limited`, because today's Gemini allowance is spent - which is the other thing
+worth knowing before Friday: the night's 420-call budget has to fit inside a fresh allowance, and it resets at 13:30
+IST, so 23:00 starts with a full day's worth and midnight brings another.
+
+Two defects found on the way, both fixed: a run whose state said `completed` between stages was never resumed (the
+verdict is now the only thing that ends a run), and an item whose issue another merge had already closed was
+recorded as `no_state` (it now records `already_closed`, because one merge closes every issue on the line it touches).
