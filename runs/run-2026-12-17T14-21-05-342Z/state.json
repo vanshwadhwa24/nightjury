@@ -35,7 +35,8 @@
     "prosecutor",
     "publish",
     "judge",
-    "merge"
+    "merge",
+    "verify"
   ],
   "worktree": "/downloads/nightjury/state/worktrees/javascript-s7767-benchmarks-zerofill-js-22",
   "outcome": "promoted",
@@ -79,5 +80,6 @@
   "gateWaitedMs": 82906,
   "gateAnalysedSha": "b0651d1ab3392a6fa115eceb923b3f9f5ae09d3e",
   "proofOk": true,
-  "mergeSha": "40552ceaa3f970ff2e3087aac836e354b09fb02a"
+  "mergeSha": "40552ceaa3f970ff2e3087aac836e354b09fb02a",
+  "issueStatusAfterMerge": "CLOSED"
 }

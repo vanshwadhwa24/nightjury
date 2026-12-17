@@ -375,6 +375,13 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
       let outcome = "crashed";
       let closed = false;
       const runId = runMatch?.[1] ?? null;
+      // One merge closes every issue on the line it touches, so a queue filled before that merge still holds issues
+      // that are already fixed. The child says so and exits 0; without this the driver recorded those as
+      // "no_state", which reads like a crash for work that is actually done (moment, 17 Dec: two in a row).
+      if (/is already CLOSED/.test(out)) {
+        resolve({ outcome: "already_closed", closed: true, runId });
+        return;
+      }
       if (runId !== null) {
         try {
           const state = JSON.parse(await readFile(join(RUNS_DIR, runId, "state.json"), "utf8")) as {
