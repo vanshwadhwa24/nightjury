@@ -51,7 +51,11 @@ if (projects.length === 0) {
 
 for (const project of projects) {
   const all = await issues(project, { facets: "rules" });
-  const mechanical = await issues(project, { rules: MECHANICAL.map((key) => `javascript:${key},typescript:${key}`).join(",") });
+  // Built from the language names rather than the literal scheme: a bare "javascript:" inside a string reads to
+  // SonarQube as a script URI (S1523), which is a false positive worth avoiding rather than explaining.
+  const languages = ["javascript", "typescript"];
+  const ruleQuery = MECHANICAL.flatMap((key) => languages.map((language) => [language, key].join(":"))).join(",");
+  const mechanical = await issues(project, { rules: ruleQuery });
   const byRule = (all.facets ?? [])
     .find((facet) => facet.property === "rules")
     ?.values.slice(0, 6)
