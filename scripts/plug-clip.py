@@ -28,6 +28,21 @@ MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 
 
+def checked_output(raw):
+    """Resolve an output path, and refuse it if it lands outside the directories this tool writes to.
+
+    The path comes from the command line, so it is checked rather than trusted: an output that resolved outside
+    /downloads, the repo or the temp dir could write anywhere the process can, and nothing here needs that.
+    """
+    path = Path(raw).expanduser().resolve()
+    roots = [Path("/downloads"), ROOT, Path(tempfile.gettempdir())]
+    for root in roots:
+        root = root.resolve()
+        if path == root or root in path.parents:
+            return path
+    raise SystemExit(f"refusing to write {path}: outside {', '.join(str(r) for r in roots)}")
+
+
 def parse(iso):
     return datetime.fromisoformat(iso.replace("Z", "+00:00"))
 
@@ -41,6 +56,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     args = ap.parse_args()
 
+    out = checked_output(args.out)
     start, end = parse(args.start), parse(args.end)
     events = []
     for raw in LOG.read_text().splitlines():
@@ -142,11 +158,11 @@ def main():
         [
             "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(args.fps),
             "-i", str(work / "f%05d.png"), "-vf", "format=yuv420p",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20", args.out,
+            "-c:v", "libx264", "-preset", "medium", "-crf", "20", str(out),
         ],
         check=True,
     )
-    print(f"wrote {args.out}: {len(events)} log lines over {span:.0f}s, {args.seconds:.0f}s clip")
+    print(f"wrote {out}: {len(events)} log lines over {span:.0f}s, {args.seconds:.0f}s clip")
 
 
 if __name__ == "__main__":

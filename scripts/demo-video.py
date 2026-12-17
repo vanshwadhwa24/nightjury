@@ -37,6 +37,28 @@ def font(path, size):
     return ImageFont.truetype(path, size)
 
 
+def checked_output(raw):
+    """Resolve an output path, and refuse it if it lands outside the directories this tool writes to."""
+    path = Path(raw).expanduser().resolve()
+    roots = [Path("/downloads"), ROOT, Path(tempfile.gettempdir())]
+    for root in roots:
+        root = root.resolve()
+        if path == root or root in path.parents:
+            return path
+    raise SystemExit(f"refusing to write {path}: outside {', '.join(str(r) for r in roots)}")
+
+
+def checked_input(raw):
+    """Resolve an input path and refuse it if it is outside the directories this tool reads from."""
+    path = Path(raw).expanduser().resolve()
+    roots = [Path("/downloads"), ROOT, Path(tempfile.gettempdir())]
+    for root in roots:
+        root = root.resolve()
+        if path == root or root in path.parents:
+            return path
+    raise SystemExit(f"refusing to read {path}: outside {', '.join(str(r) for r in roots)}")
+
+
 def wrap(draw, text, fnt, width):
     # split on single spaces, not whitespace, so a column of aligned values keeps its alignment
     words, lines, line = text.split(" "), [], ""
@@ -283,11 +305,13 @@ def main():
                     help="the plug-test clip to splice in; falls back to the log scene if absent")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
+    out = checked_output(args.out)
+    plug_clip = checked_input(args.plug_clip) if args.plug_clip else None
 
     work = Path(tempfile.mkdtemp(prefix="nightjury-demo-"))
     listfile = work / "scenes.txt"
     entries, last = [], None
-    all_scenes = scenes(args.plug_clip)
+    all_scenes = scenes(plug_clip)
     for index, scene in enumerate(all_scenes):
         if scene.get("clip"):
             # Frames rather than a nested video: one encode path, and the clip keeps its own captions.
@@ -316,11 +340,11 @@ def main():
             "-f", "concat", "-safe", "0", "-i", str(listfile),
             "-vf", "fps=30,format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-            args.out,
+            str(out),
         ],
         check=True,
     )
-    print(f"wrote {args.out}")
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":
