@@ -903,3 +903,11 @@ the prosecutor answer `no_refutation` instead of writing nothing.
 One bug found in the process: after the merge the attempt loop treated the item as retryable, started attempt 2,
 and overwrote `state.json`, so the run could not be resumed for its own verify stage (`verify: skipped, nothing was
 merged`). The merge stage now sets the outcome explicitly. The merge itself is in the ledger and on master.
+
+- `parseReportedJson` now recovers the fields when the report's JSON is invalid: a model wrote a regex into a JSON
+  string, `\.` is not a JSON escape, and a complete report with a `rule_satisfied` sentence was being refused as
+  "the report does not say what condition of the rule the change makes false". Three tests lock it (valid, invalid
+  escape, prose). 39 tests green.
+- Careless moment worth recording: `node -e "import('./src/cli.ts')"` starts a run, because the CLI's main executes
+  on import. It created an empty run (`run-2026-12-17T08-39-46-628Z`) whose three attempts have no sessions and no
+  work; nothing was promoted and no ledger line claims otherwise. Do not import the CLI to test it.

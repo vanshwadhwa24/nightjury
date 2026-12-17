@@ -264,7 +264,7 @@ async function promotedAlready(workItemId: string): Promise<string | null> {
 }
 
 /** Pull the JSON object a surgeon reported, from a bare object or a fenced block. */
-function parseReportedJson(text: string): Record<string, unknown> | null {
+export function parseReportedJson(text: string): Record<string, unknown> | null {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text)?.[1] ?? text;
   const start = fenced.indexOf("{");
   const end = fenced.lastIndexOf("}");
@@ -274,7 +274,21 @@ function parseReportedJson(text: string): Record<string, unknown> | null {
   try {
     return JSON.parse(fenced.slice(start, end + 1)) as Record<string, unknown>;
   } catch {
-    return null;
+    // Models write regexes into JSON strings and forget that `\.` is not a JSON escape, so the object can be
+    // present and unparseable. The fields the crew reads are recovered individually rather than losing the report.
+    const field = (key: string): string | null => {
+      const match = new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(fenced);
+      return match?.[1] === undefined ? null : match[1].replace(/\\"/g, '"');
+    };
+    const satisfied = field("rule_satisfied");
+    const summary = field("summary");
+    if (satisfied === null && summary === null) {
+      return null;
+    }
+    return {
+      ...(summary === null ? {} : { summary }),
+      ...(satisfied === null ? {} : { rule_satisfied: satisfied }),
+    };
   }
 }
 
