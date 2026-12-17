@@ -932,3 +932,10 @@ Guard added, and it is the one that would have stopped both: before merging, the
 issue is still reported by the **pull request's own analysis** (`/api/issues/search?pullRequest=<n>&issues=<key>`).
 If it is, the merge is refused with `issue ... is still reported by PR #n: the change does not satisfy the rule`.
 The analysis already existed before the merge; nobody was asking it.
+
+- Correction to the guard above, found by testing it against the real API before trusting it: SonarQube's pull
+  request analysis reports only the issues the PR *introduces*, not the pre-existing issue it means to fix. PR #15
+  (the S8786 merge) returns `total: 0` for that issue and `total: 0` for every issue, so the guard would never have
+  fired - it was a check that always said "fine". Removed rather than left in place looking reassuring.
+  What does work is the opposite end: merge, verify, and revert the merge when the issue did not close. The ledger
+  already has a `reverted` event for that path; the automatic revert is the next thing to build.

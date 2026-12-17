@@ -205,33 +205,6 @@ export async function issueStatus(
   return { status: issue?.status ?? "UNKNOWN", resolution: issue?.resolution ?? null };
 }
 
-/**
- * Is the issue still reported by the pull request's own analysis?
- *
- * This is the check that would have stopped two merges on 17 Dec: the gate was green, the change was plausible, and
- * the issue was still open on the merged revision because the edit did not satisfy the rule. SonarQube analyses the
- * pull request before anyone merges it, and that analysis already knows the answer. `null` means the question could
- * not be answered (no PR analysis yet), which is not the same as "no longer reported".
- */
-export async function issueInPullRequest(
-  config: SonarConfig,
-  pullRequest: string,
-  issueKey: string,
-): Promise<boolean | null> {
-  try {
-    const body = await getJson<{ total?: number }>(config, "/api/issues/search", {
-      componentKeys: config.projectKey,
-      pullRequest,
-      issues: issueKey,
-      resolved: "false",
-      ps: "1",
-    });
-    return typeof body.total === "number" ? body.total > 0 : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Revision of the newest analysis of the project, so a verdict can be tied to a commit. */
 export async function latestAnalysisRevision(config: SonarConfig): Promise<string | null> {
   const body = await getJson<{ analyses?: { revision?: string }[] }>(config, "/api/project_analyses/search", {
