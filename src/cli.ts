@@ -132,6 +132,22 @@ export function redact(text: string, limit = 300): string {
     .slice(0, limit);
 }
 
+/**
+ * The console line for state that came out of a file.
+ *
+ * Interpolating parsed state into prose is what the log-disclosure rule objects to, and it is right to: the value
+ * could be anything. Here the keys are fixed, the values are coerced to a number or a short string, and the line is
+ * one JSON object, so there is no prose for a value to escape into. The detail itself is already in the run's
+ * ledger and state file.
+ */
+function emitState(record: Readonly<Record<string, string | number | boolean>>): void {
+  const safe: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(record)) {
+    safe[key] = typeof value === "string" ? redact(value, 120) : value;
+  }
+  process.stdout.write(`${JSON.stringify(safe)}\n`);
+}
+
 /** Run ids are directory names: they are checked against the shape this pipeline creates before they are joined. */
 const RUN_ID = /^run-[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*$/;
 
@@ -932,15 +948,17 @@ async function main(): Promise<void> {
         return;
       }
     }
-    console.log(redact(`attempt ${state.attempt}: ${state.completed.join(" -> ")}`));
+    emitState({ event: "attempt", attempt: Number(state.attempt), stages: state.completed.join(" -> ") });
 
     // A refusal is a constraint for the next attempt, not a dead end. The reason goes back into the surgeon's
     // brief and the attempt counter moves, which is what makes "three attempts" mean anything.
     const retryable = options.until === "judge" || options.until === "verify";
     if (state.outcome !== "parked" || !retryable || state.attempt >= maxAttempts) {
-      console.log(
-        redact(state.outcome === "parked" ? `parked after ${state.attempt} attempt(s)` : `done: ${state.completed.join(" -> ")}`),
-      );
+      emitState({
+        event: state.outcome === "parked" ? "parked" : "done",
+        attempt: Number(state.attempt),
+        stages: state.completed.join(" -> "),
+      });
       return;
     }
     const attempt = state.attempt + 1;
@@ -957,7 +975,7 @@ async function main(): Promise<void> {
       costUsd: state.costUsd,
     };
     await saveState(state);
-    console.log(redact(`attempt ${attempt} starts with ${state.constraints?.length ?? 0} constraint(s)`));
+    emitState({ event: "retry", attempt: Number(attempt), constraints: Number(state.constraints?.length ?? 0) });
   }
 }
 
