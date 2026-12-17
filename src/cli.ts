@@ -263,6 +263,21 @@ async function promotedAlready(workItemId: string): Promise<string | null> {
   return null;
 }
 
+/** Pull the JSON object a surgeon reported, from a bare object or a fenced block. */
+function parseReportedJson(text: string): Record<string, unknown> | null {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text)?.[1] ?? text;
+  const start = fenced.indexOf("{");
+  const end = fenced.lastIndexOf("}");
+  if (start === -1 || end <= start) {
+    return null;
+  }
+  try {
+    return JSON.parse(fenced.slice(start, end + 1)) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The lines around the reported one, numbered, so the surgeon sees the code it is changing.
  *
@@ -370,10 +385,14 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
     tirionSessionId: surgeon.sessionId ?? undefined,
     costUsd: surgeon.costUsd,
   });
+  // Tirion returns `structured_output` only when the run produced schema-shaped output; a run that answers in a
+  // fenced JSON block leaves it null. Reading the block keeps the auditor's rule check honest instead of refusing
+  // every change for a field that is present in the text.
+  const reported = (surgeon.structuredOutput ?? parseReportedJson(surgeon.finalText)) as Record<string, unknown> | undefined;
   return {
     ...state,
     outcome: surgeon.outcome,
-    surgeonReport: (surgeon.structuredOutput ?? undefined) as Record<string, unknown> | undefined,
+    surgeonReport: reported,
     tirionSessionId: surgeon.sessionId ?? undefined,
     costUsd: (state.costUsd ?? 0) + surgeon.costUsd,
   };
