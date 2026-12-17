@@ -20,6 +20,28 @@ a remembered command. Everything below was measured on 17 Dec; re-measure anythi
 4. **A shakedown item on each lane** through the driver, not by hand, so the lane is proven at the version you are
    about to run. One item per lane, `--minutes 20 --max-items 2`.
 
+## Repository freeze, 23:00 IST Friday to the end of the run
+
+The gate has gone red three times on 17 Dec, every time on a change of ours, every time a one-line fix. That is fine
+while someone is watching and it is exactly what must not happen at hour five of the night.
+
+**From the moment session 1 starts (2026-12-18 23:00 IST) until the run ends (no earlier than 2026-12-18 23:35 UTC,
+05:05 IST on the 19th), nothing is pushed to `vanshwadhwa24/nightjury`.** The driver needs no push to work: its
+commits go into worktrees of the target forks, and the night's own artifacts (`runs/`, `state/`) are committed after
+the run ends, in one commit, from the log as it stands.
+
+Checks around the freeze:
+
+| when | what | what it proves |
+|---|---|---|
+| every push, from now to 22:55 Fri | gate status for `vanshwadhwa24_nightjury` is `OK` | no push left the requirement red |
+| 22:55 Fri, before session 1 | gate `OK` and `git status` clean, `git log origin/main..HEAD` empty | the frozen tree is the green tree |
+| 05:05 Sat, after the run | gate `OK` again before any push | the night did not change it |
+
+If a push before the freeze turns it red, fix it in code and re-read the gate; never by excluding the file, adding
+`NOSONAR`, or moving the file out of the analysed tree. Both of today's demo-script findings were fixed that way: the
+output path is resolved and refused unless it stays inside `/downloads`, the repo or the temp dir.
+
 ## Start
 
 ```bash
