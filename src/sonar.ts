@@ -81,6 +81,64 @@ export async function listIssues(config: SonarConfig, limit = 100): Promise<read
 }
 
 /** The number of open issues, which is the only number the morning report is allowed to call "closed". */
+export interface RuleDetail {
+  readonly key: string;
+  readonly name: string;
+  readonly type: string;
+  readonly description: string;
+}
+
+/** Strip the HTML SonarQube returns for a rule so it can be put in a brief as prose. */
+function plain(html: string): string {
+  return html
+    .replace(/<pre>/g, "\n")
+    .replace(/<\/pre>/g, "\n")
+    .replace(/<code>/g, "`")
+    .replace(/<\/code>/g, "`")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * What the rule actually says.
+ *
+ * A brief that only carries the rule's key and the issue's message asks a model to guess the rule from one line
+ * of English, and a plausible local edit that satisfies the diff-overlap check without satisfying the rule is
+ * exactly what that produces. SonarQube publishes the rule's own description; the crew reads it.
+ */
+export async function ruleDetail(config: SonarConfig, ruleKey: string): Promise<RuleDetail | null> {
+  // SonarCloud requires the organization alongside the key; without it the API answers 400.
+  const organization = process.env.SONAR_ORGANIZATION ?? config.projectKey.split("_")[0] ?? "";
+  const query = new URLSearchParams({ key: ruleKey });
+  if (organization !== "") {
+    query.set("organization", organization);
+  }
+  const response = await fetch(`${config.host}/api/rules/show?${query.toString()}`, {
+    headers: { Authorization: `Bearer ${config.token}` },
+  });
+  if (!response.ok) {
+    return null;
+  }
+  const body = (await response.json()) as { rule?: { key?: string; name?: string; type?: string; htmlDesc?: string } };
+  const rule = body.rule;
+  if (rule?.key === undefined) {
+    return null;
+  }
+  return {
+    key: rule.key,
+    name: rule.name ?? rule.key,
+    type: rule.type ?? "",
+    description: plain(rule.htmlDesc ?? "").slice(0, 4000),
+  };
+}
+
 export async function countOpenIssues(config: SonarConfig): Promise<number> {
   const body = await getJson<IssuesResponse>(config, "/api/issues/search", {
     componentKeys: config.projectKey,

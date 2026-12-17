@@ -30,15 +30,22 @@
     },
     "files_touched": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Repository-relative paths of every file the change modifies or adds. No test, config, CI or lockfile may appear here."
     },
     "behaviour_change": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["changes", "description"],
+      "required": [
+        "changes",
+        "description"
+      ],
       "properties": {
-        "changes": { "type": "boolean" },
+        "changes": {
+          "type": "boolean"
+        },
         "description": {
           "type": "string",
           "description": "Empty when changes is false. One sentence naming the observable behaviour that changes when it is true."
@@ -47,7 +54,9 @@
     },
     "prohibited_moves_used": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Any prohibited move you knowingly used, with the reason. Empty is the expected answer; an honest non-empty list is better than a hidden one."
     },
     "tests_run": {
@@ -55,32 +64,57 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["command", "exit_code", "result"],
+        "required": [
+          "command",
+          "exit_code",
+          "result"
+        ],
         "properties": {
-          "command": { "type": "string" },
-          "exit_code": { "type": "integer" },
+          "command": {
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
           "result": {
             "type": "string",
-            "enum": ["passed", "failed", "not_run"]
+            "enum": [
+              "passed",
+              "failed",
+              "not_run"
+            ]
           }
         }
       }
     },
     "confidence": {
       "type": "string",
-      "enum": ["low", "medium", "high"]
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
     },
     "needs_human": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["required", "reason"],
+      "required": [
+        "required",
+        "reason"
+      ],
       "properties": {
-        "required": { "type": "boolean" },
+        "required": {
+          "type": "boolean"
+        },
         "reason": {
           "type": "string",
           "description": "Empty when required is false. Otherwise the one thing a person has to decide."
         }
       }
+    },
+    "rule_satisfied": {
+      "type": "string",
+      "description": "One or two sentences: the condition this rule checks, and what the change does to it. Required by the auditor; an empty answer is refused."
     }
   }
 }

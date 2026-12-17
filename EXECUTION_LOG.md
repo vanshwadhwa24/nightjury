@@ -849,3 +849,19 @@ running `--run ../../etc` (refused: `refusing a run id that is not the shape thi
 resuming a real run id (still works).
 
 No suppression of any kind: no NOSONAR, no rule exclusion, no false-positive marking, no changed quality profile.
+
+## 2026-12-17 13:10 IST - the brief now carries the rule, not just the line
+
+Three merges on marked closed nothing, and the verify stage showed the analysis contained the merge, so the change
+did not satisfy the rule. The brief was the suspect and it was guilty: it carried the rule's key, name and the
+issue's message, and nothing else. A model asked to fix "S2310 at src/helpers.ts:356" will make a plausible local
+edit that overlaps the line.
+
+- `ruleDetail()` in `src/sonar.ts` reads `/api/rules/show` (SonarCloud needs `organization`, which the first attempt
+  omitted - 400) and the plain-text description travels with the work item.
+- `readCodeContext()` adds the fifteen lines either side of the reported line, numbered.
+- The surgeon's brief has both, plus a section that says the change must make the rule's own condition false, and
+  requires a `rule_satisfied` sentence in the report naming that condition.
+- The auditor refuses a change whose report does not name the rule: `RULE_NOT_NAMED`.
+
+Verified on S2310 without a model call: `rule text: 3025 characters; code context: 31 lines`.

@@ -38,6 +38,8 @@ export async function surgeonPrompt(input: SurgeonPromptInput): Promise<string> 
     line_range: input.workItem.lineRange,
     issue_message: input.workItem.issueMessage,
     selection_reason: input.workItem.selectionReason,
+    rule_description: input.workItem.ruleDescription ?? "(the rule text was not available; the message above is all we have)",
+    code_context: input.workItem.codeContext ?? "(the file could not be read around the reported line)",
     acceptance_criteria: input.workItem.acceptanceCriteria,
     check_commands: input.checkCommands.join(" and "),
     refusal_constraints:

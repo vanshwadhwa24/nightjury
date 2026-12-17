@@ -22,6 +22,10 @@ export interface WorkItem {
   readonly allowedPaths: readonly string[];
   readonly acceptanceCriteria: string;
   readonly selectionReason: string;
+  /** The rule's own description, from SonarQube, so the brief is not a guess from one line of English. */
+  readonly ruleDescription?: string;
+  /** The lines around the reported one, so the change is made with the surrounding code in view. */
+  readonly codeContext?: string;
   readonly maxAttempts: number;
 }
 

@@ -22,11 +22,20 @@ import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
-import { findPullRequest, gateStatus, issueStatus, latestAnalysisRevision, listIssues, type SonarConfig, type SonarIssue } from "./sonar.ts";
+import {
+  findPullRequest,
+  gateStatus,
+  issueStatus,
+  latestAnalysisRevision,
+  listIssues,
+  ruleDetail,
+  type SonarConfig,
+  type SonarIssue,
+} from "./sonar.ts";
 import { forkSlug, mergePullRequest, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
 import { openGate, persistGate, readGate, recordConsolidation, recordMerge, recordReview } from "./release.ts";
 import { runTirion } from "./tirion.ts";
-import type { TestRun, WorkItem } from "./types.ts";
+import type { AuditFinding, TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -65,6 +74,8 @@ interface RunState {
   proofOk?: boolean | undefined;
   mergeSha?: string | undefined;
   issueStatusAfterMerge?: string | undefined;
+  /** The surgeon's own report, kept so the auditor can check that it named the rule it satisfied. */
+  surgeonReport?: Record<string, unknown> | undefined;
   reproduction?: { files: string[]; parentExit: number; childExit: number } | undefined;
   tirionSessionId?: string | undefined;
   branch?: string | undefined;
@@ -252,6 +263,29 @@ async function promotedAlready(workItemId: string): Promise<string | null> {
   return null;
 }
 
+/**
+ * The lines around the reported one, numbered, so the surgeon sees the code it is changing.
+ *
+ * Fifteen either side shows the enclosing function and the loop or branch the rule is about, and keeps the brief a
+ * brief.
+ */
+async function readCodeContext(worktree: string, filePath: string, line: number): Promise<string> {
+  try {
+    const lines = (await readFile(join(worktree, filePath), "utf8")).split("\n");
+    if (!Number.isFinite(line) || line <= 0) {
+      return lines.slice(0, 40).map((text, index) => `${index + 1}: ${text}`).join("\n");
+    }
+    const from = Math.max(1, line - 15);
+    const to = Math.min(lines.length, line + 15);
+    return lines
+      .slice(from - 1, to)
+      .map((text, index) => `${from + index}: ${text}`)
+      .join("\n");
+  } catch (error) {
+    return `(could not read ${filePath}: ${(error as Error).message.slice(0, 120)})`;
+  }
+}
+
 async function stagePick(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
   const config = sonarConfig(await secret("sonar.token"));
   const issue = await pickIssue(config, options.issueKey);
@@ -266,7 +300,17 @@ async function stagePick(state: RunState, options: Options, ledger: Ledger): Pro
   });
   const worktree = join(STATE_DIR, "worktrees", workItem.id);
   await createWorktree(repoDir, worktree, baseSha);
+  // The rule's own text and the code around the line travel with the item, so the brief describes the rule rather
+  // than a line number. Both are cheap reads and neither costs a model call.
+  const rule = await ruleDetail(config, issue.rule).catch(() => null);
+  const codeContext = await readCodeContext(worktree, workItem.filePath, Number(workItem.lineRange));
+  const enriched: WorkItem = {
+    ...workItem,
+    ...(rule === null ? {} : { ruleDescription: `${rule.name} (${rule.type})\n\n${rule.description}` }),
+    codeContext,
+  };
   console.log(`item ${workItem.id} (${workItem.ruleKey} at ${workItem.filePath}:${workItem.lineRange}) base ${baseSha}`);
+  console.log(`rule text: ${rule === null ? "unavailable" : `${rule.description.length} characters`}; code context: ${codeContext.split("\n").length} lines`);
   await ledger.append({
     runId: state.runId,
     workItemId: workItem.id,
@@ -276,7 +320,7 @@ async function stagePick(state: RunState, options: Options, ledger: Ledger): Pro
     reason: workItem.selectionReason,
     baseSha,
   });
-  return { ...state, workItem, baseSha, worktree };
+  return { ...state, workItem: enriched, baseSha, worktree };
 }
 
 async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
@@ -329,6 +373,7 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
   return {
     ...state,
     outcome: surgeon.outcome,
+    surgeonReport: (surgeon.structuredOutput ?? undefined) as Record<string, unknown> | undefined,
     tirionSessionId: surgeon.sessionId ?? undefined,
     costUsd: (state.costUsd ?? 0) + surgeon.costUsd,
   };
@@ -345,7 +390,18 @@ async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
   const reportedLine = Number(state.workItem.lineRange);
   const lineFindings =
     Number.isFinite(reportedLine) && reportedLine > 0 ? auditIssueLine(diff, state.workItem.filePath, reportedLine) : [];
-  const result = { verdict: lineFindings.length > 0 ? ("block" as const) : base.verdict, findings: [...base.findings, ...lineFindings] };
+  // A change has to say which condition of the rule it makes false. Three attempts were spent on edits that
+  // overlapped the reported line and left the rule's own condition in place; this is the cheapest check that the
+  // surgeon understood the rule rather than the line number.
+  const named = typeof state.surgeonReport?.rule_satisfied === "string" ? (state.surgeonReport.rule_satisfied as string).trim() : "";
+  const ruleFindings: AuditFinding[] =
+    named === ""
+      ? [{ ruleId: "RULE_NOT_NAMED", severity: "block", detail: "the report does not say what condition of the rule the change makes false" }]
+      : [];
+  const result = {
+    verdict: lineFindings.length > 0 || ruleFindings.length > 0 ? ("block" as const) : base.verdict,
+    findings: [...base.findings, ...lineFindings, ...ruleFindings],
+  };
   const files = await changedFiles(worktree, state.baseSha);
   console.log(`audit: ${result.verdict} files=${files.join(",") || "none"} ${refusalReason(result)}`);
   const findings = result.findings.map((finding) => `${finding.ruleId}: ${finding.detail}`);
