@@ -206,3 +206,11 @@ action. The rule that matters most: nothing is marked done without a command out
 and the official night. Everything else uses 3.1-flash-lite or Groq, or waits. The night's 400-call cap is a guard
 rail, not a target. If the shakedown shows the night running out of calls before six hours, report the number
 before the run rather than after.
+
+## 2026-12-17 14:10 IST - after the first CLOSED issue
+1. S8786 `AaKAKUkC5YKgPPERkDNo` (src/rules.ts:592, ReDoS): the rule check now passes and the surgeon reports a fix,
+   but writes no file (`EMPTY_DIFF`). The brief may need to say that a report without an edit is not a fix; try once
+   more before concluding the rule is hard for a lite model.
+2. Then S8786 siblings (593, 654, 655) and S2310 at helpers.ts:391, one item at a time, watching that each closes.
+3. Every item now needs: rule text + code context in the brief, a changed line at the defect (audit), a
+   `rule_satisfied` sentence, and for CODE_SMELL a `no_refutation` or a passing prosecutor test.
