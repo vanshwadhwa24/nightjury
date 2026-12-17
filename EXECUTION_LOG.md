@@ -1094,3 +1094,29 @@ Three defects came out of using the lanes, each of which would have cost part of
 
 The queue also persists in `state/night-queue.json`, so a night started after a different rehearsal opens on the
 old lanes for its first 40 items. Clear it before the real run.
+
+## 17 Dec, 19:35-19:50 IST - the constraint that decides how the six-hour run is executed
+
+A 45-minute two-lane driver run was started at 19:35:16 with both lanes configured. It queued 20 moment items and
+20 validator.js items, started `javascript:S7767` at `benchmarks/zerofill.js:22` on moment, and carried it through
+surgeon, audit, commit, tests and prosecutor to PR #2 before it was killed - not by the code, but by the sandbox.
+
+**Background processes on this box do not survive the end of a turn.** Measured, not assumed: a heartbeat started
+with `setsid nohup` under its own session wrote five lines over 40 seconds and stopped at the moment the turn
+ended, and the next wake reported that the sandbox had restarted from its saved files. The same thing killed the
+45-minute driver: its last log line is the item start at 14:01:17Z, and the box came back at 19:42 without it.
+
+What that means for Friday, and it is the single most important operational fact in this file:
+
+- A single six-hour process is not possible here. The driver can run for at most one turn at a time, and a turn is
+  capped at 35 minutes.
+- The night therefore runs as a chain: a wake every ~30 minutes starts `night.ts` with a 26-30 minute budget, and
+  the run ends when the turn does. The lease, the queue, the model budget and the run state persist in `state/`, and
+  `unfinishedRunFor` resumes the item that was in flight, so a chained night loses no completed work and at most
+  re-enters the item that was mid-surgeon.
+- The log will show roughly twelve "night starts" lines with a takeover between each. That is what the environment
+  does, and the honest way to present it is as what it is: a night that ran six hours across restarts it recovered
+  from every time, not a night that ran as one process.
+
+Left behind by the killed session, and cleaned up: a stale lease (`state/night.lock`, pid 11624, gone), a 40-item
+queue, and `run-2026-12-17T14-01-19-448Z` for `S7767` which reached PR #2 and will resume rather than repeat.

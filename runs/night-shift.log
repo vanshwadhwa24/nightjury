@@ -38,3 +38,9 @@
 2026-12-17T12:58:16.234Z item AaKA6MWk4rSHQmZEITGY starts on vanshwadhwa24_express
 2026-12-17T12:58:17.922Z item AaKA6MWk4rSHQmZEITGY no_state (run-2026-12-17T12-58-17-412Z)
 2026-12-17T12:58:22.925Z night ends: 3 items this session, 3 total, 1 issues closed; stopped by item cap reached (3)
+2026-12-17T14:01:16.738Z lease file was unreadable; replacing it
+2026-12-17T14:01:17.154Z queue: 20 item(s) from vanshwadhwa24_moment
+2026-12-17T14:01:17.579Z queue: 20 item(s) from vanshwadhwa24_validator.js
+2026-12-17T14:01:17.580Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-17T14:01:17.581Z night starts: budget 45m, max 6 items, 0 already done
+2026-12-17T14:01:17.581Z item AaKDycvAX7KMGjen8Zc4 starts on vanshwadhwa24_moment
