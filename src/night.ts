@@ -198,6 +198,14 @@ async function saveQueue(state: NightState): Promise<void> {
 /** Run one item in a child process, so a crash in a stage cannot take the night down with it. */
 async function runItem(entry: string): Promise<{ outcome: string; closed: boolean; runId: string | null }> {
   const { lane, issueKey } = decode(entry);
+  // Rehearsal only: `NIGHT_STUB_SECONDS` stands in for a model-backed item so the clock, the pacer, the budget and
+  // the stop line can be exercised without spending quota. It never produces a real promotion and says so.
+  const stub = Number(process.env.NIGHT_STUB_SECONDS ?? 0);
+  if (stub > 0) {
+    await log(`REHEARSAL: stubbing item ${issueKey} for ${stub}s - no model call, no real work`);
+    await new Promise((resolve) => setTimeout(resolve, stub * 1000));
+    return { outcome: "promoted", closed: true, runId: null };
+  }
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
       cwd: ROOT,

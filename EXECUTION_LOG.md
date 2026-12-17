@@ -693,3 +693,17 @@ finish tonight. The marked lane is unaffected.
   `build:esbuild`/`test:specs`/`test:unit` and fell back to those defaults, which would have run
   `npm run test:unit` against our own repo and reported a red suite that says nothing about the change. It now
   falls back to `npm run test` when the target has one.
+
+## 2026-12-17 06:51 IST - pacing rehearsed with stubs, all three stop conditions proven
+
+`NIGHT_STUB_SECONDS` stands in for a model-backed item so the driver's clock can be exercised without quota.
+
+- time budget: `node src/night.ts --minutes 2 --max-items 10 --pace-seconds 10` with 20s stubs ->
+  `night ends: 4 items this session, 12 total, 7 issues closed; stopped by time budget reached`
+- item cap: same with `--max-items 3` -> `stopped by item cap reached (3)`
+- model budget: `remaining: 10` in `state/model-budget.json` -> `stopped by model budget exhausted (10 calls left of 400)`
+- lanes: `queue: 32 item(s) from vanshwadhwa24_marked`, `queue: 8 item(s) from vanshwadhwa24_nightjury`
+
+Rehearsal rows were removed from `state/night-queue.json` afterwards (stub entries have no run id), so the queue
+is 33 real items with the 5 genuine outcomes from last night. Friday shape: `--minutes 360 --max-items 16
+--pace-seconds 900` with `MODEL_DAILY_CAP=400`; 14-16 items, one every ~21 minutes, ending on the time budget.
