@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-17T12:45:34.801Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-lib-response-js-768",
+    "ref": "ce5796ced6bd9dba6c252be080a357b2d08f5089"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (  1290 passing (2s))"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: Changing !isNaN(maxAge) to !Number.isNaN(maxAge) only changes behavior for values where isNaN returns true but Number.isNaN returns false (such as non-numeric strings or objects that coerce to NaN). However, preceding this check, var maxAge; NO_REFUTATION: Changing !isNaN(maxAge) to !"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: ce5796ced6bd9dba6c252be080a357b2d08f5089",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 2,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

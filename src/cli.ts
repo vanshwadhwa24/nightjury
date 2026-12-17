@@ -962,6 +962,12 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     const release = await readGate(state.worktree ?? ROOT, state.patchRecordId ?? "");
     console.log(`release gate after Omega's records: ${release?.stage ?? "missing"}`);
   }
+  // The merge sha goes into the state before the ledger line, so a crash between the two can still be resumed and
+  // verified instead of leaving a real merge with nothing that points at it.
+  if (merged.merged && merged.sha !== null) {
+    state = { ...state, mergeSha: merged.sha };
+    await saveState(state);
+  }
   await ledger.append({
     runId: state.runId,
     workItemId: state.workItem.id,
@@ -970,6 +976,10 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     actor: "judge",
     reason: `merge ${merged.merged ? "landed" : "refused"}: ${merged.message}`.slice(0, 300),
     commitSha: merged.sha ?? state.commitSha,
+    // A promotion must carry the Omega patch record that produced it. This line omitted it and the ledger refused
+    // the entry after the merge had already landed, so the run died between merging and verifying
+    // (run-2026-12-17T12-42-54-060Z).
+    patchRecordId: state.patchRecordId,
   });
   // The outcome is set here as well as the ledger line: without it the attempt loop treated a merged item as
   // retryable, started attempt 2, and overwrote the state file - so the run that closed the issue could not be

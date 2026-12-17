@@ -1,0 +1,13 @@
+{
+  "outcome": "incomplete",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_3695c4b832304701",
+  "costUsd": 0.011411,
+  "inputTokens": 99638,
+  "outputTokens": 469,
+  "exitCode": 1,
+  "error": "ce 037ec331901ebf8e1513a79fa8896770 and its sessions, workspace 037ec331901ebf8e1513a79fa8896770, path /downloads/nightjury/state/worktrees/javascript-s7773-lib-utils-js-111\ntirion: session sess_3695c4b832304701\ntool: read_slice, lib/response.js\ntirion: incomplete after 9s, 1 tool call, 1 file, gemini-3.1-flash-lite, 99,638 input and 469 output tokens, $0.01, session sess_3695c4b832304701\nwarning: stopped early because the model could not produce a valid tool call. The model's tool calls were still invalid after retrying, continue it in the session with `tirion --resume sess_3695c4b832304701`\n",
+  "rateLimited": false,
+  "retryAfterSeconds": null
+}

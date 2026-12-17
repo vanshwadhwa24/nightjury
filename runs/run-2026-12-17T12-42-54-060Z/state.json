@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-17T12-42-54-060Z",
+  "workItem": {
+    "id": "javascript-s7773-lib-response-js-768",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "sonarProjectKey": "vanshwadhwa24_express",
+    "issueKeys": [
+      "AaKA6MU04rSHQmZEITGM"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "lib/response.js",
+    "lineRange": "768",
+    "issueMessage": "Prefer `Number.isNaN` over `isNaN`.",
+    "allowedPaths": [
+      "lib/response.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on lib/response.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "753:   if (signed && !secret) {\n754:     throw new Error('cookieParser(\"secret\") required for signed cookies');\n755:   }\n756: \n757:   var val = typeof value === 'object'\n758:     ? 'j:' + JSON.stringify(value)\n759:     : String(value);\n760: \n761:   if (signed) {\n762:     val = 's:' + sign(val, secret);\n763:   }\n764: \n765:   if (opts.maxAge != null) {\n766:     var maxAge = opts.maxAge - 0\n767: \n768:     if (!isNaN(maxAge)) {\n769:       opts.expires = new Date(Date.now() + maxAge)\n770:       opts.maxAge = Math.floor(maxAge / 1000)\n771:     }\n772:   }\n773: \n774:   if (opts.path == null) {\n775:     opts.path = '/';\n776:   }\n777: \n778:   this.append('Set-Cookie', cookie.serialize(name, String(val), opts));\n779: \n780:   return this;\n781: };\n782: \n783: /**"
+  },
+  "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "attempt": 2,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-lib-response-js-768-a2",
+  "constraints": [
+    "Attempt 1 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in lib/response.js and the diff does not touch it; RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "costUsd": 0.033076999999999995,
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 2,
+    "summary": "Replaced global isNaN() with Number.isNaN() in lib/response.js to adhere to modern JavaScript practices.",
+    "rule_satisfied": "The rule checks for the use of global isNaN(), which performs type coercion. By replacing it with Number.isNaN(), I ensure only actual NaN values return true, satisfying the rule.",
+    "files_touched": [
+      "lib/response.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm test (passed)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_20fc87c0ba8ace26",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-5dd62faf054b4063",
+  "commitSha": "ce5796ced6bd9dba6c252be080a357b2d08f5089",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (2s))"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (2s))"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: Changing !isNaN(maxAge) to !Number.isNaN(maxAge) only changes behavior for values where isNaN returns true but Number.isNaN returns false (such as non-numeric strings or objects that coerce to NaN). However, preceding this check, var maxAge; NO_REFUTATION: Changing !isNaN(maxAge) to !Number.isNaN(maxAge) only changes behavior for values where isNaN returns true but Number.isNaN returns false (such as non-numeric strings or objects that coerce to NaN). However, preceding this check, var maxAge = opts.maxAge - 0 converts maxAge to a number (or NaN if it's a non-numeric string/object), and any non-numeric string or object minus zero results in NaN, which both isNaN and Number.isNaN correctly identify as NaN, so behavior cannot differ for any input.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-lib-response-js-768-attempt-2",
+  "pullRequest": 3,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/express/pull/3",
+  "gateWaitedMs": 41809,
+  "gateAnalysedSha": "ce5796ced6bd9dba6c252be080a357b2d08f5089",
+  "proofOk": true,
+  "refusal": "release gate blocked"
+}
