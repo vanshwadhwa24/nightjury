@@ -815,3 +815,19 @@ dogfood demo. No suppression, no rule exclusions, no false-positive marking.
 - `S7688` (scripts/measure-close-rate.sh): `[ ... ]` -> `[[ ... ]]`, syntax checked with `bash -n`.
 - `S8705` (workflow-run.ts): the issue key from the command line is validated against `^[A-Za-z0-9_-]{1,64}$`
   before it is passed to a child process, and the argv is separate arguments rather than one interpolated string.
+
+## 2026-12-17 10:57 IST - our own issues: 17 -> 7, and the 7 left are the crew's
+
+Hand-fixed, each verified by a fresh SonarCloud analysis rather than by reading the code: `S2068` (GIT_ASKPASS
+instead of a credential-helper string; verified by pushing and deleting a scratch branch), `S4036` x3 (fixed PATH,
+named literally at each spawn site, and the child is now `process.execPath` rather than `node` resolved through
+PATH), `S5443` (the default target directory lives in the repo, not `/tmp`), `S5145` x2 (the smoke script emits one
+JSON object per line instead of interpolating Sonar text), `S7688` x2, `S8705` (the workflow hands the issue key
+over in the environment, and the CLI accepts it there).
+
+Counts from `api/issues/search?componentKeys=vanshwadhwa24_nightjury&resolved=false`: 17 -> 13 -> 10 -> 7.
+
+The 7 that remain are the ones main asked the crew to take, and they are the demo: `tssecurity:S8707` x4
+(path traversal via LLM-supplied CLI arguments, src/cli.ts 120/124/125/865) and `tssecurity:S8689` x3 (sensitive
+data in logs, src/cli.ts 907/913/930). The gate stays ERROR until they are gone - the security rating only reaches
+A at zero open vulnerabilities.
