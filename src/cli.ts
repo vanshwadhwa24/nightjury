@@ -28,6 +28,7 @@ import {
   issueStatus,
   latestAnalysisRevision,
   listIssues,
+  issueInPullRequest,
   ruleDetail,
   type SonarConfig,
   type SonarIssue,
@@ -908,6 +909,30 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
   }
   // Record the review first, then read the gate back: the gate is what says this patch may ship, and a review it
   // never saw is not a review. Reading before writing is how the first version of this stage refused forever.
+  // Before merging: does the pull request's own analysis still report the issue? Two merges on 17 Dec were green
+  // everywhere and closed nothing, because the edit did not satisfy the rule. SonarQube had the answer already.
+  const firstKey = state.workItem.issueKeys[0];
+  if (firstKey !== undefined && state.pullRequest !== undefined) {
+    const stillReported = await issueInPullRequest(sonarConfig(await secret("sonar.token")), String(state.pullRequest), firstKey);
+    if (stillReported === true) {
+      console.log(`merge: refused, ${firstKey} is still reported in the analysis of PR #${state.pullRequest}`);
+      await ledger.append({
+        runId: state.runId,
+        workItemId: state.workItem.id,
+        attempt: state.attempt,
+        event: "parked",
+        actor: "judge",
+        reason: `issue ${firstKey} is still reported by the analysis of PR #${state.pullRequest}: the change does not satisfy the rule`,
+        commitSha: state.commitSha,
+        patchRecordId: state.patchRecordId,
+      });
+      return {
+        ...state,
+        outcome: "parked",
+        refusal: `issue ${firstKey} is still reported by PR #${state.pullRequest}; not merging a change that does not fix it`,
+      };
+    }
+  }
   const receiptRef = join(RUNS_DIR, state.runId, "receipt.json");
   let gate = recordReview(openGate(state.patchRecordId ?? "", state.workItem.id), receiptRef, "judge");
   await persistGate(gate, state.worktree ?? ROOT);

@@ -911,3 +911,24 @@ merged`). The merge stage now sets the outcome explicitly. The merge itself is i
 - Careless moment worth recording: `node -e "import('./src/cli.ts')"` starts a run, because the CLI's main executes
   on import. It created an empty run (`run-2026-12-17T08-39-46-628Z`) whose three attempts have no sessions and no
   work; nothing was promoted and no ledger line claims otherwise. Do not import the CLI to test it.
+
+## 2026-12-17 14:48 IST - close rate measured over five items: 0 of 5, and one new guard
+
+Batch (one item at a time, `--until=verify`, 3.5-flash-lite, 2 attempts):
+
+| Issue | Rule | Outcome |
+|---|---|---|
+| AaKAKUi85YKgPPERkDNQ | S2310 helpers.ts:356 | parked, `EMPTY_DIFF` both attempts |
+| AaKAKUi85YKgPPERkDNR | S2310 helpers.ts:391 | parked, `ISSUE_LINE_UNTOUCHED` then `RULE_NOT_NAMED` |
+| AaKAKUkC5YKgPPERkDNo | S8786 rules.ts:592 | **merged 5feb5469**, issue still OPEN |
+| AaKAKUkC5YKgPPERkDNp | S8786 rules.ts:593 | parked, prosecutor capacity |
+| AaKAKUkC5YKgPPERkDNq | S8786 rules.ts:654 | **merged 9d9ba91a**, issue still OPEN |
+
+marked stays at 115 open, 1 resolved. So the measured close rate today is **1 in 6 items attempted** (the S6861
+one), and the two merges in this batch closed nothing at all - a merged change that does not fix its issue is worse
+than a parked one, because it pollutes the target repository.
+
+Guard added, and it is the one that would have stopped both: before merging, the crew now asks SonarQube whether the
+issue is still reported by the **pull request's own analysis** (`/api/issues/search?pullRequest=<n>&issues=<key>`).
+If it is, the merge is refused with `issue ... is still reported by PR #n: the change does not satisfy the rule`.
+The analysis already existed before the merge; nobody was asking it.
