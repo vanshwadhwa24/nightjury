@@ -205,7 +205,10 @@ function parseRunOptions(): Options {
     issueKey: values.issue ?? process.env.NIGHTJURY_ISSUE_KEY,
     runId: values.run,
     until: (values.until ?? "judge") as Stage,
-    checkCommands: checks.length > 0 ? checks : ["npm run build:esbuild", "npm run test:unit"],
+    // Empty when the caller gave no --check, so resolveCheckCommands can read the target's own package.json. A
+    // default here made that resolution dead code: the two scripts below are NightJury's, and on a target that
+    // does not define them every suite reports red for a change that is fine (express, 17 Dec).
+    checkCommands: checks,
   };
 }
 
@@ -237,7 +240,9 @@ async function resolveCheckCommands(repoDir: string, options: Options): Promise<
   if (scripts["test"] !== undefined) {
     return ["npm run test"];
   }
-  return options.checkCommands;
+  // Last resort: a target with no package.json script at all still gets a check that means something, and the
+  // explicit flags (already returned above) stay authoritative.
+  return options.checkCommands.length > 0 ? options.checkCommands : ["npm test"];
 }
 
 /**

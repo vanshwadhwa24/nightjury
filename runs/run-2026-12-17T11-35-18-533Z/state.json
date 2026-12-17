@@ -30,13 +30,15 @@
     "pick",
     "surgeon",
     "audit",
-    "commit"
+    "commit",
+    "tests",
+    "prosecutor"
   ],
   "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-lib-utils-js-111-a2",
   "constraints": [
     "Attempt 1 was refused: reproduction: child suite: red; sonarqube-gate: gate status: OK"
   ],
-  "costUsd": 0.033611,
+  "costUsd": 0.049344,
   "outcome": "completed",
   "surgeonReport": {
     "work_item_id": "javascript:S7773",
@@ -55,5 +57,20 @@
   "policyStatus": "passed",
   "policyDetail": "omega patch policy passed (risk low)",
   "patchRecordId": "odw-b42bd9d222e1ed15",
-  "commitSha": "6ad74708cf3d80868da5b69c88d9e3cb1f709d80"
+  "commitSha": "6ad74708cf3d80868da5b69c88d9e3cb1f709d80",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 1,
+    "passed": false,
+    "summary": "npm run build:esbuild exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n); npm run test:unit exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 1,
+    "passed": false,
+    "summary": "npm run build:esbuild exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n); npm run test:unit exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried parsing various edge-case values for the quality parameter (such as numbers, whitespace variations, and strings), but Number.parseFloat(value) behaves identically to parseFloat(value) in every case tested, including NaN, Infinity, a; NO_REFUTATION: I tried parsing various edge-case values for the quality parameter (such as numbers, whitespace variations, and strings), but Number.parseFloat(value) behaves identically to parseFloat(value) in every case tested, including NaN, Infinity, and normal floating point values. Therefore, this change does not alter observable code behavior.",
+  "prosecutorTestExit": null
 }
