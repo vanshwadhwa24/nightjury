@@ -63,35 +63,79 @@ def main():
     step = (args.seconds - 2.0) / max(1, len(events) - 1)
     schedule = [i * step for i in range(len(events))]
 
+    # Type has to be readable at arm's length on a phone, so nothing is fixed: rows are wrapped to the frame in
+    # pixels, and the takeover picks the largest size at which it still fits, so it is the biggest thing on screen.
+    line_font = ImageFont.truetype(MONO, 42)
+    head_font = ImageFont.truetype(MONO_BOLD, 30)
+    foot_font = ImageFont.truetype(MONO, 26)
+    MAXW = W - 120
+
+    measure = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+
+    def wrap(text, font, max_px):
+        """Break on spaces where possible, on characters only when a single word will not fit."""
+        words, lines, cur = text.split(" "), [], ""
+        for word in words:
+            trial = word if not cur else cur + " " + word
+            if measure.textlength(trial, font=font) <= max_px:
+                cur = trial
+                continue
+            if cur:
+                lines.append(cur)
+                cur = ""
+            while measure.textlength(word, font=font) > max_px:
+                cut = len(word)
+                while cut > 1 and measure.textlength(word[:cut], font=font) > max_px:
+                    cut -= 1
+                lines.append(word[:cut])
+                word = word[cut:]
+            cur = word
+        if cur:
+            lines.append(cur)
+        return lines or [""]
+
+    def big_font_for(text):
+        for size in (66, 60, 54, 48, 42):
+            font = ImageFont.truetype(MONO_BOLD, size)
+            if measure.textlength(text, font=font) <= MAXW:
+                return font, size
+        return ImageFont.truetype(MONO_BOLD, 42), 42
+
+    def rows_for(line):
+        low = line.lower()
+        if "taking over" in low or "kill" in low or "gone" in low:
+            font, size = big_font_for(line)
+            return [(t, font, (252, 165, 165), int(size * 1.35)) for t in wrap(line, font, MAXW)]
+        colour = ACCENT if ("night starts" in low or "resuming" in low or "session" in low) else FG
+        return [(t, line_font, colour, 56) for t in wrap(line, line_font, MAXW)]
+
     work = Path(tempfile.mkdtemp(prefix="plug-clip-"))
     total_frames = int(args.seconds * args.fps)
-    line_font = ImageFont.truetype(MONO, 27)
-    head_font = ImageFont.truetype(MONO_BOLD, 24)
-    foot_font = ImageFont.truetype(MONO, 22)
-    visible = []
+    visible = []          # rows, newest last
     index = 0
+    TOP, BOTTOM = 140, H - 110          # the band the rows live in
     for frame in range(total_frames):
         t = frame / args.fps
         while index < len(events) and schedule[index] <= t:
-            visible.append(events[index][1])
+            visible.extend(rows_for(events[index][1]))
             index += 1
+        room, shown = BOTTOM - TOP, []
+        for row in reversed(visible):
+            if room - row[3] < 0:
+                break
+            room -= row[3]
+            shown.append(row)
+        shown.reverse()
         img = Image.new("RGB", (W, H), BG)
         draw = ImageDraw.Draw(img)
-        draw.text((60, 44), "runs/night-shift.log  -  the night's own log, replayed at speed", font=head_font, fill=ACCENT)
-        draw.line((60, 84, W - 60, 84), fill=(40, 44, 52), width=2)
-        y = 116
-        for line in visible[-26:]:
-            colour = FG
-            if "kill" in line.lower() or "gone" in line.lower():
-                colour = (252, 165, 165)
-            elif "taking over" in line or "night starts" in line:
-                colour = ACCENT
-            # Fit the line to the frame instead of letting it run off the right edge.
-            while draw.textlength(line, font=line_font) > W - 120 and len(line) > 12:
-                line = line[:-2]
-            draw.text((60, y), line, font=line_font, fill=colour)
-            y += 34
-        draw.text((60, H - 60), "replayed from the log the driver wrote; nothing added", font=foot_font, fill=DIM)
+        draw.text((60, 40), "runs/night-shift.log - the night's own log, replayed at speed", font=head_font, fill=ACCENT)
+        draw.line((60, 92, W - 60, 92), fill=(40, 44, 52), width=3)
+        # Newest row sits on the bottom line, the way a terminal fills upward.
+        y = BOTTOM - sum(row[3] for row in shown)
+        for text, font, colour, height in shown:
+            draw.text((60, y), text, font=font, fill=colour)
+            y += height
+        draw.text((60, H - 64), "replayed from the log the driver wrote; nothing added", font=foot_font, fill=DIM)
         img.save(work / f"f{frame:05d}.png")
 
     subprocess.run(

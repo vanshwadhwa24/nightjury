@@ -11,6 +11,7 @@ that night instead:
 Frames are rendered with PIL and stitched with ffmpeg's concat demuxer, so the output is deterministic and needs no
 browser or screen recorder.
 """
+import argparse
 import json
 import os
 import subprocess
@@ -37,9 +38,10 @@ def font(path, size):
 
 
 def wrap(draw, text, fnt, width):
-    words, lines, line = text.split(), [], ""
+    # split on single spaces, not whitespace, so a column of aligned values keeps its alignment
+    words, lines, line = text.split(" "), [], ""
     for word in words:
-        candidate = f"{line} {word}".strip()
+        candidate = f"{line} {word}" if line else word
         if draw.textlength(candidate, font=fnt) <= width:
             line = candidate
         else:
@@ -56,36 +58,71 @@ def render(scene, path):
     draw = ImageDraw.Draw(img)
     if scene.get("hero"):
         # One line, large, for the fifteen seconds a judge actually gives a submission before deciding.
-        f = font(SANS_BOLD, 92)
-        lines = wrap(draw, scene["hero"], f, W - 320)
-        total = len(lines) * 116
+        f = font(SANS_BOLD, 104)
+        lines = wrap(draw, scene["hero"], f, W - 300)
+        total = len(lines) * 132
         y = (H - total) // 2 - 40
         for line in lines:
             draw.text((160, y), line, font=f, fill=FG)
-            y += 116
+            y += 132
         if scene.get("sub"):
-            draw.text((164, y + 40), scene["sub"], font=font(MONO, 34), fill=ACCENT)
+            draw.text((164, y + 44), scene["sub"], font=font(MONO, 40), fill=ACCENT)
         img.save(path)
         return
     y = 150
     if scene.get("kicker"):
-        f = font(MONO_BOLD, 30)
-        draw.text((120, 90), scene["kicker"].upper(), font=f, fill=ACCENT)
+        draw.text((120, 84), scene["kicker"].upper(), font=font(MONO_BOLD, 36), fill=ACCENT)
     if scene.get("title"):
-        f = font(SANS_BOLD, 62)
+        f = font(SANS_BOLD, 74)
         for line in wrap(draw, scene["title"], f, W - 240):
             draw.text((120, y), line, font=f, fill=FG)
-            y += 78
-        y += 24
-    body_font = font(MONO, scene.get("size", 34))
-    for line in scene.get("body", []):
-        colour = DIM if line.startswith("#") else (WARN if line.startswith("!") else FG)
-        text = line[1:].strip() if line[:1] in "#!" else line
-        for piece in wrap(draw, text, body_font, W - 240):
+            y += 92
+        y += 28
+
+    # Every card has to be readable at arm's length on a phone, so the type is as large as the card allows: start at
+    # the scene's size and step down only as far as it must to fit above the footer.
+    reserve = 150 if scene.get("footer") else 70
+    body = scene.get("body", [])
+
+    def layout(size):
+        fnt = font(MONO, size)
+        rows, height = [], 0
+        for line in body:
+            colour = DIM if line.startswith("#") else (WARN if line.startswith("!") else FG)
+            text = line[1:].strip() if line[:1] in "#!" else line
+            if not text:
+                rows.append((None, colour, size))
+                height += int(size * 0.9)
+                continue
+            for piece in wrap(draw, text, fnt, W - 240):
+                rows.append((piece, colour, size))
+                height += int(size * 1.55)
+        return rows, height
+
+    size = scene.get("size", 42)
+    rows, height = layout(size)
+    while y + height > H - reserve and size > 22:
+        size -= 2
+        rows, height = layout(size)
+    if y + height > H - reserve:
+        # Still too tall at the floor: drop whole rows off the end rather than letting any of it run into the footer.
+        keep, used = [], 0
+        for row in rows:
+            step = int(size * 0.9) if row[0] is None else int(size * 1.55)
+            if y + used + step > H - reserve:
+                break
+            used += step
+            keep.append(row)
+        rows = keep
+    body_font = font(MONO, size)
+    for piece, colour, row_size in rows:
+        if piece is not None:
             draw.text((120, y), piece, font=body_font, fill=colour)
-            y += int(scene.get("size", 34) * 1.55)
+            y += int(size * 1.55)
+        else:
+            y += int(size * 0.9)
     if scene.get("footer"):
-        draw.text((120, H - 110), scene["footer"], font=font(MONO, 26), fill=DIM)
+        draw.text((120, H - 108), scene["footer"], font=font(MONO, 30), fill=DIM)
     img.save(path)
 
 
@@ -95,7 +132,7 @@ def ledger_lines(run_id):
     for raw in path.read_text().splitlines():
         entry = json.loads(raw)
         reason = (entry.get("reason") or "").strip()
-        reason = (reason[:96] + "...") if len(reason) > 99 else reason
+        reason = (reason[:44] + "...") if len(reason) > 47 else reason
         line = f"seq {entry['seq']}  {entry['event']:<20} {entry['actor']}"
         out.append(line + (f"   {reason}" if reason else ""))
     return out
@@ -107,8 +144,8 @@ def night_log(pattern, limit=8):
     return lines[-limit:]
 
 
-def scenes():
-    return [
+def scenes(plug_clip=None):
+    out = [
         {
             "seconds": 12,
             "hero": "An autonomous night shift that only ships code it can prove.",
@@ -121,21 +158,22 @@ def scenes():
             "body": [
                 "An agent whose work you can believe at 8am is not.",
                 "",
-                "So the crew's own word is worth nothing. Every change is a claim,",
-                "and a claim has to survive four things that did not make it:",
+                "The crew's own word is worth nothing. Every change is a claim,",
+                "and a claim survives four things that did not make it:",
                 "",
                 "1. a deterministic anti-cheat audit, no model in it",
-                "2. a reproduction that fails before the change and passes after",
-                "3. an adversarial prosecutor trying to break the change",
+                "2. a reproduction that fails before and passes after",
+                "3. an adversarial prosecutor trying to break it",
                 "4. the SonarQube gate, bound to the analysed commit",
             ],
+            "size": 40,
         },
         {
             "seconds": 15,
             "kicker": "One real item, end to end",
             "title": "moment, javascript:S6861 at src/lib/units/day-of-week.js:116",
             "body": ledger_lines("run-2026-12-17T13-44-53-012Z"),
-            "size": 30,
+            "size": 36,
             "footer": "runs/run-2026-12-17T13-44-53-012Z/ledger.jsonl - hash-chained, refusals included",
         },
         {
@@ -152,23 +190,23 @@ def scenes():
                 "",
                 "# one line, three issues closed - they sat on the same line",
             ],
-            "size": 32,
+            "size": 38,
         },
         {
             "seconds": 13,
-            "kicker": "17 December, on three forks",
-            "title": "11 issues closed by merged pull requests",
+            "kicker": "17 December, on four forks",
+            "title": "18 issues closed by merged pull requests",
             "body": [
                 "express       7 issues   PRs #1 #3 #4 #5",
+                "moment        9 issues   PR #1 and the lanes after it",
                 "validator.js  1 issue    PR #1   merge 6b9294f2",
-                "moment        3 issues   PR #1   merge 42afa043",
                 "marked        1 issue    PR #14  merge 6a4c1c70",
                 "",
                 "# every one read back from the SonarQube API on an analysis",
                 "# containing the merge, never from the crew's own report",
             ],
-            "size": 32,
-            "footer": "nightjury's own gate: OK, 0 open issues",
+            "size": 40,
+            "footer": "0 WONTFIX, 0 FALSE-POSITIVE - nothing silenced to reach the number",
         },
         {
             "seconds": 14,
@@ -181,21 +219,35 @@ def scenes():
                 "item javascript:S7773 test/res.status.js:196",
                 "  audit_failed -> judge parked -> two PRs closed unmerged",
                 "",
-                "The finding was real. The only way to \"fix\" it was to edit a test,",
+                "The finding was real. The only way to fix it was to edit a test,",
                 "and a change that weakens a test is not a fix. So it did not ship.",
             ],
-            "size": 30,
+            "size": 38,
         },
-        {
+    ]
+    if plug_clip and Path(plug_clip).exists():
+        # The clip is the night's own log replayed, with its own header and footer, so it goes in whole rather than
+        # being redrawn here: a judge sees a process die and the next session pick its work up.
+        out.append({
+            "seconds": 3,
+            "kicker": "Pull the plug",
+            "title": "kill -9 mid-item, and the night continues",
+            "body": ["A judge's plug test is the same mechanism the night runs every half hour."],
+            "size": 40,
+        })
+        out.append({"clip": str(plug_clip)})
+    else:
+        out.append({
             "seconds": 14,
             "kicker": "Pull the plug",
             "title": "kill -9 mid-item, and the night continues",
             "body": night_log("2026-12-17T12:52", 3) + night_log("2026-12-17T12:53", 3)
             + night_log("2026-12-17T12:55", 2) + night_log("night ends", 1)
             + ["# one log, one night: the lease is taken over in 11s and the queue moves on"],
-            "size": 28,
+            "size": 34,
             "footer": "runs/night-shift.log",
-        },
+        })
+    out.extend([
         {
             "seconds": 12,
             "kicker": "Not a script, a system",
@@ -205,9 +257,9 @@ def scenes():
                 "      -> publish -> judge -> merge -> verify",
                 "",
                 "run-2026-12-17T13-22-26-868Z  workflow: succeeded",
-                "gate_passed: issue AaKA6MUa4rSHQmZEITGL CLOSED on the analysis of 688d7ee9",
+                "gate_passed: AaKA6MUa4rSHQmZEITGL CLOSED on the analysis of 688d7ee9",
             ],
-            "size": 30,
+            "size": 38,
         },
         {
             "seconds": 9,
@@ -219,21 +271,44 @@ def scenes():
                 "",
                 "# 95 ledgers, hash-chained, refusals as loud as promotions",
             ],
-            "size": 30,
+            "size": 38,
         },
-    ]
+    ])
+    return out
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plug-clip", default="/downloads/plug-clip.mp4",
+                    help="the plug-test clip to splice in; falls back to the log scene if absent")
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args()
+
     work = Path(tempfile.mkdtemp(prefix="nightjury-demo-"))
     listfile = work / "scenes.txt"
-    entries = []
-    for index, scene in enumerate(scenes()):
+    entries, last = [], None
+    all_scenes = scenes(args.plug_clip)
+    for index, scene in enumerate(all_scenes):
+        if scene.get("clip"):
+            # Frames rather than a nested video: one encode path, and the clip keeps its own captions.
+            frames = work / f"clip-{index:02d}"
+            frames.mkdir()
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", scene["clip"],
+                 "-vf", "fps=30,scale=1920:1080", str(frames / "f%05d.png")],
+                check=True,
+            )
+            files = sorted(frames.glob("f*.png"))
+            for png in files:
+                entries.append(f"file '{png}'\nduration {1 / 30:.6f}\n")
+            last = files[-1]
+            continue
         png = work / f"scene-{index:02d}.png"
         render(scene, png)
         entries.append(f"file '{png}'\nduration {scene['seconds']}\n")
+        last = png
     # concat demuxer needs the last file repeated without a duration
-    entries.append(f"file '{work / f'scene-{len(scenes()) - 1:02d}.png'}'\n")
+    entries.append(f"file '{last}'\n")
     listfile.write_text("".join(entries))
     subprocess.run(
         [
@@ -241,11 +316,11 @@ def main():
             "-f", "concat", "-safe", "0", "-i", str(listfile),
             "-vf", "fps=30,format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-            str(OUT),
+            args.out,
         ],
         check=True,
     )
-    print(f"wrote {OUT}")
+    print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":
