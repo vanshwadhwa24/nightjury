@@ -173,3 +173,17 @@ action. The rule that matters most: nothing is marked done without a command out
 4. **Fix the patch-capture stats reader**: it reports `+0/-0` while the policy eval sees the real metrics. Read the
    real stats path from a capture JSON.
 5. Only then widen: more items per run, the refusal-to-constraint loop, then the six-hour run.
+
+## 2026-12-17 05:01 IST
+1. Finish the S5332 CLOSED line on gemini-3.5-flash (`/tmp/v12.log`), then record the issue key and the analysis URL.
+2. Quota arithmetic for Friday: 500 requests on 3.5-lite after 13:32, shakedown first, then a 6-hour night.
+3. Groq is NOT configured on this box (`tirion providers list` shows `groq - not configured`), so the planned
+   daytime fallback needs a key before it exists.
+
+## 2026-12-17 05:31 IST
+1. Watch `runs/run-2026-12-16T23-56-02-693Z` (S2310, CODE_SMELL, 3.1-flash-lite, /tmp/v19.log) to merge and
+   verify. That is the CLOSED line if the surgeon produces a change.
+2. Quota map for the day: 3.5-lite out until ~13:32 (500/day after), 3-flash-preview 20/day (spent),
+   3.1-flash-lite has quota, 3.5-flash throttled, 2.5-flash and 2.5-pro unavailable to new keys.
+3. Groq needs a key from him (console.groq.com, free tier) before it can be the daytime fallback.
+4. Then: paced night design (time and call budgets, whichever first, logged) and the ten-item close-rate measure.

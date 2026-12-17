@@ -637,3 +637,27 @@ branches or pull requests since: PR #1 sat at gate `NONE` for five minutes and `
 where marked's PR analysis arrives within a minute. The express lane therefore cannot reach a gate verdict until
 Automatic Analysis is enabled for that project in SonarQube Cloud settings, which needs a UI session I did not
 finish tonight. The marked lane is unaffected.
+
+## 2026-12-17 05:01 IST - quota as a design input
+
+- Gemini free tier: `gemini-3.5-flash-lite` daily quota (500 requests) exhausted at 04:47, resets ~13:32 IST. A 429
+  now lands in the ledger as `capacity_exhausted` with the reset time read from the provider's own message, never
+  as "surgeon failed".
+- `gemini-3.5-flash` has its own bucket. It is slower than the lite models: a 420-second surgeon cap cancelled it
+  mid-edit, so the surgeon and prosecutor timeouts are now env knobs (`SURGEON_TIMEOUT_SECONDS` and friends).
+- Measured requests per item from Tirion's own session journals: 19-36 (surgeon 9-17, prosecutor 4-19 including
+  retries), not the 12-16 quoted earlier. Retries on provider 5xx are charged too.
+- Run in flight: S5332 CLOSED-line attempt on gemini-3.5-flash, run id in runs/ newest directory, log /tmp/v12.log.
+
+## 2026-12-17 05:31 IST - prosecutor verdicts, capacity accounting, night pacing
+
+- `gemini-3-flash-preview` free tier is 20 requests/day; the surgeon spent them, so the prosecutor's "wrote
+  nothing" was a 429. The prosecutor stage now stages its worktree before looking for a written test, and a 429
+  in either role is recorded as `capacity_exhausted` with the reset time.
+- First real prosecutor verdict on S5332: `no_refutation` (3.1-flash-lite), correctly refused for a VULNERABILITY
+  by policy. The item parks with an honest reason, not an empty one.
+- Night driver: budget raised to 30 calls an item (measured 19-36) and the closing log line names the stop
+  condition: time budget, model budget, queue exhausted, or item cap.
+- Commits: e1b21cd (judge gets the reproduction), 6b2b60c (prosecutor brief), 3f6a... (staging), cc61b71 (night).
+- In flight: `runs/run-2026-12-16T23-56-02-693Z`, S2310 CODE_SMELL `AaKAKUi85YKgPPERkDNQ` on 3.1-flash-lite,
+  log /tmp/v19.log. A CODE_SMELL is the shortest CLOSED line now because `no_refutation` is allowed to pass there.
