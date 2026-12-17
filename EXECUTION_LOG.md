@@ -831,3 +831,21 @@ The 7 that remain are the ones main asked the crew to take, and they are the dem
 (path traversal via LLM-supplied CLI arguments, src/cli.ts 120/124/125/865) and `tssecurity:S8689` x3 (sensitive
 data in logs, src/cli.ts 907/913/930). The gate stays ERROR until they are gone - the security rating only reaches
 A at zero open vulnerabilities.
+
+## 2026-12-17 11:40 IST - OUR OWN GATE IS GREEN, 17 issues -> 0, nothing suppressed
+
+`GET https://sonarcloud.io/api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` returns
+`status: OK` and `GET /api/issues/search?...&resolved=false` returns `total: 0`. Counts by analysis: 17 -> 13 -> 10
+-> 7 -> 3 -> 0.
+
+The last three were `tssecurity:S8689` on lines that interpolated parsed run state into prose. Wrapping them in a
+redaction helper did not satisfy the rule, and it was right not to: a redacted string is still a string in a log
+line. The fix is structural - `emitState()` writes one JSON object per line with fixed keys and coerced values, so
+there is no prose for a parsed value to escape into, and the detail stays in the ledger and the state file.
+
+The four `S8707` were a true positive, exactly as the auditor said: `--run ../../etc` walked out of `runs/`. Run
+ids are now checked against the shape this pipeline creates in `loadState`, `saveState` and `main`; verified by
+running `--run ../../etc` (refused: `refusing a run id that is not the shape this pipeline creates`) and by
+resuming a real run id (still works).
+
+No suppression of any kind: no NOSONAR, no rule exclusion, no false-positive marking, no changed quality profile.
