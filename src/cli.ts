@@ -96,12 +96,27 @@ function sonarConfig(token: string): SonarConfig {
   };
 }
 
+/** The resolution of an issue that is no longer open, or null when it is open or Sonar has never heard of it. */
+async function resolvedIssue(config: SonarConfig, issueKey: string): Promise<string | null> {
+  const status = await issueStatus(config, issueKey);
+  if (status.status !== "CLOSED") return null;
+  return `CLOSED (${status.resolution ?? "no resolution recorded"})`;
+}
+
 async function pickIssue(config: SonarConfig, issueKey: string | undefined): Promise<SonarIssue> {
   const issues = await listIssues(config, 200);
   if (issueKey !== undefined) {
     const match = issues.find((issue) => issue.key === issueKey);
     if (match === undefined) {
-      throw new Error(`issue ${issueKey} is not in the open list`);
+      // A queue entry outlives its issue: another item's merge closed it, and the driver would otherwise start an
+      // item that cannot do anything and record it as a crash (the third plug-test item, 17 Dec). Say what is true
+      // - the issue is gone - and let the driver move on.
+      const resolved = await resolvedIssue(config, issueKey);
+      if (resolved !== null) {
+        console.log(`issue ${issueKey} is already ${resolved}: nothing left to fix`);
+        process.exit(0);
+      }
+      throw new Error(`issue ${issueKey} is not in the open list and is not a resolved issue either`);
     }
     return match;
   }
