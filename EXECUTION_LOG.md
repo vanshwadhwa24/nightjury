@@ -732,3 +732,10 @@ commits merged on marked master (`5c4cf350`, `05f6b540`, `f2c05926`), none of wh
   needs `commitSha` and `patchRecordId`, `gate_passed`, `published` and `prosecuted` need `commitSha` - with
   `refusing to record promoted without commitSha: a claim without its evidence is not a ledger line`. 36 tests
   green, including a new one that asserts both refusals and that nothing is written.
+
+- Audited the historic ledgers against the new rule: 339 entries, and exactly three `promoted` lines predate it and
+  carry a commit but no Omega patch record - `run-2026-12-16T19-48-11-281Z` (`5c4cf350`),
+  `run-2026-12-16T20-20-00-985Z` (`05f6b540`), `run-2026-12-16T20-52-53-396Z` (`f2c05926`). They are genuine: all
+  three commits are on marked master, verified through the GitHub API, and each was merged after its SonarQube
+  gate read. They stay as they are - editing a hash-chained ledger to look better would defeat the point - and
+  the guard applies to every line written from now on.
