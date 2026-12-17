@@ -89,13 +89,29 @@ export interface RuleDetail {
 }
 
 /** Strip the HTML SonarQube returns for a rule so it can be put in a brief as prose. */
+/** Remove HTML tags by walking the string, not with `<[^>]+>`, which S8786 flags as super-linear. */
+function stripTags(text: string): string {
+  let out = "";
+  let index = 0;
+  for (;;) {
+    const open = text.indexOf("<", index);
+    if (open === -1) {
+      return out + text.slice(index);
+    }
+    const close = text.indexOf(">", open + 1);
+    if (close === -1) {
+      return out + text.slice(index);
+    }
+    out += `${text.slice(index, open)} `;
+    index = close + 1;
+  }
+}
+
 function plain(html: string): string {
-  return html
-    .replace(/<pre>/g, "\n")
-    .replace(/<\/pre>/g, "\n")
-    .replace(/<code>/g, "`")
-    .replace(/<\/code>/g, "`")
-    .replace(/<[^>]+>/g, " ")
+  const withoutTags = stripTags(
+    html.replace(/<pre>/g, "\n").replace(/<\/pre>/g, "\n").replace(/<code>/g, "`").replace(/<\/code>/g, "`"),
+  );
+  return withoutTags
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -104,6 +120,13 @@ function plain(html: string): string {
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+export interface RuleDetail {
+  readonly key: string;
+  readonly name: string;
+  readonly type: string;
+  readonly description: string;
 }
 
 /**

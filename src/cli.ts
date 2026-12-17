@@ -265,7 +265,18 @@ async function promotedAlready(workItemId: string): Promise<string | null> {
 
 /** Pull the JSON object a surgeon reported, from a bare object or a fenced block. */
 export function parseReportedJson(text: string): Record<string, unknown> | null {
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text)?.[1] ?? text;
+  // Fences are found by index rather than by a lazy quantifier: `/```(?:json)?\s*([\s\S]*?)```/` backtracks
+  // quadratically on a long answer, which is what SonarQube's S8786 was pointing at.
+  let fenced = text;
+  const open = text.indexOf("```");
+  if (open !== -1) {
+    const bodyStart = text.indexOf("\n", open);
+    const from = bodyStart === -1 ? open + 3 : bodyStart + 1;
+    const close = text.indexOf("```", from);
+    if (close !== -1) {
+      fenced = text.slice(from, close);
+    }
+  }
   const start = fenced.indexOf("{");
   const end = fenced.lastIndexOf("}");
   if (start === -1 || end <= start) {
