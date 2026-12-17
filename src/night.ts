@@ -162,6 +162,34 @@ async function fillQueue(state: NightState): Promise<void> {
   await log(`queue filled with ${state.queue.length} source-file items across ${lanes().length} lane(s)`);
 }
 
+/**
+ * Refill the queue, surviving a transient SonarQube failure.
+ *
+ * Over six unattended hours the refill runs many times, so one 429, 5xx or network blip is not hypothetical. The
+ * first version let that exception kill the night, and the closing line then said "stopped by time budget
+ * reached" - the worst combination, a log that looks right over a run that died. Now the refill retries with
+ * backoff, and a failure is a named stop reason rather than a default.
+ */
+async function fillQueueWithRetry(state: NightState): Promise<{ ok: boolean; reason: string }> {
+  const attempts = 3;
+  const baseMs = REHEARSAL ? 200 : 30_000;
+  let last = "";
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await fillQueue(state);
+      await saveQueue(state);
+      return { ok: true, reason: "" };
+    } catch (error) {
+      last = (error as Error).message ?? String(error);
+      await log(`queue refill failed (attempt ${attempt}/${attempts}): ${last.slice(0, 200)}`);
+      if (attempt < attempts) {
+        await new Promise((resolve) => setTimeout(resolve, baseMs * attempt));
+      }
+    }
+  }
+  return { ok: false, reason: last };
+}
+
 async function log(line: string): Promise<void> {
   const stamp = new Date().toISOString();
   await appendFile(LOG, `${stamp} ${line}\n`, "utf8");
@@ -324,8 +352,12 @@ async function main(): Promise<void> {
   }
   const state = await loadQueue();
   if (state.queue.length === 0) {
-    await fillQueue(state);
-    await saveQueue(state);
+    // The startup fill gets the same treatment as a mid-night refill: a SonarQube failure here used to end the
+    // process before the loop began, with an unhandled ENOENT and no stop line at all.
+    const refill = await fillQueueWithRetry(state);
+    if (!refill.ok) {
+      await log(`queue refill failed: ${refill.reason.slice(0, 160)}; entering the loop to keep trying`);
+    }
   }
   const deadline = Date.now() + minutes * 60 * 1000;
   state.deadline = new Date(deadline).toISOString();
@@ -357,16 +389,28 @@ async function main(): Promise<void> {
   let processed = 0;
   // The night has two stop conditions and the log has to say which one ended it: a judge reading "night ends"
   // cannot tell a planned stop from a queue that ran dry.
-  let stopReason = "time budget reached";
+  let stopReason = "";
   try {
     while (Date.now() < deadline && processed < maxItems) {
       let issueKey = state.queue.shift();
       if (issueKey === undefined) {
         // The time budget is the stop condition, not an empty queue: refill and keep going while there is time.
-        await fillQueue(state);
-        await saveQueue(state);
+        const refill = await fillQueueWithRetry(state);
         issueKey = state.queue.shift();
         if (issueKey === undefined) {
+          if (!refill.ok) {
+            // Keep the night alive: a SonarQube blip at hour two must not end a six-hour run, and if it does, the
+            // log has to say so instead of pretending the clock stopped it.
+            stopReason = `queue refill failed: ${refill.reason.slice(0, 160)}`;
+            await log(`${stopReason}; waiting before another attempt`);
+            const wait = Math.min(5 * 60 * 1000, Math.max(0, deadline - Date.now()));
+            if (wait > 0) {
+              await new Promise((resolve) => setTimeout(resolve, wait));
+              continue;
+            }
+            await log(`${stopReason}; stopping`);
+            break;
+          }
           stopReason = "no further items available on this target";
           await log(`${stopReason}; stopping`);
           break;
@@ -384,7 +428,15 @@ async function main(): Promise<void> {
       const laneOf = decode(issueKey).lane;
       const itemKey = decode(issueKey).issueKey;
       await log(`item ${itemKey} starts on ${laneOf.project}`);
-      const result = await runItem(issueKey);
+      let result: { outcome: string; closed: boolean; runId: string | null };
+      try {
+        result = await runItem(issueKey);
+      } catch (error) {
+        // One item's failure is one item's failure. The night records it and moves on; the deadline is what ends
+        // the run, not an exception.
+        result = { outcome: `driver_error: ${((error as Error).message ?? String(error)).slice(0, 120)}`, closed: false, runId: null };
+        await log(`item ${itemKey} raised: ${((error as Error).message ?? String(error)).slice(0, 200)}`);
+      }
       await spendBudget(ESTIMATE_CALLS_PER_ITEM);
       if (result.outcome === "rate_limited") {
         await log("rate limited; backing off 15 minutes before the next item");
@@ -416,8 +468,13 @@ async function main(): Promise<void> {
     if (unbacked > 0) {
       await log(`WARNING: ${unbacked} entry(ies) claim a closure with no run id and are excluded from the count`);
     }
-    if (processed >= maxItems) {
-      stopReason = `item cap reached (${maxItems})`;
+    if (stopReason === "") {
+      stopReason =
+        processed >= maxItems
+          ? `item cap reached (${maxItems})`
+          : Date.now() >= deadline
+            ? "time budget reached"
+            : "loop exited without a stop reason";
     }
     await log(`night ends: ${processed} items this session, ${state.done.length} total, ${closed} issues closed; stopped by ${stopReason}`);
   }

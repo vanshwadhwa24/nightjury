@@ -774,3 +774,24 @@ lock content: ''
 ```
 Also fixed the cosmetic one the auditor named: the per-item start line prints the issue key, not the raw queue
 entry (`item AaKAKUm55YKgPPERkDNw starts on vanshwadhwa24_marked`).
+
+## 2026-12-17 10:09 IST - a SonarQube blip no longer ends the night, and the log tells the truth
+
+The auditor's last finding: a refill that threw killed the process with an unhandled ENOENT, and the closing line
+still said "stopped by time budget reached". Fixed three ways, then reproduced:
+
+- `fillQueueWithRetry` tries three times with backoff (30s/60s in a real night, 200/400ms in a rehearsal) and
+  returns a reason instead of throwing.
+- The startup fill uses the same wrapper: a failure there logs and enters the loop instead of exiting.
+- An empty queue with a failing refill sets `stopReason = queue refill failed: <reason>`, waits up to five minutes
+  and tries again, so a blip at hour two does not end a six-hour run.
+- An item that throws is recorded as `driver_error: <message>` and the night continues.
+- The default stop reason is decided at the end from the clock; "time budget reached" is now only printed when the
+  clock is what ended it.
+
+Reproduced in rehearsal mode with `HOME=/tmp/emptyhome` (no token file, so every refill throws):
+```
+queue refill failed (attempt 3/3): ENOENT ... '/tmp/emptyhome/.nightjury/sonar.token'
+queue refill failed: ENOENT ...; waiting before another attempt
+night ends: 0 items this session, 1 total, 0 issues closed; stopped by queue refill failed: ENOENT ...
+```
