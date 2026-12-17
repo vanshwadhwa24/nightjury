@@ -220,3 +220,7 @@ before the run rather than after.
       items. The express project already exists; it only needs the app to analyse it.
 - [ ] Mint a fine-grained token that includes the chosen repos from creation (the current one cannot fork and
       covers only nightjury, marked and express).
+- [ ] Fork facts (checked 17 Dec): all four forks are public. `moment` defaults to **develop**, not master - set
+      `TARGET_BASE=develop` for that lane or every publish lands on the wrong branch. validator.js, async and
+      express default to master. SonarCloud project keys will be `vanshwadhwa24_moment`,
+      `vanshwadhwa24_validator.js`, `vanshwadhwa24_async`.
