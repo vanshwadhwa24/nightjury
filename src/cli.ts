@@ -23,10 +23,10 @@ import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from 
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
 import {
+  analysisForRevision,
   findPullRequest,
   gateStatus,
   issueStatus,
-  latestAnalysisRevision,
   listIssues,
   ruleDetail,
   type SonarConfig,
@@ -990,17 +990,40 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
   }
   const deadline = Number(process.env.GATE_DEADLINE_MS ?? 360_000);
   const started = Date.now();
-  let revision = await latestAnalysisRevision(config);
-  while (revision !== state.mergeSha && Date.now() - started < deadline) {
+  // Wait for an analysis that CONTAINS the merge, never for the merge to be the newest analysis. A later commit on
+  // the branch (another item merging, an earlier revert, a manual push) moves "latest" away from a merge that closed
+  // its issue perfectly well, and reverting on that basis would undo correct fixes all night.
+  let analysis = await analysisForRevision(config, state.mergeSha);
+  while (analysis === null && Date.now() - started < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 20_000));
-    revision = await latestAnalysisRevision(config);
+    analysis = await analysisForRevision(config, state.mergeSha);
+  }
+  if (analysis === null) {
+    // No analysis yet is a timeout, not a verdict. Parking is honest; reverting here would be a machine for undoing
+    // successes, because the most destructive action the crew takes would be triggered by SonarQube being slow.
+    const waited = Math.round((Date.now() - started) / 1000);
+    console.log(`verify: no analysis of ${state.mergeSha.slice(0, 8)} after ${waited}s; parking without a revert`);
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "parked",
+      actor: "judge",
+      reason: `no SonarQube analysis of merge ${state.mergeSha.slice(0, 8)} after ${waited}s; nothing reverted`,
+      commitSha: state.mergeSha,
+    });
+    return {
+      ...state,
+      outcome: "parked",
+      refusal: `merge ${state.mergeSha.slice(0, 8)} was not analysed by SonarQube within ${waited}s, so whether it closed ${issueKey} is unknown; the merge was left in place. Re-verify this item instead of reverting it.`,
+    };
   }
   const issue = await issueStatus(config, issueKey);
-  // "Closed" only counts if the analysis that closed it is the one containing the merge. Otherwise an old
-  // analysis, or somebody else's commit, could be credited to this attempt.
-  const fixed = revision === state.mergeSha && issue.status === "CLOSED";
+  // "Closed" only counts on an analysis that contains the merge, so a stale analysis cannot be credited to this
+  // attempt and a newer one cannot take the credit away from it.
+  const fixed = issue.status === "CLOSED";
   console.log(
-    `verify: analysis ${revision?.slice(0, 8) ?? "none"} ${revision === state.mergeSha ? "contains" : "does not contain"} the merge; issue ${issueKey} is ${issue.status}${issue.resolution === null ? "" : ` (${issue.resolution})`}`,
+    `verify: analysis of ${state.mergeSha.slice(0, 8)} dated ${analysis.date || "unknown"}; issue ${issueKey} is ${issue.status}${issue.resolution === null ? "" : ` (${issue.resolution})`}`,
   );
   await ledger.append({
     runId: state.runId,
@@ -1008,12 +1031,13 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
     attempt: state.attempt,
     event: fixed ? "gate_passed" : "parked",
     actor: "judge",
-    reason: `issue ${issueKey} ${issue.status} on analysis ${revision?.slice(0, 8) ?? "none"}`,
+    reason: `issue ${issueKey} ${issue.status} on the analysis of ${state.mergeSha.slice(0, 8)}`,
     commitSha: state.mergeSha,
   });
-  // A merge that did not close its issue must not survive in the fork: take it back, then hand the refusal to the
-  // next attempt. Two merges on 17 Dec were green everywhere and closed nothing, and both had to be reverted by
-  // hand; a judge reading the target's history should see the correction, not just the mistake.
+  // Only now, with an analysis of this merge in hand and the issue still open on it, is a revert justified: the
+  // change provably did not satisfy the rule. Two merges on 17 Dec were green everywhere and closed nothing, and
+  // both had to be reverted by hand; a judge reading the target's history should see the correction, not just the
+  // mistake.
   let revertNote = "";
   if (!fixed) {
     const revert = await revertMerge(TARGET_DIR, state.mergeSha, issueKey);

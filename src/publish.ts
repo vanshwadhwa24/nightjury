@@ -183,9 +183,13 @@ export async function revertMerge(
   if (reverted.exitCode !== 0) {
     return { reverted: false, detail: `revert failed: ${reverted.stderr.slice(-200)}` };
   }
-  const head = await resolveSha(scratch, "HEAD");
-  if (head === null) {
-    return { reverted: false, detail: "revert produced no commit" };
+  // resolveSha throws on a bad rev-parse rather than returning null, and a throw here would take the whole verify
+  // stage down instead of reporting a revert that did not happen.
+  let head: string;
+  try {
+    head = await resolveSha(scratch, "HEAD");
+  } catch (error) {
+    return { reverted: false, detail: `revert produced no commit: ${(error as Error).message.slice(0, 200)}` };
   }
   await pushBranch(targetDir, head, branch);
   const pullRequest = await openPullRequest(

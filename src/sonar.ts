@@ -238,6 +238,28 @@ export async function latestAnalysisRevision(config: SonarConfig): Promise<strin
 }
 
 /** The commit SonarQube actually analysed for a pull request: the only revision a PR gate verdict can be about. */
+/**
+ * Does SonarQube hold an analysis of this exact revision?
+ *
+ * The `revision` query parameter on `project_analyses/search` is ignored by this instance - a bogus sha returns the
+ * whole list - so the match is done here against the analyses the API actually returns. This is the question the
+ * verifier has to ask: "is there an analysis that contains my merge", not "is my merge the latest thing analysed".
+ * The difference matters because a later commit (another item merging, a revert, a manual push) moves "latest" away
+ * from a merge that closed its issue perfectly well.
+ */
+export async function analysisForRevision(
+  config: SonarConfig,
+  revision: string,
+): Promise<{ date: string } | null> {
+  const body = await getJson<{ analyses?: { revision?: string; date?: string }[] }>(
+    config,
+    "/api/project_analyses/search",
+    { project: config.projectKey, ps: "500" },
+  );
+  const found = (body.analyses ?? []).find((analysis) => analysis.revision === revision);
+  return found === undefined ? null : { date: found.date ?? "" };
+}
+
 export async function pullRequestAnalysis(config: SonarConfig, pullRequest: string): Promise<string | null> {
   const body = await getJson<{ pullRequests?: { key?: string; commit?: { sha?: string } }[] }>(
     config,

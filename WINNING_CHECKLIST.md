@@ -27,7 +27,7 @@ Status values: `TODO` / `IN PROGRESS` / `DONE`. Nothing is marked DONE without a
 | Check | Status | Evidence |
 |---|---|---|
 | `npm ci && npm test` green on a clean clone | DONE | fresh clone of `dfb6100`: `npm ci` clean, `npm test` -> 35 pass, 0 fail |
-| SonarQube gate green on main, on real code | FAILING | `api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` -> `status: ERROR`, `new_security_rating 4`. 17 open issues, worst `tssecurity:S8689` (sensitive data in logs) in `src/cli.ts` |
+| SonarQube gate green on main, on real code | DONE | `api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` -> `status: OK`, 0 open issues (was 17 at 11:40 IST, every one fixed in code: no NOSONAR, no exclusion, no false-positive marking). The row above was stale until 17 Dec 16:10; row 5 of the main table carries the same evidence |
 | No `// NOSONAR` or suppression anywhere in our own code | DONE | `rg 'NOSONAR|eslint-disable' src` returns nothing; the only matches are the briefs and the rule definitions that forbid them |
 | Ledger chain verifies on a fresh clone | DONE | every run prints `ledger: chain verifies`; the check is `ledger.verify()` over the hash chain |
 | One documented command starts a night | DONE | `npm run night:loop -- --minutes 360`, documented in `README.md` |

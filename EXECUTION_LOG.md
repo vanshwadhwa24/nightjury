@@ -962,3 +962,20 @@ build cannot do for itself.
 `stageVerify` calls it the moment the issue is still open on an analysis containing the merge. The refusal handed to
 the next attempt now carries the revert's outcome, and the ledger records a `reverted` event with the merge sha.
 Tests: 39 pass. This is the same correction the two 17 Dec merges needed by hand, done by the pipeline from now on.
+
+## 17 Dec, 16:10 - verify asks the right question before it reverts anything
+
+The auditor was right and this was the most dangerous thing in the tree: the verifier compared the *latest* Sonar
+analysis revision against the merge sha with a six-minute wait, and reverted on a timeout. Any later commit moved
+"latest" away from a good merge, and a slow Sonar queue would undo a correct fix in public.
+
+Now `analysisForRevision` (`src/sonar.ts`) asks whether an analysis *containing the merge* exists, and the verify
+stage behaves three ways: analysis exists and the issue is CLOSED -> promoted; analysis exists and the issue is
+still open -> revert, which is the only case where a revert is justified; no analysis within the deadline -> park
+with a reason and leave the merge alone. The `revision` query parameter on `project_analyses/search` is ignored by
+this instance (a bogus sha returns the whole list), so the match is done against the returned analyses.
+
+Re-proven live, not just typed: `node scripts/probe-verify.ts` prints `analysis containing 6a4c1c70: yes, dated
+2026-12-17T08:35:22+0000` and `analysis containing a sha that was never merged: none (correct)`, exit 0. The dead
+`resolveSha` guard in `revertMerge` is a try/catch now, because `resolveSha` throws rather than returning null.
+39 tests pass, typecheck clean.
