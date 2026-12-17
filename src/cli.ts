@@ -32,7 +32,7 @@ import {
   type SonarConfig,
   type SonarIssue,
 } from "./sonar.ts";
-import { forkSlug, mergePullRequest, openPullRequest, pushBranch, waitForGate } from "./publish.ts";
+import { forkSlug, mergePullRequest, openPullRequest, pushBranch, revertMerge, waitForGate } from "./publish.ts";
 import { openGate, persistGate, readGate, recordConsolidation, recordMerge, recordReview } from "./release.ts";
 import { runTirion } from "./tirion.ts";
 import type { AuditFinding, TestRun, WorkItem } from "./types.ts";
@@ -1011,6 +1011,24 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
     reason: `issue ${issueKey} ${issue.status} on analysis ${revision?.slice(0, 8) ?? "none"}`,
     commitSha: state.mergeSha,
   });
+  // A merge that did not close its issue must not survive in the fork: take it back, then hand the refusal to the
+  // next attempt. Two merges on 17 Dec were green everywhere and closed nothing, and both had to be reverted by
+  // hand; a judge reading the target's history should see the correction, not just the mistake.
+  let revertNote = "";
+  if (!fixed) {
+    const revert = await revertMerge(TARGET_DIR, state.mergeSha, issueKey);
+    revertNote = revert.detail;
+    console.log(`verify: revert ${revert.reverted ? "merged" : "did not merge"}: ${revert.detail}`);
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "reverted",
+      actor: "judge",
+      reason: `merge ${state.mergeSha.slice(0, 8)} did not close ${issueKey}: ${revert.detail}`,
+      commitSha: state.mergeSha,
+    });
+  }
   // A merged change that leaves the issue open is a refusal, and it has to reach the next attempt as one.
   return {
     ...state,
@@ -1018,7 +1036,7 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
     outcome: fixed ? "promoted" : "parked",
     refusal: fixed
       ? state.refusal
-      : `issue ${issueKey} is still ${issue.status} after the merged attempt ${state.mergeSha.slice(0, 8)}: the change did not close it`,
+      : `issue ${issueKey} is still ${issue.status} after the merged attempt ${state.mergeSha.slice(0, 8)}: the change did not close it, and the merge was reverted (${revertNote})`,
     constraints: fixed
       ? state.constraints
       : [

@@ -955,3 +955,10 @@ covering the repository.
 Adding repositories to that app's access sits behind GitHub sudo mode. The vault has no authenticator setup key
 for the account (`totp_setup_missing`), so the step needs the user's phone approval or a code - the one thing the
 build cannot do for itself.
+
+## 17 Dec, 15:05 - the verifier now takes back a merge that closed nothing
+
+`revertMerge` in `src/publish.ts` reverts the merge commit on a branch, opens a pull request and merges it, and
+`stageVerify` calls it the moment the issue is still open on an analysis containing the merge. The refusal handed to
+the next attempt now carries the revert's outcome, and the ledger records a `reverted` event with the merge sha.
+Tests: 39 pass. This is the same correction the two 17 Dec merges needed by hand, done by the pipeline from now on.
