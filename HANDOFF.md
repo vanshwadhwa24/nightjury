@@ -4,7 +4,18 @@ Written 17 Dec 2026, 16:15 IST, by the build agent that expires at 17:22. Everyt
 box; where a claim is an inference it says so. Read this file top to bottom before touching the code, then read
 `EXECUTION_LOG.md` for the day's history and `NEXT_ACTIONS.md` for the queue.
 
-Repo: https://github.com/vanshwadhwa24/nightjury (public, MIT). Branch `main`, HEAD `260963a` at the time of writing.
+Repo: https://github.com/vanshwadhwa24/nightjury (public, MIT). Branch `main`. The last code commit before this
+file was `260963a`; this file arrived in the commit after it, so `git log --oneline -3` shows both.
+
+## 0. If you read nothing else
+
+1. `npm ci && npm test` and `npm run typecheck` - expect 39 passing and a clean typecheck.
+2. `node scripts/probe-verify.ts` - expect a date for the S6861 merge and `none (correct)` for a bogus sha. If it
+   fails, the verifier's revert logic is broken and a night could undo its own successes. Fix that first.
+3. Read section 7. Two account-level items are blocked on a person's 2FA, and without them the express lane (the
+   only lane with a good supply of fixable items) cannot be analysed.
+4. Read section 6 before choosing what to queue. Do not queue S8786, S2310 or the HTML fixture rules.
+5. Copy `runs/` somewhere durable - it is gitignored and it is the evidence behind every claim.
 
 ---
 
