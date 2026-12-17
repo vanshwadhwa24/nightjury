@@ -247,3 +247,35 @@ What is true right now:
    recording (row 11); (c) one item through `npm run night:workflow` (row 7); (d) then the night.
 6. `runs/` is now committed evidence (93 run directories). `runs/rehearsal.log` is stub-only and must stay out of
    any count of real work.
+
+## 17 Dec, 19:05 IST - the Friday night plan, and the queue-duration problem it solves
+
+The driver's queue is thinner than the issue counts suggest, and this is the thing to get right before 23:00
+Friday. `fillQueue` in `src/night.ts` skips any path under `test/` (correctly: the anti-cheat refuses a
+test-only change, so such an item can only park). On express that leaves 8 source-file items, not 15: the seven
+S2871 findings and several S7773 findings live in `test/`. Eight items at the measured 6-15 minutes each is about
+an hour and a half of work, which does not fill a six-hour night.
+
+So the night runs two lanes:
+
+```bash
+TARGET_URL=https://github.com/vanshwadhwa24/express.git TARGET_DIR=/tmp/nightjury-express \
+SONAR_PROJECT=vanshwadhwa24_express TARGET_BASE=master \
+NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_marked \
+NIGHTJURY_SECOND_DIR=/tmp/nightjury-marked \
+NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/marked.git \
+MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
+  npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20
+```
+
+- Express is the lane that closes issues: 8 source-file items, measured at 2 of 2 with the fixed check commands.
+- Marked is the lane that keeps the night long: 115 open issues, almost all of them shapes the crew refuses
+  (`S8786` regex work, HTML fixture rules). A refusal is real work - the surgeon ran, the auditor refused it, the
+  ledger recorded why - and at 3-5 minutes an item it is what carries the run past hour four.
+- `MODEL_DAILY_CAP=420` under the measured ~500 a day, so the night stops on its own budget rather than on a 429
+  at hour five. `MAX_ATTEMPTS=2` rather than 3 for the same reason.
+- Rehearse the two-lane queue before 23:00: `NIGHT_STUB_SECONDS=2` with both lanes set, and confirm the log shows
+  items from both projects. The stub path cannot promote anything and the ledger refuses to record while it is on.
+
+Tomorrow's gate on starting the night: the two-lane rehearsal shows both lanes, the express shakedown has closed
+an issue through the driver (done, 17 Dec), and the quota is fresh after the 13:30 IST reset.
