@@ -52,6 +52,25 @@ reads; `/tmp/night-driver.log` is the same thing on stdout.
 Never kill it to "restart clean" after the first hour: the lease, the queue and the resume lookup all exist so that
 a restart continues rather than repeats, and a restart costs one in-flight item.
 
+## During the night: record the plug clip
+
+The box has no display, so the plug test is captured from the log rather than from a screen: `runs/night-shift.log`
+is written line by line with ISO timestamps as the driver works, and `scripts/plug-clip.py` renders a window of it
+into a short terminal clip whose lines appear in their real order, with the takeover in red and the session starts in
+green. It says on screen that it is a replay of the log, because that is what it is.
+
+So the kill has to actually happen inside a session, and be recorded:
+
+```bash
+# inside a session, with the driver working an item:
+PID=$(jq -r .pid state/night.lock); kill -9 "$PID"
+# the next session takes over the lease; then render the window
+python3 scripts/plug-clip.py --from <kill-2m ISO> --to <restart+2m ISO> --out /downloads/plug-clip.mp4
+```
+
+Keep the raw log and the clip. The clip is spliced into the demo video next to the ledger scene, which is the one
+thing a judge cannot get from a still frame: a process dying and the next one picking up its work.
+
 ## Morning
 
 ```bash
