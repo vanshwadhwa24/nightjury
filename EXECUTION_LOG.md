@@ -1145,3 +1145,9 @@ IST, so 23:00 starts with a full day's worth and midnight brings another.
 Two defects found on the way, both fixed: a run whose state said `completed` between stages was never resumed (the
 verdict is now the only thing that ends a run), and an item whose issue another merge had already closed was
 recorded as `no_state` (it now records `already_closed`, because one merge closes every issue on the line it touches).
+
+## 17 Dec, 20:41 - closures re-read from Sonar, plug clip built
+
+Read all five Sonar projects back from the API instead of trusting the crew's own reports. express 7 resolved, moment 9, validator.js 1, marked 1: 18 closures across four forks, none of them WONTFIX or FALSE-POSITIVE, and this repo at 28 resolved with 0 open and its gate OK. Checklist row 6 said 11 on two forks and now says what the API says.
+
+Built `scripts/plug-clip.py`. This box has no display, so there is no screen to record, but `runs/night-shift.log` is written line by line with ISO timestamps as the driver works. The script renders a window of it into a short terminal clip: lines in their real order, the lease takeover in red, the session starts in green, and a footer saying it is a replay of the log. Tested on tonight's real kill and restart (session 2 starts, item starts, `taking over a lease from pid 2546: that process is gone`, session 3 starts, the same item starts again): 7 lines over 60 seconds, a 13-second clip. The night does it for real in session 1 and the clip is rendered from that window.
