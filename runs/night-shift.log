@@ -25,3 +25,12 @@
 2026-12-17T00:13:21.983Z night starts: budget 0m, max 40 items, 5 already done
 2026-12-17T00:13:21.984Z night ends: 0 items this session, 5 total, 0 issues closed; stopped by time budget reached
 2026-12-17T01:25:00.000Z NOTE: the 01:17-01:21 stub rehearsal lines were removed from this log and are in runs/rehearsal.log, labelled as rehearsal. They recorded no real work and no closures.
+2026-12-17T12:52:39.751Z queue: 8 item(s) from vanshwadhwa24_express
+2026-12-17T12:52:39.752Z queue filled with 8 source-file items across 1 lane(s)
+2026-12-17T12:52:40.124Z night starts: budget 20m, max 3 items, 0 already done
+2026-12-17T12:52:40.126Z item AaKA6MWQ4rSHQmZEITGT starts on vanshwadhwa24_express
+2026-12-17T12:53:49.175Z taking over a lease from pid 4116: that process is gone
+2026-12-17T12:53:49.176Z night starts: budget 20m, max 3 items, 0 already done
+2026-12-17T12:53:49.177Z item AaKA6MWQ4rSHQmZEITGT starts on vanshwadhwa24_express
+2026-12-17T12:55:43.615Z item AaKA6MWQ4rSHQmZEITGT parked (run-2026-12-17T12-53-50-330Z)
+2026-12-17T12:55:48.618Z item AaKA6MWk4rSHQmZEITGX starts on vanshwadhwa24_express

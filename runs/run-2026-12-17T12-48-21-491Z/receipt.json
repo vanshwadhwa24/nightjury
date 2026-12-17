@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-17T12:49:48.245Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-examples-resource-index-js-23",
+    "ref": "c881e5fc5e16886a6e2c4ac6af05fd62f8a68aed"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (  1290 passing (3s))"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: I tried testing non-numeric parameters such as NaN, Infinity, floating-point numbers, and very large numbers passed to `Number.parseInt(req.params.a, 10)` and `Number.parseInt(req.params.id, 10)`, but `Number.parseInt` behaves identically t; NO_REFUTATION: I tried testing non-numeric "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: c881e5fc5e16886a6e2c4ac6af05fd62f8a68aed",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

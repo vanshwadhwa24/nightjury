@@ -1,0 +1,69 @@
+{
+  "runId": "run-2026-12-17T12-55-49-939Z",
+  "workItem": {
+    "id": "javascript-s7773-examples-params-index-js-24",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "sonarProjectKey": "vanshwadhwa24_express",
+    "issueKeys": [
+      "AaKA6MWk4rSHQmZEITGX"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "examples/params/index.js",
+    "lineRange": "24",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "examples/params/index.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on examples/params/index.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "9: var app = module.exports = express();\n10: \n11: // Faux database\n12: \n13: var users = [\n14:   { name: 'tj' }\n15:   , { name: 'tobi' }\n16:   , { name: 'loki' }\n17:   , { name: 'jane' }\n18:   , { name: 'bandit' }\n19: ];\n20: \n21: // Convert :to and :from to integers\n22: \n23: app.param(['to', 'from'], function(req, res, next, num, name){\n24:   req.params[name] = parseInt(num, 10);\n25:   if( isNaN(req.params[name]) ){\n26:     next(createError(400, 'failed to parseInt '+num));\n27:   } else {\n28:     next();\n29:   }\n30: });\n31: \n32: // Load user by id\n33: \n34: app.param('user', function(req, res, next, id){\n35:   req.user = users[id]\n36:   if (req.user) {\n37:     next();\n38:   } else {\n39:     next(createError(404, 'failed to find user'));"
+  },
+  "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-examples-params-index-js-24",
+  "outcome": "incomplete",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global `parseInt` and `isNaN` with `Number.parseInt` and `Number.isNaN` in `examples/params/index.js` to comply with rule javascript:S7773.",
+    "rule_satisfied": "The rule requires using `Number` static methods instead of global equivalents. By replacing `parseInt` and `isNaN` with `Number.parseInt` and `Number.isNaN`, the condition checked by the rule is now false.",
+    "files_touched": [
+      "examples/params/index.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run lint (exit code: 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_29af1cee4ddb4108",
+  "costUsd": 0.011654,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-8ca47fabd87a9a5d",
+  "commitSha": "553cacc519edd63f86c64464bdd4a7b709f465a9",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  }
+}

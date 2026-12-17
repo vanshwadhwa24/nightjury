@@ -1017,3 +1017,30 @@ Everything below was re-established and verified against the services, not assum
   recorded `reproduction_failed` for an otherwise clean change. Express needs `--check "npm test"`.
 - Density on the new lane: express 75 open, **19 mechanical** (12 x S7773, 7 x S2871); marked 115 open, **0
   mechanical**. The queue for Friday is the express lane plus whatever the three new projects yield once analysed.
+
+## 17 Dec, 18:22-18:40 IST - the plug test, on a real item, through the driver
+
+The rehearsal proved the lease and the queue with stubs. This is the same test on a live item, and the lines below
+are from `runs/night-shift.log`, which is the file a judge reads.
+
+```
+2026-12-17T12:52:39.751Z queue: 8 item(s) from vanshwadhwa24_express
+2026-12-17T12:52:40.126Z item AaKA6MWQ4rSHQmZEITGT starts on vanshwadhwa24_express
+   -> kill -9 on the driver pid 4116 and on its item child at 12:53:38
+2026-12-17T12:53:49.175Z taking over a lease from pid 4116: that process is gone
+2026-12-17T12:53:49.177Z item AaKA6MWQ4rSHQmZEITGT starts on vanshwadhwa24_express
+2026-12-17T12:55:43.615Z item AaKA6MWQ4rSHQmZEITGT parked (run-2026-12-17T12-53-50-330Z)
+2026-12-17T12:55:48.618Z item AaKA6MWk4rSHQmZEITGX starts on vanshwadhwa24_express
+```
+
+What that establishes, and one thing it does not:
+
+- The lease is held by a pid on this host, and a dead pid is detected without waiting out a heartbeat: the restart
+  printed the takeover line 11 seconds after the kill, with no manual cleanup.
+- The queue survives: the killed run's item was re-attempted and the driver moved on to the next item by itself.
+- **Not** established, and now stated plainly: the in-flight item restarts from scratch. `night.ts` spawns
+  `cli.ts --issue <key>` with a new run id, so the surgeon's work in the killed run is paid for twice. Two run
+  directories exist for that item (`12-52-41` and `12-53-50`), the first abandoned mid-surgeon. At about a cent
+  and two minutes an item this is affordable on a six-hour night, but it is not "no finished work repeated" for
+  the item that was in flight, and WINNING_CHECKLIST row 9 says more than that today. A resume that passes
+  `--run <unfinished run for this issue>` would close the gap; it is not written yet.
