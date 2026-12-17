@@ -43,7 +43,7 @@ interface StageResult {
 /** Run one stage of the pipeline for a run id, and return what the CLI said. */
 async function runStageStage(runId: string, until: string): Promise<StageResult> {
   return await new Promise((resolve) => {
-    const child = spawn("node", ["src/cli.ts", "--run", runId, `--until=${until}`], {
+    const child = spawn(process.execPath, ["src/cli.ts", "--run", runId, `--until=${until}`], {
       cwd: ROOT,
       // PATH is named here as well as in childEnv: the rule that looks at this call reads the literal, and a
       // reader can see what the child will execute without following an import.
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
   const first = await new Promise<{ runId: string | null }>((resolve) => {
     // The issue key travels in the environment, not in argv: an argument assembled from a value that came off a
     // command line is the shape the injection rules exist for, and the environment has no such surface.
-    const child = spawn("node", ["src/cli.ts", "--until=pick"], {
+    const child = spawn(process.execPath, ["src/cli.ts", "--until=pick"], {
       cwd: ROOT,
       env: { ...childEnv({ NIGHTJURY_ISSUE_KEY: issueKey }), PATH: FIXED_PATH },
       stdio: ["ignore", "pipe", "pipe"],

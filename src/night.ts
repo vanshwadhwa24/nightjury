@@ -291,7 +291,7 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
     return { outcome: "rehearsal", closed: false, runId: null };
   }
   return await new Promise((resolve) => {
-    const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
+    const child = spawn(process.execPath, ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
       cwd: ROOT,
       env: {
         ...childEnv({
