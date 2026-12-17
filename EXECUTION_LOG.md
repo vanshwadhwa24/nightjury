@@ -752,3 +752,25 @@ commits merged on marked master (`5c4cf350`, `05f6b540`, `f2c05926`), none of wh
   never auto-merges" and leaves the pull request open for a human.
 - The night's closing count only trusts a closure with a run id behind it (`closed && typeof runId === "string"`),
   and logs a warning for any entry that claims one without. Queue files written before this change still decode.
+
+## 2026-12-17 08:40 IST - the plug test passes now, reproduced both ways
+
+The auditor was right: the lease judged only heartbeat age, so a killed night blocked a restart for up to fifteen
+minutes. Fixed and reproduced on this box in rehearsal mode (no model calls):
+
+- `acquireLease` checks the pid when the lock's host is ours: `/proc/<pid>/stat` first (a zombie still answers
+  `kill(pid, 0)`, which is what the first attempt at this fix missed), then `process.kill(pid, 0)`, with `EPERM`
+  counting as alive. Another host's lease falls back to a two-minute heartbeat window instead of fifteen.
+- `SIGTERM` and `SIGINT` now release the lease on the way out.
+
+Evidence, in order:
+```
+# kill -9 mid-item, restart immediately
+2026-12-17T03:10:10.533Z taking over a lease from pid 1231: that process is gone
+2026-12-17T03:10:10.537Z night starts: budget 0m, max 1 items, 1 already done
+# SIGTERM mid-item
+2026-12-17T03:10:19.864Z SIGTERM received; releasing the lease and stopping
+lock content: ''
+```
+Also fixed the cosmetic one the auditor named: the per-item start line prints the issue key, not the raw queue
+entry (`item AaKAKUm55YKgPPERkDNw starts on vanshwadhwa24_marked`).
