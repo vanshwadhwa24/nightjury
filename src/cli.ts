@@ -116,11 +116,39 @@ async function runTests(worktree: string, commands: readonly string[]): Promise<
   return { command: commands.join(" && "), exitCode, passed: exitCode === 0, summary: parts.join("; ") };
 }
 
+/**
+ * Text that came from outside - a model's refusal, a tool's stderr, a Sonar message - before it is printed.
+ *
+ * These lines are the record a person reads, and the record is also the thing an attacker would like to write
+ * into: a newline forges a log line, and a token that a model echoed back would sit in the log forever. So control
+ * characters go, anything shaped like a credential is masked, and the line is bounded.
+ */
+export function redact(text: string, limit = 300): string {
+  return text
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\b(gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|squ_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{16,})\b/g, "[redacted]")
+    .replace(/\b[A-Fa-f0-9]{32,}\b/g, "[redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted]")
+    .slice(0, limit);
+}
+
+/** Run ids are directory names: they are checked against the shape this pipeline creates before they are joined. */
+const RUN_ID = /^run-[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*$/;
+
+function checkedRunId(runId: string): string {
+  if (!RUN_ID.test(runId)) {
+    throw new Error(`refusing a run id that is not the shape this pipeline creates: ${runId.slice(0, 40)}`);
+  }
+  return runId;
+}
+
 async function loadState(runId: string): Promise<RunState> {
+  checkedRunId(runId);
   return JSON.parse(await readFile(join(RUNS_DIR, runId, "state.json"), "utf8")) as RunState;
 }
 
 async function saveState(state: RunState): Promise<void> {
+  checkedRunId(state.runId);
   await mkdir(join(RUNS_DIR, state.runId), { recursive: true });
   await writeFile(join(RUNS_DIR, state.runId, "state.json"), JSON.stringify(state, null, 2), "utf8");
 }
@@ -861,7 +889,7 @@ async function stageVerify(state: RunState, ledger: Ledger): Promise<RunState> {
 
 async function main(): Promise<void> {
   const options = parseRunOptions();
-  const runId = options.runId ?? `run-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  const runId = checkedRunId(options.runId ?? `run-${new Date().toISOString().replace(/[:.]/g, "-")}`);
   await mkdir(join(RUNS_DIR, runId), { recursive: true });
   await mkdir(STATE_DIR, { recursive: true });
   const ledger = new Ledger(join(RUNS_DIR, runId, "ledger.jsonl"));
@@ -904,13 +932,15 @@ async function main(): Promise<void> {
         return;
       }
     }
-    console.log(`attempt ${state.attempt}: ${state.completed.join(" -> ")}`);
+    console.log(redact(`attempt ${state.attempt}: ${state.completed.join(" -> ")}`));
 
     // A refusal is a constraint for the next attempt, not a dead end. The reason goes back into the surgeon's
     // brief and the attempt counter moves, which is what makes "three attempts" mean anything.
     const retryable = options.until === "judge" || options.until === "verify";
     if (state.outcome !== "parked" || !retryable || state.attempt >= maxAttempts) {
-      console.log(state.outcome === "parked" ? `parked after ${state.attempt} attempt(s)` : `done: ${state.completed.join(" -> ")}`);
+      console.log(
+        redact(state.outcome === "parked" ? `parked after ${state.attempt} attempt(s)` : `done: ${state.completed.join(" -> ")}`),
+      );
       return;
     }
     const attempt = state.attempt + 1;
@@ -927,7 +957,7 @@ async function main(): Promise<void> {
       costUsd: state.costUsd,
     };
     await saveState(state);
-    console.log(`attempt ${attempt} starts with ${state.constraints?.length ?? 0} constraint(s)`);
+    console.log(redact(`attempt ${attempt} starts with ${state.constraints?.length ?? 0} constraint(s)`));
   }
 }
 
