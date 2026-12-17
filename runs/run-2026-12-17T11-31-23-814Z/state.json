@@ -1,0 +1,49 @@
+{
+  "runId": "run-2026-12-17T11-31-23-814Z",
+  "workItem": {
+    "id": "typescript-s5850-src-rules-ts-131",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "8de637c2458b1f7a9e883d838cdf06e2f707d375",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNU"
+    ],
+    "ruleKey": "typescript:S5850",
+    "ruleName": "typescript:S5850",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "131",
+    "issueMessage": "Group parts of the regex together to make the intended operator precedence explicit.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/rules.ts; alternation rewrite; needs a reproduction, which the model has not produced",
+    "maxAttempts": 3,
+    "ruleDescription": "Alternatives in regular expressions should be grouped when used with anchors (BUG)\n\nWhy is this an issue? \n Regular expressions are used for pattern matching within strings. They can be defined upon special characters, meaning symbols or metacharacters\nwith a reserved meaning that convey specific instructions to the regex engine. These characters are not treated as literals but have special functions\nin defining patterns, among which stand out anchors and disjunctions. \n \n An anchor allows you to match positions in the input string rather than matching specific characters. Anchors help you identify specific\n locations within the string where a pattern should start (`^`) or end (`$`). \n A disjunction, also known as alternatives, represented by the vertical bar (`|`) allows you to specify multiple alternative patterns\n that the regex engine will attempt to match in the input string. \n \n Mixing anchors with alternatives in regular expressions can lead to confusion due to their precedence rules. Alternatives (`|`) have a\nlower precedence than anchors (`^` and `$`). As a result, if you don’t use non-capturing groups `(?:...)` to group\nthe alternatives properly, the anchors might apply to the ends only rather than the entire disjunction, which could not be the initial intent. \n \nconst regex = /^a|b|c$/; // Noncompliant: '^' applies to 'a' and '$' applies to 'c'\n\n You should group the disjunction with parentheses denoting non-capturing groups so that the anchors apply to all alternatives. \n \nconst regex = /^(?:a|b|c)$/;\n\n Alternatively, you can distribute the anchors to each alternative of the disjunction. \n \nconst regex = /^a$|^b$|^c$/;\n\n If the precedence of the operators is understood and the intention is to apply the anchors to only the ends, use parentheses to make it\nexplicit. \n \nconst regex = /(?:^a)|b|(?:c$)/;\n\n Exceptions \n No issue will be raised for two-alternative patterns where the first alternative starts with `^` and the second ends with\n`$`. These are valid trimming idioms commonly used to match at the start OR end of strings. \n\nconst regex = /^\\s+|\\s+$/g; // Compliant by exception: matches whitespace at start or end\nconst regex = /^foo|bar$/; // Compliant by exception: matches 'foo' at start or 'bar' at end\n\n Resources \n Documentation \n \n MDN web docs - Regular expressions \n MDN web docs - Assertions \n MDN web docs - Disjunction:\n `|` \n MDN web docs - Non-capturing\n group: `(?:...)`",
+    "codeContext": "116:   nextBulletRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}(?:[*+-]|\\\\d{1,9}[.)])((?:[ \\t][^\\\\n]*)?(?:\\\\n|$))`)),\n117:   hrRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}((?:-[ \\t]*){3,}|(?:_[ \\t]*){3,}|(?:\\\\*[ \\t]*){3,})(?:\\\\n+|$)`)),\n118:   // a backtick fence's info string cannot contain a backtick, so `` ``` ` `` is paragraph text\n119:   fencesBeginRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}(?:\\`{3,}(?=[^\\`\\\\n]*(?:\\\\n|$))|~~~)`)),\n120:   // an ATX heading needs a space (or the end of the line) after the hashes, so a line\n121:   // like `#tag` does not end a list item; pedantic mode accepts it as a heading\n122:   headingBeginRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}#{1,6}(?:[ \\\\t\\\\n]|$)`)),\n123:   pedanticHeadingBeginRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}#`)),\n124:   // a list item ends where a paragraph would be interrupted, so this mirrors the\n125:   // html start conditions in the paragraph rule below; type 7 is excluded there\n126:   htmlBeginRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}(?:</?(?:${_tag})(?:[ \\\\t]+|\\\\n|$|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\\\s>]|$)|!--)|<\\\\?|<![A-Za-z]|<!\\\\[CDATA\\\\[)`, 'i')),\n127:   blockquoteBeginRegex: cachedIndentRegex((indent: number) => new RegExp(`^ {0,${indent}}>`)),\n128:   // list item and blockquote markers that open nested blocks at the start of a line, as in `- > # heading`\n129:   nestedContainerMarkers: /^(?: {0,3}(?:(?:[*+-]|\\d{1,9}[.)])[ \\t]+|>[ \\t]?))+/,\n130:   // text that might start a block other than a paragraph (or a table) once its indentation is removed\n131:   listTextInterrupt: /^(?:[><]|#{1,6}(?:[ \\t]|$)|```|~~~|(?:[*+-]|\\d{1,9}[.)])(?:[ \\t]|$)|(?:=+|-+)[ \\t]*$|(?:(?:[-*_][ \\t]*){3,}))|\\|/,\n132: };\n133: \n134: /**\n135:  * Block-Level Grammar\n136:  */\n137: \n138: const newline = /^(?:[ \\t]*(?:\\n|$))+/;\n139: const blockCode = /^((?: {4}| {0,3}\\t)[^\\n]+(?:\\n(?:[ \\t]*(?:\\n|$))*)?)+/;\n140: const fences = /^ {0,3}(`{3,}(?=[^`\\n]*(?:\\n|$))|~{3,})([^\\n]*)(?:\\n|$)(?:|([\\s\\S]*?)(?:\\n|$))(?: {0,3}(?:(?=`)\\1`*|(?=~)\\1~*)[ \\t]*(?=\\n|$)|$)/;\n141: const hr = /^ {0,3}((?:-[\\t ]*){3,}|(?:_[ \\t]*){3,}|(?:\\*[ \\t]*){3,})(?:\\n+|$)/;\n142: const heading = /^ {0,3}(#{1,6})(?=[ \\t\\n]|$)(.*)(?:\\n+|$)/;\n143: // ATX openers require an ASCII space, tab, or line ending, not Unicode whitespace.\n144: const headingInterrupt = / {0,3}#{1,6}(?:[ \\t\\n]|$)/;\n145: const bullet = / {0,3}(?:[*+-]|\\d{1,9}[.)])/;\n146: const _tag = 'address|article|aside|base|basefont|blockquote|body|caption'"
+  },
+  "baseSha": "8de637c2458b1f7a9e883d838cdf06e2f707d375",
+  "attempt": 3,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/typescript-s5850-src-rules-ts-131-a3",
+  "constraints": [
+    "Attempt 1 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it; RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false",
+    "Attempt 2 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it; RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "costUsd": 0,
+  "outcome": "parked",
+  "surgeonReport": null,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it",
+    "RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/rules.ts and the diff does not touch it; RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+}
