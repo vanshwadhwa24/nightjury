@@ -124,3 +124,26 @@
 2026-12-17T13:49:59.907Z item AaKDycvAX7KMGjen8Zc6 rehearsal
 2026-12-17T13:50:04.907Z model budget exhausted (10 calls left of 400); stopping
 2026-12-17T13:50:04.908Z night ends: 3 items this session, 3 total, 0 issues closed; stopped by model budget exhausted (10 calls left of 400)
+2026-12-17T13:50:33.897Z queue: 20 item(s) from vanshwadhwa24_moment
+2026-12-17T13:50:34.232Z queue: 20 item(s) from vanshwadhwa24_validator.js
+2026-12-17T13:50:34.234Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-17T13:50:34.235Z night starts: budget 2m, max 6 items, 0 already done
+2026-12-17T13:50:34.236Z item AaKDycvAX7KMGjen8Zc4 starts on vanshwadhwa24_moment
+2026-12-17T13:50:34.236Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc4 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:50:36.237Z item AaKDycvAX7KMGjen8Zc4 rehearsal
+2026-12-17T13:50:41.238Z item AaKDycvAX7KMGjen8Zc5 starts on vanshwadhwa24_moment
+2026-12-17T13:50:41.238Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc5 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:50:43.239Z item AaKDycvAX7KMGjen8Zc5 rehearsal
+2026-12-17T13:50:48.240Z item AaKDycvAX7KMGjen8Zc6 starts on vanshwadhwa24_moment
+2026-12-17T13:50:48.240Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc6 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:50:50.242Z item AaKDycvAX7KMGjen8Zc6 rehearsal
+2026-12-17T13:50:55.243Z item AaKDycvAX7KMGjen8Zc7 starts on vanshwadhwa24_moment
+2026-12-17T13:50:55.243Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc7 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:50:57.245Z item AaKDycvAX7KMGjen8Zc7 rehearsal
+2026-12-17T13:51:02.246Z item AaKDycvAX7KMGjen8Zc8 starts on vanshwadhwa24_moment
+2026-12-17T13:51:02.246Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc8 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:51:04.247Z item AaKDycvAX7KMGjen8Zc8 rehearsal
+2026-12-17T13:51:09.250Z item AaKDycvAX7KMGjen8Zc9 starts on vanshwadhwa24_moment
+2026-12-17T13:51:09.250Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc9 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:51:11.254Z item AaKDycvAX7KMGjen8Zc9 rehearsal
+2026-12-17T13:51:16.255Z night ends: 6 items this session, 6 total, 0 issues closed; stopped by item cap reached (6)

@@ -1062,3 +1062,35 @@ checkpoint after every round and Omega's journal for the stages that already suc
 `workflow: succeeded` in both cases. This is the item checklist row 7 has been IN PROGRESS for since 16 Dec, and
 it is the one the graph had never carried before: the production path was `night.ts` spawning `cli.ts`, with the
 graph exercised only by `scripts/probe-workflow.mjs` on stub tools.
+
+## 17 Dec, 19:05-19:22 IST - two new lanes proven, and three queue defects found by using them
+
+A classic PAT with `public_repo` replaced the fine-grained token, which would not list `moment` or `validator.js`
+in its repository picker on either the edit or the create page. An empty commit to each fork's default branch
+started autoscan. Source-file items, counted with the driver's own filter: moment 371 (of 501 open), validator.js
+109 (of 117), marked 36, express 5.
+
+Both lanes closed a real issue through the whole chain on the first attempt:
+
+| Lane | Issue | Result |
+|---|---|---|
+| validator.js | `javascript:S7773` at `src/lib/isVAT.js:12` | merged `6b9294f2`, verify read CLOSED |
+| moment | `javascript:S6861` at `src/lib/units/day-of-week.js:116` | merged `42afa043`, verify read CLOSED, **three** issues closed (three sit on that line) |
+
+moment's gate verdict was the open question - that fork had never had a pull-request analysis - and it came back
+OK on PR #1, so the lane is real rather than assumed.
+
+Three defects came out of using the lanes, each of which would have cost part of the night:
+
+1. **`min/` was in the queue.** 96 of moment's findings are in `min/moment-with-locales.js`, a generated bundle a
+   build erases. The driver's filter only skipped `test/`, and the anti-cheat's protected-path list had the same
+   gap. Both now skip `min/`, `dist/`, `build/`, `vendor/`, `coverage/`, `node_modules/` (`e2cad3a`).
+2. **An explicit issue key outside the first page died.** `listIssues` reads one page, moment has 501 open, and
+   `--issue <key>` reported "not in the open list and not a resolved issue either". An explicit key is now asked
+   for directly (`2df8591`).
+3. **The first lane ate the whole queue.** The 40-item cap was checked inside the lane loop, so the rehearsal
+   queued 40 moment items and 1 validator.js item. Each lane now gets `ceil(40 / lanes)` (`d2631f0`), and the
+   rehearsal queued 20 and 20.
+
+The queue also persists in `state/night-queue.json`, so a night started after a different rehearsal opens on the
+old lanes for its first 40 items. Clear it before the real run.

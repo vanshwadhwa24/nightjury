@@ -35,7 +35,8 @@
     "prosecutor",
     "publish",
     "judge",
-    "merge"
+    "merge",
+    "verify"
   ],
   "worktree": "/downloads/nightjury/state/worktrees/javascript-s6861-src-lib-units-day-of-week-js-116",
   "outcome": "promoted",
@@ -79,5 +80,6 @@
   "gateWaitedMs": 165389,
   "gateAnalysedSha": "d1284cc19eaf87cf4994de35a72240152d306511",
   "proofOk": true,
-  "mergeSha": "42afa04397377686c8e59631d62da305ad4bbe2e"
+  "mergeSha": "42afa04397377686c8e59631d62da305ad4bbe2e",
+  "issueStatusAfterMerge": "CLOSED"
 }
