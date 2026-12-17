@@ -169,7 +169,15 @@ async function resolveCheckCommands(repoDir: string, options: Options): Promise<
     scripts = {};
   }
   const available = wanted.filter((name) => scripts[name] !== undefined).map((name) => `npm run ${name}`);
-  return available.length > 0 ? available : options.checkCommands;
+  if (available.length > 0) {
+    return available;
+  }
+  // Some targets have only a plain `test` script - NightJury's own repository does. Without this fallback the
+  // crew would run `npm run test:unit` against it and report a red suite that says nothing about the change.
+  if (scripts["test"] !== undefined) {
+    return ["npm run test"];
+  }
+  return options.checkCommands;
 }
 
 /**

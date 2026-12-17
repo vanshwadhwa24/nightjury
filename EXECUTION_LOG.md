@@ -684,3 +684,12 @@ finish tonight. The marked lane is unaffected.
 - Our own gate is red: `api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` -> `status: ERROR`,
   `new_security_rating 4`, 17 open issues (`tssecurity:S8689` in `src/cli.ts` worst). That is now the top item
   after the 13:32 reset, and the dogfood lane is the permanent way it gets fixed.
+
+## 2026-12-17 05:44 IST - dogfood target prepped, and its test command fixed
+
+- `state/dogfood` is a clone of nightjury itself with dependencies installed and `npm test` green (35 pass), so the
+  second lane can run without a setup detour.
+- NightJury's own `package.json` has only a plain `test` script. `resolveCheckCommands` looked for
+  `build:esbuild`/`test:specs`/`test:unit` and fell back to those defaults, which would have run
+  `npm run test:unit` against our own repo and reported a red suite that says nothing about the change. It now
+  falls back to `npm run test` when the target has one.
