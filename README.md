@@ -61,6 +61,10 @@ TARGET_DIR=/tmp/nightjury-target SONAR_PROJECT=vanshwadhwa24_marked \
 The workflow's promotion path is proven by `node scripts/probe-workflow.mjs`, which runs the real graph on Omega's
 runner with stub tools and fails if `publish`, `merge` or `verify` never execute.
 
+Every claim in this file has a run behind it in `runs/`: the hash-chained ledger, the run state, the Omega receipt
+and `runs/night-shift.log`, which is the night's own timeline. `runs/README.md` says what is published there and
+what deliberately is not.
+
 ## What a run looks like
 
 Real output from the S5332 attempt on the marked fork (`runs/run-2026-12-16T23-41-26-888Z`), trimmed to the
