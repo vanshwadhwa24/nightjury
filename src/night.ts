@@ -14,7 +14,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { FIXED_PATH, childEnv } from "./childenv.ts";
 import { hostname } from "node:os";
 import { join } from "node:path";
@@ -279,6 +279,36 @@ async function saveQueue(state: NightState): Promise<void> {
   await writeFile(QUEUE, JSON.stringify(state, null, 2), "utf8");
 }
 
+/**
+ * A run for this issue that never reached a verdict.
+ *
+ * The plug test on 17 Dec showed the gap: after `kill -9` the lease was taken over and the queue continued, but the
+ * item that was in flight started again from `pick` and paid for its surgeon twice. A run directory with no
+ * `outcome` is work that was already paid for, so the driver resumes it instead.
+ */
+async function unfinishedRunFor(issueKey: string): Promise<string | null> {
+  let names: string[] = [];
+  try {
+    names = await readdir(RUNS_DIR);
+  } catch {
+    return null;
+  }
+  for (const name of names.filter((entry) => entry.startsWith("run-")).sort().reverse().slice(0, 40)) {
+    try {
+      const raw = JSON.parse(await readFile(join(RUNS_DIR, name, "state.json"), "utf8")) as {
+        workItem?: { issueKeys?: string[] };
+        outcome?: string;
+      };
+      if (raw.outcome !== undefined) continue;
+      if (!(raw.workItem?.issueKeys ?? []).includes(issueKey)) continue;
+      return name;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 /** Run one item in a child process, so a crash in a stage cannot take the night down with it. */
 async function runItem(entry: string): Promise<{ outcome: string; closed: boolean; runId: string | null }> {
   const { lane, issueKey } = decode(entry);
@@ -290,8 +320,12 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
     await new Promise((resolve) => setTimeout(resolve, stub * 1000));
     return { outcome: "rehearsal", closed: false, runId: null };
   }
+  const resumable = await unfinishedRunFor(issueKey);
+  if (resumable !== null) {
+    await log(`resuming ${resumable} for ${issueKey}: that run never reached a verdict, so its work is not paid for again`);
+  }
   return await new Promise((resolve) => {
-    const child = spawn(process.execPath, ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
+    const child = spawn(process.execPath, resumable === null ? ["src/cli.ts", "--issue", issueKey, "--until=verify"] : ["src/cli.ts", "--run", resumable, "--until=verify"], {
       cwd: ROOT,
       env: {
         ...childEnv({

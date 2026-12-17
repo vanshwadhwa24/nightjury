@@ -31,7 +31,8 @@
     "surgeon",
     "audit",
     "commit",
-    "tests"
+    "tests",
+    "prosecutor"
   ],
   "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-examples-params-index-js-24",
   "outcome": "incomplete",
@@ -48,7 +49,7 @@
     "needs_human": false
   },
   "tirionSessionId": "sess_29af1cee4ddb4108",
-  "costUsd": 0.011654,
+  "costUsd": 0.021525,
   "auditFindings": [],
   "policyStatus": "passed",
   "policyDetail": "omega patch policy passed (risk low)",
@@ -65,5 +66,8 @@
     "exitCode": 0,
     "passed": true,
     "summary": "npm run test exit 0 (  1290 passing (3s))"
-  }
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried passing strings with leading/trailing spaces, numeric strings with trailing characters (like '123foo'), exponential notation, hex, octal, negative numbers, floats, and empty values, but both global parseInt and Number.parseInt parse; NO_REFUTATION: I tried passing strings with leading/trailing spaces, numeric strings with trailing characters (like '123foo'), exponential notation, hex, octal, negative numbers, floats, and empty values, but both global parseInt and Number.parseInt parse them identically, and both isNaN and Number.isNaN yield the same behavior for every tested case.",
+  "prosecutorTestExit": null
 }
