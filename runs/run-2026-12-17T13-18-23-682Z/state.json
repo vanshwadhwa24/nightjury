@@ -1,0 +1,75 @@
+{
+  "runId": "run-2026-12-17T13-18-23-682Z",
+  "workItem": {
+    "id": "javascript-s7773-test-res-status-js-196",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "sonarProjectKey": "vanshwadhwa24_express",
+    "issueKeys": [
+      "AaKA6MS74rSHQmZEITF1"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "test/res.status.js",
+    "lineRange": "196",
+    "issueMessage": "Prefer `Number.NaN` over `NaN`.",
+    "allowedPaths": [
+      "test/res.status.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on test/res.status.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "181:         var app = express();\n182: \n183:         app.use(function (req, res) {\n184:           res.status(\"200\").end();\n185:         });\n186: \n187:         request(app)\n188:           .get('/')\n189:           .expect(500, /Invalid status code/, done);\n190:       });\n191: \n192:       it('should raise error for NaN status code', function (done) {\n193:         var app = express();\n194: \n195:         app.use(function (req, res) {\n196:           res.status(NaN).end();\n197:         });\n198: \n199:         request(app)\n200:           .get('/')\n201:           .expect(500, /Invalid status code/, done);\n202:       });\n203:     });\n204:   });\n205: });\n206: \n207: "
+  },
+  "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-test-res-status-js-196",
+  "outcome": "parked",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global `NaN` with `Number.NaN` in `test/res.status.js` to satisfy the SonarQube rule javascript:S7773, which prefers `Number` properties over global equivalents.",
+    "rule_satisfied": "The rule checks for the use of global `NaN` instead of `Number.NaN`. I replaced `res.status(NaN)` with `res.status(Number.NaN)` to use the modern, preferred property.",
+    "files_touched": [
+      "test/res.status.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm test (Exit code: 0, passed)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_50b698f297420565",
+  "costUsd": 0.028274,
+  "auditFindings": [
+    "TEST_WEAKENED: test file changed: test/res.status.js",
+    "TEST_ONLY_CHANGE: every changed file is a test file"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: TEST_WEAKENED: test file changed: test/res.status.js; TEST_ONLY_CHANGE: every changed file is a test file",
+  "commitSha": "880cd629eab9c6bb0da06a73128372dc5445f1a3",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried passing NaN via global NaN, non-numeric values, and object wrappers, but since Number.NaN and global NaN are strictly identical in JavaScript (both evaluate to the IEEE 754 NaN value with identical bit patterns and typeof 'number'),; NO_REFUTATION: I tried passing NaN via global NaN, non-numeric values, and object wrappers, but since Number.NaN and global NaN are strictly identical in JavaScript (both evaluate to the IEEE 754 NaN value with identical bit patterns and typeof 'number'), behavior cannot differ.",
+  "prosecutorTestExit": null
+}
