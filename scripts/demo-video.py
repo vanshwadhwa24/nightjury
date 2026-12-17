@@ -54,6 +54,19 @@ def wrap(draw, text, fnt, width):
 def render(scene, path):
     img = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(img)
+    if scene.get("hero"):
+        # One line, large, for the fifteen seconds a judge actually gives a submission before deciding.
+        f = font(SANS_BOLD, 92)
+        lines = wrap(draw, scene["hero"], f, W - 320)
+        total = len(lines) * 116
+        y = (H - total) // 2 - 40
+        for line in lines:
+            draw.text((160, y), line, font=f, fill=FG)
+            y += 116
+        if scene.get("sub"):
+            draw.text((164, y + 40), scene["sub"], font=font(MONO, 34), fill=ACCENT)
+        img.save(path)
+        return
     y = 150
     if scene.get("kicker"):
         f = font(MONO_BOLD, 30)
@@ -97,15 +110,9 @@ def night_log(pattern, limit=8):
 def scenes():
     return [
         {
-            "seconds": 11,
-            "kicker": "Night Shift 2026",
-            "title": "NightJury",
-            "body": [
-                "An autonomous night shift that only ships code it can prove.",
-                "",
-                "# Tirion writes. Omega owns the durable parts. SonarQube decides.",
-            ],
-            "footer": "github.com/vanshwadhwa24/nightjury",
+            "seconds": 12,
+            "hero": "An autonomous night shift that only ships code it can prove.",
+            "sub": "NightJury - Night Shift 2026 - github.com/vanshwadhwa24/nightjury",
         },
         {
             "seconds": 13,
