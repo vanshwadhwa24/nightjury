@@ -1,0 +1,76 @@
+{
+  "runId": "run-2026-12-16T23-41-26-888Z",
+  "workItem": {
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUjp5YKgPPERkDNT"
+    ],
+    "ruleKey": "typescript:S5332",
+    "ruleName": "typescript:S5332",
+    "issueType": "VULNERABILITY",
+    "severity": "MINOR",
+    "filePath": "src/Tokenizer.ts",
+    "lineRange": "1498",
+    "issueMessage": "Using http protocol is insecure. Use https instead.",
+    "allowedPaths": [
+      "src/Tokenizer.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "VULNERABILITY MINOR on src/Tokenizer.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5332-src-tokenizer-ts-1498",
+  "outcome": "parked",
+  "tirionSessionId": "sess_b40823fea9b98b8d",
+  "costUsd": 0.196161,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-0c2408d399d64800",
+  "commitSha": "5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+  "parentRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2746.752267)"
+  },
+  "childRun": {
+    "command": "npm run build:esbuild && npm run test:unit",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2886.980765)"
+  },
+  "reproduction": {
+    "files": [
+      "test/unit/reproduce_s5332.test.js"
+    ],
+    "parentExit": 1,
+    "childExit": 0
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I attempted to break the fix by providing links that already have a protocol (http://www.example.com and https://www.example.com) to see if the fix would incorrectly force https://, but the existing code only triggers when the autolink does; NO_REFUTATION: I attempted to break the fix by providing links that already have a protocol (http://www.example.com and https://www.example.com) to see if the fix would incorrectly force https://, but the existing code only triggers when the autolink does not have a protocol, so the fix is correctly constrained and cannot be refuted.",
+  "prosecutorTestExit": null,
+  "branch": "night/typescript-s5332-src-tokenizer-ts-1498-attempt-1",
+  "pullRequest": 7,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/marked/pull/7",
+  "gateWaitedMs": 558,
+  "gateAnalysedSha": "5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+  "proofOk": false,
+  "refusal": "prosecution: verdict: no_refutation"
+}

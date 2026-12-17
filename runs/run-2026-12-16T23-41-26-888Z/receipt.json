@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T23:54:55.245Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "ref": "5b8135d263fe6e541a8e5dfd88ae4488f00849ae"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "new test: test/unit/reproduce_s5332.test.js",
+        "parent exit 1 (must be non-zero)",
+        "change exit 0 (must be zero)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted is not enough for VULNERABILITY: a reproduction must be found and executed",
+        "no_refutation: I attempted to break the fix by providing links that already have a protocol (http://www.example.com and https://www.example.com) to see if the fix would incorrectly force https://, but the existing code only triggers when the autolink does; NO_REFUTATION: I attempted to break the fix"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

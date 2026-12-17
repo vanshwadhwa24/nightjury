@@ -1,0 +1,13 @@
+{
+  "outcome": "completed",
+  "finalText": "{\n  \"fix_id\": \"typescript:S5332\",\n  \"file\": \"src/Tokenizer.ts\",\n  \"line\": 1498,\n  \"description\": \"Changed the default protocol for GFM-style 'www.' autolinks from http:// to https:// to ensure secure connections by default.\",\n  \"tests_run\": \"npm run build:esbuild && npm run test:unit\",\n  \"exit_code\": 0,\n  \"tests_passed\": true,\n  \"reproduction_file\": \"test/unit/reproduce_s5332.test.js\",\n  \"reproduction_passed\": true,\n  \"behaviour_change\": \"GFM autolinks starting with 'www.' now default to the https:// protocol instead of http://.\",\n  \"final_text\": \"{\\n  \\\"fix_id\\\": \\\"typescript:S5332\\\",\\n  \\\"file\\\": \\\"src/Tokenizer.ts\\\",\\n  \\\"line\\\": 1498,\\n  \\\"description\\\": \\\"Changed the default protocol for GFM-style 'www.' autolinks from http:// to https:// to ensure secure connections by default.\\\",\\n  \\\"tests_run\\\": \\\"npm run build:esbuild && npm run test:unit\\\",\\n  \\\"exit_code\\\": 0,\\n  \\\"tests_passed\\\": true,\\n  \\\"reproduction_file\\\": \\\"test/unit/reproduce_s5332.test.js\\\",\\n  \\\"reproduction_passed\\\": true,\\n  \\\"behaviour_change\\\": \\\"GFM autolinks starting with 'www.' now default to the https:// protocol instead of http://.\\\"\\n}\"\n}",
+  "structuredOutput": null,
+  "sessionId": "sess_b40823fea9b98b8d",
+  "costUsd": 0.132376,
+  "inputTokens": 487356,
+  "outputTokens": 20568,
+  "exitCode": 0,
+  "error": null,
+  "rateLimited": false,
+  "retryAfterSeconds": null
+}

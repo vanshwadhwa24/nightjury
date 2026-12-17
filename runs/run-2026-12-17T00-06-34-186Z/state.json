@@ -1,0 +1,42 @@
+{
+  "runId": "run-2026-12-17T00-06-34-186Z",
+  "workItem": {
+    "id": "typescript-s2310-src-helpers-ts-356",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUi85YKgPPERkDNQ"
+    ],
+    "ruleKey": "typescript:S2310",
+    "ruleName": "typescript:S2310",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "src/helpers.ts",
+    "lineRange": "356",
+    "issueMessage": "Remove this assignment of \"i\".",
+    "allowedPaths": [
+      "src/helpers.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on src/helpers.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-356",
+  "outcome": "parked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/helpers.ts and the diff does not touch it",
+  "tirionSessionId": "sess_95fc61dae583f309",
+  "costUsd": 0.000781,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in src/helpers.ts and the diff does not touch it"
+  ],
+  "policyStatus": "blocked"
+}

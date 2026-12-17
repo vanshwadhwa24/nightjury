@@ -1,0 +1,11 @@
+{
+  "outcome": "cancelled",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_ab42de8412b058c6",
+  "costUsd": 0.026153,
+  "inputTokens": 52077,
+  "outputTokens": 2048,
+  "exitCode": 143,
+  "error": "agent error: the run's time limit ended it while the provider was being retried (--timeout 7m 00s): stream reconnect"
+}

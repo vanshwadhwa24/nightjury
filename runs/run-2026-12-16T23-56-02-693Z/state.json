@@ -1,0 +1,41 @@
+{
+  "runId": "run-2026-12-16T23-56-02-693Z",
+  "workItem": {
+    "id": "typescript-s2310-src-helpers-ts-356",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUi85YKgPPERkDNQ"
+    ],
+    "ruleKey": "typescript:S2310",
+    "ruleName": "typescript:S2310",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "src/helpers.ts",
+    "lineRange": "356",
+    "issueMessage": "Remove this assignment of \"i\".",
+    "allowedPaths": [
+      "src/helpers.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on src/helpers.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-356",
+  "outcome": "parked",
+  "tirionSessionId": "sess_b4565b6d70cfc1bc",
+  "costUsd": 0.036478,
+  "auditFindings": [
+    "ISSUE_LINE_UNTOUCHED: the issue is reported at src/helpers.ts:356 and no changed line covers it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: ISSUE_LINE_UNTOUCHED: the issue is reported at src/helpers.ts:356 and no changed line covers it"
+}

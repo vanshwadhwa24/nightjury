@@ -1,0 +1,11 @@
+{
+  "outcome": "incomplete",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": "sess_0300f3ee7823f35d",
+  "costUsd": 0.018993,
+  "inputTokens": 262407,
+  "outputTokens": 317,
+  "exitCode": 1,
+  "error": "ool arguments: pattern: invalid regex: regex parse error: inline: { ^ error: unclosed counted repetition\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: incomplete after 1m 08s, 14 tool calls, 3 failed, 2 files, gemini-3.1-flash-lite, 262,407 input and 317 output tokens, $0.02, session sess_0300f3ee7823f35d\nwarning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 14 model requests available for this turn · invalid grep arguments, continue it in the session with `tirion --resume sess_0300f3ee7823f35d`\n"
+}

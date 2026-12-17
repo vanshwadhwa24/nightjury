@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-16T23:05:38.396Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "ref": "5395cf640f0c30a609eb53b71c92b852021386d4"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "VULNERABILITY needs a new test that fails on the parent and passes on the change",
+        "none was executed"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "the change survived an executed test",
+        "wrote test/specs/new/s5332_https_www.html but no executable test file; I have successfully fixed the spec test file naming convention for the S5332 fix. The test files are now correctly placed as `test/specs/new/s5332_https_www.md` and `test/specs/new/s5332_https_www.html`, and the changes have been"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 5395cf640f0c30a609eb53b71c92b852021386d4",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "runId": "run-2026-12-16T23-39-31-335Z",
+  "workItem": {
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUjp5YKgPPERkDNT"
+    ],
+    "ruleKey": "typescript:S5332",
+    "ruleName": "typescript:S5332",
+    "issueType": "VULNERABILITY",
+    "severity": "MINOR",
+    "filePath": "src/Tokenizer.ts",
+    "lineRange": "1498",
+    "issueMessage": "Using http protocol is insecure. Use https instead.",
+    "allowedPaths": [
+      "src/Tokenizer.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "VULNERABILITY MINOR on src/Tokenizer.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5332-src-tokenizer-ts-1498",
+  "outcome": "parked",
+  "tirionSessionId": "sess_788a6797647888f7",
+  "costUsd": 0.000794,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in src/Tokenizer.ts and the diff does not touch it"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/Tokenizer.ts and the diff does not touch it"
+}

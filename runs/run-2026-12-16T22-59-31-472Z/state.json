@@ -1,0 +1,41 @@
+{
+  "runId": "run-2026-12-16T22-59-31-472Z",
+  "workItem": {
+    "id": "typescript-s5332-src-tokenizer-ts-1498",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUjp5YKgPPERkDNT"
+    ],
+    "ruleKey": "typescript:S5332",
+    "ruleName": "typescript:S5332",
+    "issueType": "VULNERABILITY",
+    "severity": "MINOR",
+    "filePath": "src/Tokenizer.ts",
+    "lineRange": "1498",
+    "issueMessage": "Using http protocol is insecure. Use https instead.",
+    "allowedPaths": [
+      "src/Tokenizer.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "VULNERABILITY MINOR on src/Tokenizer.ts",
+    "maxAttempts": 3
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s5332-src-tokenizer-ts-1498",
+  "outcome": "parked",
+  "tirionSessionId": "sess_de6159b87ae8a049",
+  "costUsd": 0.023971,
+  "auditFindings": [],
+  "policyStatus": "blocked",
+  "policyDetail": "omega patch policy blocked (risk high)",
+  "patchRecordId": "odw-3f5bba8bf39b6610",
+  "refusal": "audit refused the change: Omega's patch policy blocked it (omega patch policy blocked (risk high))"
+}
