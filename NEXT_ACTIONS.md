@@ -227,3 +227,23 @@ before the run rather than after.
       `TARGET_BASE=develop` for that lane or every publish lands on the wrong branch. validator.js, async and
       express default to master. SonarCloud project keys will be `vanshwadhwa24_moment`,
       `vanshwadhwa24_validator.js`, `vanshwadhwa24_async`.
+
+## 17 Dec, 17:15 IST - state after the box rebuild (read this before starting anything)
+
+The box is new and everything was re-established today; EXECUTION_LOG's 16:51 entry has the commands and evidence.
+What is true right now:
+
+1. Credentials in `~/.nightjury` (mode 600): `gh.token` (fine-grained, nightjury + marked + express, cannot fork),
+   `sonar.token`, `gemini.key`. Tirion's google credential is stored (`tirion auth set google`), and `PATH` needs
+   `$HOME/.local/bin:$HOME/.npm-global/bin` plus `TIRION_BUILD_PROVIDER_PROFILE=google`.
+2. The SonarQubeCloud app covers six repositories and the express lane is proven: PR #1 on the express fork was
+   analysed as a pull request with gate OK (`run-2026-12-17T11-35-18-533Z`). async, moment and validator.js have
+   projects but no analysis yet; a push to each default branch is what starts autoscan.
+3. Checks now come from the target's `package.json` (`c7ed8f2`). Before that, express items were refused at the
+   suite stage for a change that was fine.
+4. `npm test` no longer starts a run (`4a43077`). Do not "fix" that by importing `src/cli.ts` in a test.
+5. Next, in order: (a) finish a clean express item end to end with the new check resolution and read whether the
+   issue CLOSES - that is the close-rate number Friday depends on; (b) the plug test on a real item with a screen
+   recording (row 11); (c) one item through `npm run night:workflow` (row 7); (d) then the night.
+6. `runs/` is now committed evidence (93 run directories). `runs/rehearsal.log` is stub-only and must stay out of
+   any count of real work.
