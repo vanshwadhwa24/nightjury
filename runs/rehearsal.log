@@ -71,3 +71,20 @@
 2026-12-17T04:39:26.664Z queue refill failed (attempt 3/3): ENOENT: no such file or directory, open '/tmp/emptyhome/.nightjury/sonar.token'
 2026-12-17T04:39:26.664Z queue refill failed: ENOENT: no such file or directory, open '/tmp/emptyhome/.nightjury/sonar.token'; waiting before another attempt
 2026-12-17T04:40:26.062Z night ends: 0 items this session, 1 total, 0 issues closed; stopped by queue refill failed: ENOENT: no such file or directory, open '/tmp/emptyhome/.nightjury/sonar.token'
+2026-12-17T13:30:02.490Z queue: 5 item(s) from vanshwadhwa24_express
+2026-12-17T13:30:02.800Z queue: 35 item(s) from vanshwadhwa24_marked
+2026-12-17T13:30:02.801Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-17T13:30:02.801Z night starts: budget 2m, max 4 items, 0 already done
+2026-12-17T13:30:02.802Z item AaKA6MWQ4rSHQmZEITGT starts on vanshwadhwa24_express
+2026-12-17T13:30:02.802Z REHEARSAL: stubbing item AaKA6MWQ4rSHQmZEITGT for 2s - no model call, no work done, no issue closed
+2026-12-17T13:30:04.805Z item AaKA6MWQ4rSHQmZEITGT rehearsal
+2026-12-17T13:30:09.807Z item AaKA6MVk4rSHQmZEITGP starts on vanshwadhwa24_express
+2026-12-17T13:30:09.807Z REHEARSAL: stubbing item AaKA6MVk4rSHQmZEITGP for 2s - no model call, no work done, no issue closed
+2026-12-17T13:30:11.808Z item AaKA6MVk4rSHQmZEITGP rehearsal
+2026-12-17T13:30:16.809Z item AaKA6MWM4rSHQmZEITGS starts on vanshwadhwa24_express
+2026-12-17T13:30:16.809Z REHEARSAL: stubbing item AaKA6MWM4rSHQmZEITGS for 2s - no model call, no work done, no issue closed
+2026-12-17T13:30:18.810Z item AaKA6MWM4rSHQmZEITGS rehearsal
+2026-12-17T13:30:23.811Z item AaKA6MWL4rSHQmZEITGR starts on vanshwadhwa24_express
+2026-12-17T13:30:23.811Z REHEARSAL: stubbing item AaKA6MWL4rSHQmZEITGR for 2s - no model call, no work done, no issue closed
+2026-12-17T13:30:25.813Z item AaKA6MWL4rSHQmZEITGR rehearsal
+2026-12-17T13:30:30.815Z night ends: 4 items this session, 4 total, 0 issues closed; stopped by item cap reached (4)

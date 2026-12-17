@@ -279,3 +279,37 @@ MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
 
 Tomorrow's gate on starting the night: the two-lane rehearsal shows both lanes, the express shakedown has closed
 an issue through the driver (done, 17 Dec), and the quota is fresh after the 13:30 IST reset.
+
+## 17 Dec, 19:07 IST - the queue problem is solved: two new lanes, 600 source-file items
+
+A classic PAT with `public_repo` (30 days, in `~/.nightjury/gh.token`, mode 600, never in a repo, to be deleted
+when the hackathon closes on 23 Dec) replaced the fine-grained one, because the fine-grained picker would not list
+`moment` or `validator.js` on either the edit or the create page. A classic token has no picker, so it covers every
+fork he owns, including any forked later.
+
+An empty commit to each fork's default branch started Sonar autoscan, and the three projects are now analysed:
+
+| Lane | Open | Source-file items (the driver's own filter) | Mechanical | Top rules |
+|---|---|---|---|---|
+| moment (branch `develop`) | 501 | **491** | 303 (60%) | S7773 x293, S7767 x74, S6861 x67 |
+| validator.js (branch `master`) | 117 | **109** | 103 (88%) | S7773 x103 |
+| marked (branch `master`) | 115 | 36 | 0 | S8786, HTML fixtures |
+| express (branch `master`) | 68 | 5 | 12 | S5332 x32, S2871 x7 |
+| async (branch `master`) | 1876 | - | 2 | Web rules only; not our shapes |
+
+So the night no longer has a queue problem: it has 600 source-file items across two lanes that are dominated by
+`S7773`, the rule that closed 7 issues on express today. The Friday command becomes:
+
+```bash
+TARGET_URL=https://github.com/vanshwadhwa24/moment.git TARGET_DIR=/tmp/nightjury-moment \
+SONAR_PROJECT=vanshwadhwa24_moment TARGET_BASE=develop \
+NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
+NIGHTJURY_SECOND_DIR=/tmp/nightjury-validator \
+NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/validator.js.git \
+MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
+  npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20
+```
+
+Before Friday, in this order: the validator.js shakedown must close its issue through the driver (running now), the
+moment lane needs one item by hand because its PR analysis has never run, and the two-lane stub rehearsal must show
+both lanes. Express stays out of the night: 5 source-file items is not a lane, and it has done its job.

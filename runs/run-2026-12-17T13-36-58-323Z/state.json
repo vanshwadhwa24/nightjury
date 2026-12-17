@@ -1,0 +1,69 @@
+{
+  "runId": "run-2026-12-17T13-36-58-323Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isvat-js-12",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "c4a213794f596f638442adc2461b9d009ba09bcb",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIWFEaoLVsoSICLH"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isVAT.js",
+    "lineRange": "12",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isVAT.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isVAT.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "1: import assertString from './util/assertString';\r\n2: import * as algorithms from './util/algorithms';\r\n3: \r\n4: const AU = (str) => {\r\n5:   const match = str.match(/^(AU)?(\\d{11})$/);\r\n6:   if (!match) {\r\n7:     return false;\r\n8:   }\r\n9:   // @see {@link https://abr.business.gov.au/Help/AbnFormat}\r\n10:   const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];\r\n11:   str = str.replace(/^AU/, '');\r\n12:   const ABN = (parseInt(str.slice(0, 1), 10) - 1).toString() + str.slice(1);\r\n13:   let total = 0;\r\n14:   for (let i = 0; i < 11; i++) {\r\n15:     total += weights[i] * ABN.charAt(i);\r\n16:   }\r\n17:   return (total !== 0 && total % 89 === 0);\r\n18: };\r\n19: \r\n20: const CH = (str) => {\r\n21:   // @see {@link https://www.ech.ch/de/ech/ech-0097/5.2.0}\r\n22:   const hasValidCheckNumber = (digits) => {\r\n23:     const lastDigit = digits.pop(); // used as check number\r\n24:     const weights = [5, 4, 3, 2, 7, 6, 5, 4];\r\n25:     const calculatedCheckNumber = (11 - (digits.reduce((acc, el, idx) =>\r\n26:       acc + (el * weights[idx]), 0) % 11)) % 11;\r\n27: \r"
+  },
+  "baseSha": "c4a213794f596f638442adc2461b9d009ba09bcb",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isvat-js-12",
+  "outcome": "completed",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global `parseInt` with `Number.parseInt` in `src/lib/isVAT.js` to satisfy SonarQube rule javascript:S7773.",
+    "rule_satisfied": "The rule requires using `Number` constructor methods instead of global parsing functions. I replaced `parseInt()` with `Number.parseInt()` to eliminate the use of the global function.",
+    "files_touched": [
+      "src/lib/isVAT.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build, exit code 0; npm run lint, exit code 0.",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_cbb9349e5ef85a9c",
+  "costUsd": 0.009713,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-af98f1eee07fefd1",
+  "commitSha": "6335916d7491efa4465a650d474e4967ae828746",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  }
+}
