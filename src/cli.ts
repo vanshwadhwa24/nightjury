@@ -144,7 +144,9 @@ function parseRunOptions(): Options {
   });
   const checks = values.check ?? [];
   return {
-    issueKey: values.issue,
+    // A workflow node passes the key in the environment rather than in argv, so it never has to be assembled into
+    // a command line. Both routes end up here.
+    issueKey: values.issue ?? process.env.NIGHTJURY_ISSUE_KEY,
     runId: values.run,
     until: (values.until ?? "judge") as Stage,
     checkCommands: checks.length > 0 ? checks : ["npm run build:esbuild", "npm run test:unit"],

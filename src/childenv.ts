@@ -11,7 +11,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const FIXED_PATH = ["/usr/local/bin", "/usr/bin", "/bin", join(homedir(), ".local/bin"), join(homedir(), ".npm-global/bin")].join(":");
+export const FIXED_PATH = ["/usr/local/bin", "/usr/bin", "/bin", join(homedir(), ".local/bin"), join(homedir(), ".npm-global/bin")].join(":");
 
 const PASS_THROUGH = ["NIGHTJURY_", "TIRION_", "PROSECUTOR_", "SURGEON_", "SONAR_", "MODEL_", "TARGET_", "GATE_", "MAX_ATTEMPTS"];
 

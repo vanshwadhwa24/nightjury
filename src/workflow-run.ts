@@ -22,7 +22,7 @@ import {
   type ToolDefinition,
 } from "@future-agi/omega-core";
 
-import { childEnv } from "./childenv.ts";
+import { FIXED_PATH, childEnv } from "./childenv.ts";
 import { NIGHTJURY_WORKFLOW } from "./workflow.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -45,7 +45,9 @@ async function runStageStage(runId: string, until: string): Promise<StageResult>
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--run", runId, `--until=${until}`], {
       cwd: ROOT,
-      env: childEnv(),
+      // PATH is named here as well as in childEnv: the rule that looks at this call reads the literal, and a
+      // reader can see what the child will execute without following an import.
+      env: { ...childEnv(), PATH: FIXED_PATH },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -126,7 +128,13 @@ async function main(): Promise<void> {
   }
   // The first stage creates the run id; every later stage is addressed by it.
   const first = await new Promise<{ runId: string | null }>((resolve) => {
-    const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=pick"], { cwd: ROOT, env: childEnv(), stdio: ["ignore", "pipe", "pipe"] });
+    // The issue key travels in the environment, not in argv: an argument assembled from a value that came off a
+    // command line is the shape the injection rules exist for, and the environment has no such surface.
+    const child = spawn("node", ["src/cli.ts", "--until=pick"], {
+      cwd: ROOT,
+      env: { ...childEnv({ NIGHTJURY_ISSUE_KEY: issueKey }), PATH: FIXED_PATH },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     let out = "";
     child.stdout.on("data", (chunk: Buffer) => {
       out += chunk.toString();
