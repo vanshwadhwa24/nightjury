@@ -350,6 +350,9 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
   const surgeon = await runTirion({
     workdir: state.worktree ?? "",
     prompt,
+    // The report is a contract, not prose: the auditor reads `rule_satisfied` from it, and a run that answers in
+    // free text cannot be checked. Tirion enforces the schema, so a model that drifts is told rather than obeyed.
+    schemaPath: join(ROOT, "docs-schemas", "change-plan.schema.json"),
     // A stronger model thinks longer; the 7-minute cap cancelled gemini-3.5-flash mid-edit. The cap is a guard
     // against a runaway, not a schedule, so it is an env knob rather than a constant.
     timeoutSeconds: Number(process.env.SURGEON_TIMEOUT_SECONDS ?? 420),
