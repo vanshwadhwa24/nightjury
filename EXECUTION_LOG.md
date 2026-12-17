@@ -671,3 +671,16 @@ finish tonight. The marked lane is unaffected.
   touching line 356, and the anti-cheat refused with `ISSUE_LINE_UNTOUCHED` - a correct refusal, not a defect.
 - So the CLOSED line waits for the 13:32 reset, when 500 calls on 3.5-lite become available again. Nothing else
   is missing: reproduction red-then-green, judge plumbing, gate read, merge and verify have each been exercised.
+
+## 2026-12-17 05:43 IST - the dogfood lane is live, and the stop line names its reason
+
+- `night.ts` now takes lanes. `NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_nightjury` adds NightJury's own repository
+  as a second lane: its own SonarQube issues and its own quality gate. Queue entries carry their lane, and each
+  item runs in the right clone with the right project key.
+- Verified with no model calls: `node src/night.ts --minutes 0` printed
+  `queue: 32 item(s) from vanshwadhwa24_marked`, `queue: 8 item(s) from vanshwadhwa24_nightjury`,
+  `queue filled with 40 source-file items across 2 lane(s)`, then
+  `night ends: 0 items this session, 5 total, 0 issues closed; stopped by time budget reached`.
+- Our own gate is red: `api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` -> `status: ERROR`,
+  `new_security_rating 4`, 17 open issues (`tssecurity:S8689` in `src/cli.ts` worst). That is now the top item
+  after the 13:32 reset, and the dogfood lane is the permanent way it gets fixed.

@@ -194,3 +194,9 @@ action. The rule that matters most: nothing is marked done without a command out
 2. Until 13:32, do only work that needs no model calls: demo script from real evidence, WINNING_CHECKLIST,
    README accuracy pass, and the paced-night verification with stubs.
 3. Groq key is still the one ask for him (console.groq.com, free).
+
+## 2026-12-17 05:43 IST - order after the 13:32 reset
+1. Pacing rehearsal (one item, timed) then the CLOSED line on S2310 `AaKAKUi85YKgPPERkDNQ`, on 3.5-lite.
+2. Then the dogfood lane: `NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_nightjury`, crew's own issues until the gate on
+   main is green; then put the gate link and the date in WINNING_CHECKLIST.md row 5.
+3. If the crew cannot close its own issues, that is a Friday-sized finding - report it the same day.

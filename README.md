@@ -49,6 +49,7 @@ Environment the runner reads (all optional except the tokens):
 | `SURGEON_TIMEOUT_SECONDS`, `PROSECUTOR_TIMEOUT_SECONDS` | Per-session caps; a strong model needs more than a lite one |
 | `MAX_ATTEMPTS` | How many times a refused item is re-briefed with the refusal as a constraint |
 | `--check` | The commands that execute the target's tests (defaults are read from its `package.json`) |
+| `NIGHTJURY_SECOND_PROJECT`, `NIGHTJURY_SECOND_DIR`, `NIGHTJURY_SECOND_URL` | A second lane for the night. Set to `vanshwadhwa24_nightjury` and the crew works its own repository: its own SonarQube issues, its own quality gate |
 
 One item, by hand, against a fork:
 

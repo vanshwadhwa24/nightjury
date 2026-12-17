@@ -68,34 +68,80 @@ interface NightState {
   done: { issueKey: string; outcome: string; closed: boolean; at: string }[];
 }
 
+interface Lane {
+  readonly project: string;
+  readonly dir: string;
+  readonly url: string;
+}
+
+/**
+ * The lanes a night works through.
+ *
+ * The first lane is the main target. The second, when `NIGHTJURY_SECOND_PROJECT` is set, is NightJury's own
+ * repository: its own SonarQube issues and its own quality gate, which is a mandatory submission requirement and
+ * the cleanest evidence that the crew fixes real code - the code a judge is reading. Dogfood items are also the
+ * cheapest in calls, because they are small and the crew knows the codebase.
+ */
+function lanes(): readonly Lane[] {
+  const primary: Lane = {
+    project: process.env.SONAR_PROJECT ?? "vanshwadhwa24_marked",
+    dir: process.env.TARGET_DIR ?? join(ROOT, "state", "target"),
+    url: process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git",
+  };
+  const second = process.env.NIGHTJURY_SECOND_PROJECT;
+  if (second === undefined || second === "") {
+    return [primary];
+  }
+  return [
+    primary,
+    {
+      project: second,
+      dir: process.env.NIGHTJURY_SECOND_DIR ?? join(ROOT, "state", "dogfood"),
+      url: process.env.NIGHTJURY_SECOND_URL ?? "https://github.com/vanshwadhwa24/nightjury.git",
+    },
+  ];
+}
+
+/** A queue entry carries its lane, because a night works more than one repository. */
+function encode(lane: Lane, issueKey: string): string {
+  return `${lane.project}|${lane.dir}|${lane.url}|${issueKey}`;
+}
+
+function decode(entry: string): { lane: Lane; issueKey: string } {
+  const parts = entry.split("|");
+  const [project = "", dir = "", url = ""] = parts;
+  return { lane: { project, dir, url }, issueKey: parts.slice(3).join("|") };
+}
+
 /** Fill the queue from SonarQube: source files only, because fixture issues are not work (see EXECUTION_LOG). */
 async function fillQueue(state: NightState): Promise<void> {
   const token = (await readFile(join(process.env.HOME ?? ".", ".nightjury", "sonar.token"), "utf8")).trim();
-  const config: SonarConfig = {
-    host: "https://sonarcloud.io",
-    token,
-    projectKey: process.env.SONAR_PROJECT ?? "vanshwadhwa24_marked",
-  };
-  const issues = await listIssues(config, 200);
   const done = new Set(state.done.map((entry) => entry.issueKey));
-  const queued = new Set(state.queue);
-  for (const issue of issues) {
-    if (done.has(issue.key) || queued.has(issue.key)) {
-      continue;
+  const queued = new Set(state.queue.map((entry) => decode(entry).issueKey));
+  for (const lane of lanes()) {
+    const config: SonarConfig = { host: "https://sonarcloud.io", token, projectKey: lane.project };
+    const issues = await listIssues(config, 200);
+    let added = 0;
+    for (const issue of issues) {
+      if (done.has(issue.key) || queued.has(issue.key)) {
+        continue;
+      }
+      const path = issue.component.split(":").at(-1) ?? "";
+      // Any source file, in any of the languages these targets are written in: express is JavaScript, marked is
+      // TypeScript, and a .ts-only filter silently emptied the queue on the second target.
+      if (path.startsWith("test/") || !/\.(ts|js|mjs|cjs)$/.test(path)) {
+        continue;
+      }
+      state.queue.push(encode(lane, issue.key));
+      queued.add(issue.key);
+      added += 1;
+      if (state.queue.length >= 40) {
+        break;
+      }
     }
-    const path = issue.component.split(":").at(-1) ?? "";
-    // Any source file, in any of the languages these targets are written in: express is JavaScript, marked is
-    // TypeScript, and a .ts-only filter silently emptied the queue on the second target.
-    if (path.startsWith("test/") || !/\.(ts|js|mjs|cjs)$/.test(path)) {
-      continue;
-    }
-    state.queue.push(issue.key);
-    queued.add(issue.key);
-    if (state.queue.length >= 40) {
-      break;
-    }
+    await log(`queue: ${added} item(s) from ${lane.project}`);
   }
-  await log(`queue filled with ${state.queue.length} source-file items`);
+  await log(`queue filled with ${state.queue.length} source-file items across ${lanes().length} lane(s)`);
 }
 
 async function log(line: string): Promise<void> {
@@ -150,11 +196,12 @@ async function saveQueue(state: NightState): Promise<void> {
 }
 
 /** Run one item in a child process, so a crash in a stage cannot take the night down with it. */
-async function runItem(issueKey: string): Promise<{ outcome: string; closed: boolean; runId: string | null }> {
+async function runItem(entry: string): Promise<{ outcome: string; closed: boolean; runId: string | null }> {
+  const { lane, issueKey } = decode(entry);
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
       cwd: ROOT,
-      env: { ...process.env },
+      env: { ...process.env, SONAR_PROJECT: lane.project, TARGET_DIR: lane.dir, TARGET_URL: lane.url },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -246,7 +293,8 @@ async function main(): Promise<void> {
         break;
       }
       await heartbeat();
-      await log(`item ${issueKey} starts`);
+      const laneOf = decode(issueKey).lane;
+      await log(`item ${issueKey} starts on ${laneOf.project}`);
       const result = await runItem(issueKey);
       await spendBudget(ESTIMATE_CALLS_PER_ITEM);
       if (result.outcome === "rate_limited") {
@@ -254,7 +302,7 @@ async function main(): Promise<void> {
         await new Promise((resolve) => setTimeout(resolve, 15 * 60 * 1000));
       }
       processed += 1;
-      state.done.push({ issueKey, outcome: result.outcome, closed: result.closed, at: new Date().toISOString() });
+      state.done.push({ issueKey: decode(issueKey).issueKey, outcome: result.outcome, closed: result.closed, at: new Date().toISOString() });
       await saveQueue(state);
       await log(
         `item ${issueKey} ${result.outcome}${result.closed ? " issue CLOSED" : ""}${result.runId === null ? "" : ` (${result.runId})`}`,
