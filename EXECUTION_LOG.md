@@ -865,3 +865,18 @@ edit that overlaps the line.
 - The auditor refuses a change whose report does not name the rule: `RULE_NOT_NAMED`.
 
 Verified on S2310 without a model call: `rule text: 3025 characters; code context: 31 lines`.
+
+## 2026-12-17 14:03 IST - first full promotion through the rule-aware brief, and it exposed one more audit hole
+
+The S6861 item ran the whole chain and merged: `judge: promote`, `proof: ok`, `merge: merged 7f88b865`, release
+gate `consolidated`. PR https://github.com/vanshwadhwa24/marked/pull/13. The prosecutor's CODE_SMELL guidance did
+its job - it answered `no_refutation` instead of writing nothing, which is what unblocked the judge.
+
+But the issue is still OPEN, and the reason is precise: the flagged line is 21 (`export let _defaults`) and the
+change edited line 24 (`_defaults = newDefaults` -> `Object.assign(...)`). The hunk header covered line 21, so
+`auditIssueLine` accepted it - a hunk that CONTAINS the reported line was being treated as a change TO it.
+
+Fixed: only an added or removed line counts as touching the defect (`current` tracks the old-file line number, and
+only `+`/`-` lines at that number set `touched`). The test fixture was itself imprecise - it asserted the hunk range
+rather than the changed line - so the fixture gained the one context line that makes its changed line 131, which is
+what the test meant. 36 tests green.

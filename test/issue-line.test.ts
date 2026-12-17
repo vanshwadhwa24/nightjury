@@ -18,6 +18,7 @@ const diffAtLine131 = `diff --git a/src/rules.ts b/src/rules.ts
 --- a/src/rules.ts
 +++ b/src/rules.ts
 @@ -128,7 +128,7 @@ export const other = {
+   // one context line so the changed line below is the reported line 131, as in the real diff
    nestedContainerMarkers: /^(?: {0,3}(?:(?:[*+-]|\\d{1,9}[.)])[ \\t]+|>[ \\t]?))+/,
 -  listTextInterrupt: /^(?:[><])|\\|/,
 +  listTextInterrupt: /^(?:(?:[><])|\\|)/,

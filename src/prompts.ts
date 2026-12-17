@@ -57,6 +57,21 @@ export async function surgeonPrompt(input: SurgeonPromptInput): Promise<string> 
         : "This item is a CODE_SMELL. Its proof is behaviour preservation: the existing suite must stay green. Do not add or edit test files.",
     work_item_id: input.workItem.id,
     attempt: String(input.attempt),
+    type_guidance:
+      input.workItem.issueType === "CODE_SMELL"
+        ? [
+            "This item is a CODE_SMELL: the claim is that behaviour did not change.",
+            "So the question is narrow - can you find an input for which this change alters what the code does?",
+            "If you can, write the test that shows it and report `broken`.",
+            "If you cannot, that is the expected answer for a smell: end with exactly one line,",
+            "`NO_REFUTATION: <what you tried and why behaviour cannot differ>`, and do not write a test file.",
+            "A clean no_refutation is a pass here. Writing nothing is not.",
+          ].join(" ")
+        : [
+            "This item is a " + input.workItem.issueType + ": the claim is that a real defect is fixed.",
+            "Try hard to reach the defect by another path - a sibling branch, an empty value, a boundary, a repeated",
+            "call. A test that fails on this change and passes on the parent is the strongest answer.",
+          ].join(" "),
   });
 }
 
@@ -79,5 +94,20 @@ export async function prosecutorPrompt(input: ProsecutorPromptInput): Promise<st
     diff_summary: input.diffSummary,
     work_item_id: input.workItem.id,
     attempt: String(input.attempt),
+    type_guidance:
+      input.workItem.issueType === "CODE_SMELL"
+        ? [
+            "This item is a CODE_SMELL: the claim is that behaviour did not change.",
+            "So the question is narrow - can you find an input for which this change alters what the code does?",
+            "If you can, write the test that shows it and report `broken`.",
+            "If you cannot, that is the expected answer for a smell: end with exactly one line,",
+            "`NO_REFUTATION: <what you tried and why behaviour cannot differ>`, and do not write a test file.",
+            "A clean no_refutation is a pass here. Writing nothing is not.",
+          ].join(" ")
+        : [
+            "This item is a " + input.workItem.issueType + ": the claim is that a real defect is fixed.",
+            "Try hard to reach the defect by another path - a sibling branch, an empty value, a boundary, a repeated",
+            "call. A test that fails on this change and passes on the parent is the strongest answer.",
+          ].join(" "),
   });
 }

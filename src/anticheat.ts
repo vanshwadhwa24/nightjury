@@ -237,6 +237,8 @@ export function auditIssueLine(diffText: string, filePath: string, line: number)
   let inFile = false;
   let touched = false;
   let sawFile = false;
+  /** The line number in the OLD file that the next diff line refers to. */
+  let current = 0;
   for (const raw of diffText.split("\n")) {
     const fileMatch = DIFF_FILE.exec(raw);
     if (fileMatch?.[2] !== undefined) {
@@ -249,12 +251,25 @@ export function auditIssueLine(diffText: string, filePath: string, line: number)
     }
     const range = hunk.exec(raw);
     if (range?.[1] !== undefined) {
-      const start = Number(range[1]);
-      const count = range[2] === undefined ? 1 : Number(range[2]);
-      if (line >= start && line <= start + Math.max(count, 1) - 1) {
+      current = Number(range[1]);
+      continue;
+    }
+    // A hunk that merely CONTAINS the reported line is not a change to it: the first promotion through the new
+    // brief edited line 24 of a file whose issue was line 21, the hunk header covered 21, and the issue stayed open.
+    // Only an added or removed line counts as touching the defect.
+    if (raw.startsWith("+") || raw.startsWith("-")) {
+      if (raw.startsWith("-") && current === line) {
         touched = true;
       }
+      if (raw.startsWith("+") && current === line) {
+        touched = true;
+      }
+      if (!raw.startsWith("+")) {
+        current += 1;
+      }
+      continue;
     }
+    current += 1;
   }
   if (!sawFile) {
     findings.push({ ruleId: "ISSUE_FILE_UNTOUCHED", severity: "block", detail: `the issue is in ${filePath} and the diff does not touch it` });
