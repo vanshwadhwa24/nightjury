@@ -727,3 +727,8 @@ of completed work, which is a disqualification, so it was removed rather than ex
 Genuine counts right now, from SonarQube and GitHub, not from the log: marked 116 issues, 0 CLOSED (65 BUG,
 42 CODE_SMELL, 9 VULNERABILITY); nightjury 17 issues, 0 CLOSED (15 VULNERABILITY, 2 CODE_SMELL); three NightJury
 commits merged on marked master (`5c4cf350`, `05f6b540`, `f2c05926`), none of which closed its issue.
+
+- Ledger guard, the other direction: `Ledger.append` now refuses a claim that carries no evidence - `promoted`
+  needs `commitSha` and `patchRecordId`, `gate_passed`, `published` and `prosecuted` need `commitSha` - with
+  `refusing to record promoted without commitSha: a claim without its evidence is not a ledger line`. 36 tests
+  green, including a new one that asserts both refusals and that nothing is written.

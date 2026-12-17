@@ -50,6 +50,8 @@ test("an edited entry is caught at its own sequence number", async () => {
     event: "promoted",
     actor: "judge",
     reason: "gate passed",
+    commitSha: "5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+    patchRecordId: "odw-3f5bba8bf39b6610",
   });
   const raw = await readFile(path, "utf8");
   await writeFile(path, raw.replace("gate passed", "gate failed"), "utf8");
@@ -66,12 +68,35 @@ test("a dropped entry breaks the chain", async () => {
       event,
       actor: "judge",
       reason: event,
+      commitSha: "5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+      patchRecordId: "odw-3f5bba8bf39b6610",
     });
   }
   const lines = (await readFile(path, "utf8")).split("\n").filter(Boolean);
   await writeFile(path, `${lines[0]}\n${lines[2]}\n`, "utf8");
   // The survivor after the gap is sequence 3, and its prevHash no longer names its predecessor.
   assert.equal(await ledger.verify(), 3);
+});
+
+test("a promotion without its evidence is refused", async () => {
+  const { ledger } = await tempLedger();
+  await assert.rejects(
+    ledger.append({ runId: "run-1", workItemId: "item-1", attempt: 1, event: "promoted", actor: "judge", reason: "trust me" }),
+    /refusing to record promoted without commitSha/,
+  );
+  await assert.rejects(
+    ledger.append({
+      runId: "run-1",
+      workItemId: "item-1",
+      attempt: 1,
+      event: "promoted",
+      actor: "judge",
+      reason: "trust me",
+      commitSha: "5b8135d263fe6e541a8e5dfd88ae4488f00849ae",
+    }),
+    /refusing to record promoted without patchRecordId/,
+  );
+  assert.equal((await ledger.entries()).length, 0);
 });
 
 test("canonical JSON does not depend on key order", () => {

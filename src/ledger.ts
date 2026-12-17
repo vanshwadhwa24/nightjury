@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { appendFile, readFile } from "node:fs/promises";
 
-import type { LedgerEntry, LedgerEntryInput } from "./types.ts";
+import type { LedgerEntry, LedgerEntryInput, LedgerEvent } from "./types.ts";
 
 /** Stable stringify: sorted keys, no whitespace, so the hash does not depend on key order. */
 export function canonicalJson(value: unknown): string {
@@ -50,6 +50,14 @@ export interface LedgerAppendResult {
   readonly seq: number;
 }
 
+/** The identifiers each claim must carry, so a line cannot assert work that left no trace. */
+const EVIDENCE: Partial<Record<LedgerEvent, readonly (keyof LedgerEntryInput)[]>> = {
+  promoted: ["commitSha", "patchRecordId"],
+  gate_passed: ["commitSha"],
+  prosecuted: ["commitSha"],
+  published: ["commitSha"],
+};
+
 export class Ledger {
   readonly #path: string;
 
@@ -58,6 +66,16 @@ export class Ledger {
   }
 
   async append(input: LedgerEntryInput): Promise<LedgerAppendResult> {
+    // A line that claims work has to carry the identifiers that prove it: a promotion without a commit and an
+    // Omega patch record, a gate pass without a commit, a prosecution without the commit it attacked. The ledger
+    // is the only thing the morning report trusts, so it refuses an entry it cannot tie to real work.
+    const required = EVIDENCE[input.event] ?? [];
+    for (const field of required) {
+      const value = input[field];
+      if (typeof value !== "string" || value.trim() === "") {
+        throw new Error(`refusing to record ${input.event} without ${String(field)}: a claim without its evidence is not a ledger line`);
+      }
+    }
     if (Number(process.env.NIGHT_STUB_SECONDS ?? 0) > 0) {
       // The ledger is the record of what the crew actually did. A rehearsal is not that, and a stub that could
       // append here would be indistinguishable from a real promotion a week later.
