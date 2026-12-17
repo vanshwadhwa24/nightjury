@@ -10,7 +10,7 @@
  * Resume:   node src/cli.ts --run <run-id> --until=judge
  */
 
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -170,6 +170,30 @@ async function resolveCheckCommands(repoDir: string, options: Options): Promise<
   }
   const available = wanted.filter((name) => scripts[name] !== undefined).map((name) => `npm run ${name}`);
   return available.length > 0 ? available : options.checkCommands;
+}
+
+/**
+ * Has this item already been promoted by an earlier run?
+ *
+ * marked ended up with three pull requests for the same S5850 change because nothing looked backwards: a run
+ * started from scratch, did the same work, and proposed it again. A merged fix is a fact in the ledger, so the
+ * ledger is where the question is answered - before a branch is pushed as a proposal.
+ */
+async function promotedAlready(workItemId: string): Promise<string | null> {
+  let runs: string[] = [];
+  try {
+    runs = await readdir(RUNS_DIR);
+  } catch {
+    return null;
+  }
+  for (const run of runs) {
+    const entries = await new Ledger(join(RUNS_DIR, run, "ledger.jsonl")).entries();
+    const hit = entries.find((entry) => entry.event === "promoted" && entry.workItemId === workItemId);
+    if (hit !== undefined) {
+      return `${run}#${hit.seq}`;
+    }
+  }
+  return null;
 }
 
 async function stagePick(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
@@ -563,7 +587,11 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
   // must be green and the prosecutor must not have refuted it. A red or refuted attempt still gets its branch -
   // the record of what was tried - but not a pull request.
   const presentable = state.childRun?.passed === true && state.prosecutorVerdict !== "broken";
-  if (presentable && pullRequest === undefined) {
+  const priorPromotion = await promotedAlready(state.workItem.id);
+  if (presentable && pullRequest === undefined && priorPromotion !== null) {
+    console.log(`item ${state.workItem.id} already has a merged fix (${priorPromotion}); not proposing it again`);
+  }
+  if (presentable && pullRequest === undefined && priorPromotion === null) {
     const pr = await openPullRequest(
       slug,
       branch,
