@@ -88,3 +88,39 @@
 2026-12-17T13:30:23.811Z REHEARSAL: stubbing item AaKA6MWL4rSHQmZEITGR for 2s - no model call, no work done, no issue closed
 2026-12-17T13:30:25.813Z item AaKA6MWL4rSHQmZEITGR rehearsal
 2026-12-17T13:30:30.815Z night ends: 4 items this session, 4 total, 0 issues closed; stopped by item cap reached (4)
+2026-12-17T13:48:53.768Z lease file was unreadable; replacing it
+2026-12-17T13:48:53.772Z night starts: budget 2m, max 6 items, 4 already done
+2026-12-17T13:48:53.774Z item AaKA6MV14rSHQmZEITGQ starts on vanshwadhwa24_express
+2026-12-17T13:48:53.776Z REHEARSAL: stubbing item AaKA6MV14rSHQmZEITGQ for 2s - no model call, no work done, no issue closed
+2026-12-17T13:48:55.778Z item AaKA6MV14rSHQmZEITGQ rehearsal
+2026-12-17T13:49:00.779Z item AaKAKUm55YKgPPERkDNv starts on vanshwadhwa24_marked
+2026-12-17T13:49:00.779Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNv for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:02.780Z item AaKAKUm55YKgPPERkDNv rehearsal
+2026-12-17T13:49:07.781Z item AaKAKUm55YKgPPERkDNw starts on vanshwadhwa24_marked
+2026-12-17T13:49:07.782Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNw for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:09.783Z item AaKAKUm55YKgPPERkDNw rehearsal
+2026-12-17T13:49:14.784Z item AaKAKUm55YKgPPERkDNx starts on vanshwadhwa24_marked
+2026-12-17T13:49:14.784Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNx for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:16.785Z item AaKAKUm55YKgPPERkDNx rehearsal
+2026-12-17T13:49:21.786Z item AaKAKUnO5YKgPPERkDNy starts on vanshwadhwa24_marked
+2026-12-17T13:49:21.786Z REHEARSAL: stubbing item AaKAKUnO5YKgPPERkDNy for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:23.788Z item AaKAKUnO5YKgPPERkDNy rehearsal
+2026-12-17T13:49:28.789Z item AaKAKUnO5YKgPPERkDNz starts on vanshwadhwa24_marked
+2026-12-17T13:49:28.789Z REHEARSAL: stubbing item AaKAKUnO5YKgPPERkDNz for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:30.790Z item AaKAKUnO5YKgPPERkDNz rehearsal
+2026-12-17T13:49:35.791Z night ends: 6 items this session, 10 total, 0 issues closed; stopped by item cap reached (6)
+2026-12-17T13:49:43.576Z queue: 40 item(s) from vanshwadhwa24_moment
+2026-12-17T13:49:43.898Z queue: 1 item(s) from vanshwadhwa24_validator.js
+2026-12-17T13:49:43.900Z queue filled with 41 source-file items across 2 lane(s)
+2026-12-17T13:49:43.900Z night starts: budget 2m, max 6 items, 0 already done
+2026-12-17T13:49:43.901Z item AaKDycvAX7KMGjen8Zc4 starts on vanshwadhwa24_moment
+2026-12-17T13:49:43.901Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc4 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:45.902Z item AaKDycvAX7KMGjen8Zc4 rehearsal
+2026-12-17T13:49:50.903Z item AaKDycvAX7KMGjen8Zc5 starts on vanshwadhwa24_moment
+2026-12-17T13:49:50.903Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc5 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:52.905Z item AaKDycvAX7KMGjen8Zc5 rehearsal
+2026-12-17T13:49:57.906Z item AaKDycvAX7KMGjen8Zc6 starts on vanshwadhwa24_moment
+2026-12-17T13:49:57.906Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc6 for 2s - no model call, no work done, no issue closed
+2026-12-17T13:49:59.907Z item AaKDycvAX7KMGjen8Zc6 rehearsal
+2026-12-17T13:50:04.907Z model budget exhausted (10 calls left of 400); stopping
+2026-12-17T13:50:04.908Z night ends: 3 items this session, 3 total, 0 issues closed; stopped by model budget exhausted (10 calls left of 400)

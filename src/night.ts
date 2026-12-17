@@ -137,6 +137,10 @@ async function fillQueue(state: NightState): Promise<void> {
   const token = (await readFile(join(process.env.HOME ?? ".", ".nightjury", "sonar.token"), "utf8")).trim();
   const done = new Set(state.done.map((entry) => entry.issueKey));
   const queued = new Set(state.queue.map((entry) => decode(entry).issueKey));
+  // Each lane gets its share of the queue, not whatever is left after the first lane fills it. The first version
+  // capped the queue at 40 overall inside the lane loop, so moment's 371 items filled all 40 and validator.js got
+  // one, which is not a two-lane night.
+  const perLane = Math.max(1, Math.ceil(40 / lanes().length));
   for (const lane of lanes()) {
     const config: SonarConfig = { host: "https://sonarcloud.io", token, projectKey: lane.project };
     const issues = await listIssues(config, 200);
@@ -162,7 +166,7 @@ async function fillQueue(state: NightState): Promise<void> {
       state.queue.push(encode(lane, issue.key));
       queued.add(issue.key);
       added += 1;
-      if (state.queue.length >= 40) {
+      if (added >= perLane || state.queue.length >= 40) {
         break;
       }
     }

@@ -1,0 +1,83 @@
+{
+  "runId": "run-2026-12-17T13-44-53-012Z",
+  "workItem": {
+    "id": "javascript-s6861-src-lib-units-day-of-week-js-116",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+    "sonarProjectKey": "vanshwadhwa24_moment",
+    "issueKeys": [
+      "AaKDycnVX7KMGjen8ZZO"
+    ],
+    "ruleKey": "javascript:S6861",
+    "ruleName": "javascript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/lib/units/day-of-week.js",
+    "lineRange": "116",
+    "issueMessage": "Exporting mutable 'var' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/lib/units/day-of-week.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/lib/units/day-of-week.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Mutable variables should not be exported (CODE_SMELL)\n\nWhy is this an issue? \n In JavaScript, a mutable variable is one whose value can be changed after it has been initially set. This is in contrast to immutable variables,\nwhose values cannot be changed once they are set. \n Exporting mutable variables can lead to unpredictable behavior and bugs in your code. This is because any module that imports the variable can\nchange its value. If multiple modules import and change the value of the same variable, it can become difficult to track what the current value of the\nvariable is and which module changed it last. \n How to fix it \n If the value of the variable does not need to change, you can declare it as a constant using the `const` keyword. Alternatively, if you\nhave a group of related variables that need to be mutable, consider using a class to encapsulate them. You can then export an instance of the class,\nor a factory function that creates instances of the class. \n Code examples \n Noncompliant code example \n\nlet mutableVar = \"initial value\";\n\nexport { mutableVar }; // Noncompliant\n\n Compliant solution \n\nconst immutableVar = \"constant value\";\nexport { immutableVar };\n\n or \n\nclass MyClass {\n constructor() {\n this.mutableVar = \"initial value\";\n }\n}\n\nexport function createMyClass() {\n return new MyClass();\n}\n\n Resources \n Documentation \n \n eslint-plugin-import - Rule no-mutable-exports \n MDN web docs - let \n MDN web docs - const \n MDN web docs - Mutable \n MDN web docs - Immutable",
+    "codeContext": "101:     return null;\n102: }\n103: \n104: function parseIsoWeekday(input, locale) {\n105:     if (typeof input === 'string') {\n106:         return locale.weekdaysParse(input) % 7 || 7;\n107:     }\n108:     return isNaN(input) ? null : input;\n109: }\n110: \n111: // LOCALES\n112: function shiftWeekdays(ws, n) {\n113:     return ws.slice(n, 7).concat(ws.slice(0, n));\n114: }\n115: \n116: var defaultLocaleWeekdays =\n117:         'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'),\n118:     defaultLocaleWeekdaysShort = 'Sun_Mon_Tue_Wed_Thu_Fri_Sat'.split('_'),\n119:     defaultLocaleWeekdaysMin = 'Su_Mo_Tu_We_Th_Fr_Sa'.split('_'),\n120:     defaultWeekdaysRegex = matchWord,\n121:     defaultWeekdaysShortRegex = matchWord,\n122:     defaultWeekdaysMinRegex = matchWord,\n123:     weekdaysParseProperties = [\n124:         'weekdaysParse',\n125:         'fullWeekdaysParse',\n126:         'shortWeekdaysParse',\n127:         'minWeekdaysParse',\n128:         'weekdaysRegex',\n129:         'weekdaysShortRegex',\n130:         'weekdaysMinRegex',\n131:         'weekdaysStrictRegex',"
+  },
+  "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s6861-src-lib-units-day-of-week-js-116",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S6861",
+    "attempt": 1,
+    "summary": "Replaced mutable 'var' exports with 'const' declarations in src/lib/units/day-of-week.js to comply with S6861.",
+    "rule_satisfied": "The rule checks for mutable exported variables; I changed the 'var' declarations to 'const', ensuring the exported bindings are immutable.",
+    "files_touched": [
+      "src/lib/units/day-of-week.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build, exit code: 0, passed",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_0002f2cbc93c6d90",
+  "costUsd": 0.023361,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-64abaaf75e369e54",
+  "commitSha": "d1284cc19eaf87cf4994de35a72240152d306511",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 38)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 38)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I examined the change in src/lib/units/day-of-week.js where `var` was replaced by `const` for the default weekdays constants and `weekdaysParseProperties` array, and tried various inputs, locale parsing methods, property reassignments, and ; NO_REFUTATION: I examined the change in src/lib/units/day-of-week.js where `var` was replaced by `const` for the default weekdays constants and `weekdaysParseProperties` array, and tried various inputs, locale parsing methods, property reassignments, and edge cases with weekdays arrays; however, because these declarations are block-scoped top-level module constants in an ES module where lexical binding and hoisting behave identically for module-level `const` versus `var` (and none of them are redeclared or mutated externally), observable runtime behavior, test suites, and public API exports re",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s6861-src-lib-units-day-of-week-js-116-attempt-1",
+  "pullRequest": 1,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/moment/pull/1",
+  "gateWaitedMs": 165389,
+  "gateAnalysedSha": "d1284cc19eaf87cf4994de35a72240152d306511",
+  "proofOk": true,
+  "mergeSha": "42afa04397377686c8e59631d62da305ad4bbe2e"
+}
