@@ -1,0 +1,86 @@
+{
+  "runId": "run-2026-12-17T13-22-26-868Z",
+  "workItem": {
+    "id": "javascript-s7773-lib-utils-js-111",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "sonarProjectKey": "vanshwadhwa24_express",
+    "issueKeys": [
+      "AaKA6MUa4rSHQmZEITGL"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "lib/utils.js",
+    "lineRange": "111",
+    "issueMessage": "Prefer `Number.parseFloat` over `parseFloat`.",
+    "allowedPaths": [
+      "lib/utils.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on lib/utils.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "96:     var splitIndex = str.indexOf('=', index);\n97:     if (splitIndex === -1) break;\n98: \n99:     var colonIndex = str.indexOf(';', index);\n100:     var endIndex = colonIndex === -1 ? length : colonIndex;\n101: \n102:     if (splitIndex > endIndex) {\n103:       index = str.lastIndexOf(';', splitIndex - 1) + 1;\n104:       continue;\n105:     }\n106: \n107:     var key = str.slice(index, splitIndex).trim();\n108:     var value = str.slice(splitIndex + 1, endIndex).trim();\n109: \n110:     if (key === 'q') {\n111:       ret.quality = parseFloat(value);\n112:     } else {\n113:       ret.params[key] = value;\n114:     }\n115: \n116:     index = endIndex + 1;\n117:   }\n118: \n119:   return ret;\n120: }\n121: \n122: /**\n123:  * Compile \"etag\" value to function.\n124:  *\n125:  * @param  {Boolean|String|Function} val\n126:  * @return {Function}"
+  },
+  "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-lib-utils-js-111",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced the global `parseFloat` function with the `Number.parseFloat` method in `lib/utils.js` to adhere to modern JavaScript standards and resolve the SonarQube code smell.",
+    "rule_satisfied": "The rule requires using `Number.parseFloat` instead of the global `parseFloat`. I replaced the usage of `parseFloat` with `Number.parseFloat` in `lib/utils.js`.",
+    "files_touched": [
+      "lib/utils.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run lint (exit code: 0), npm test (exit code: 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_42583cc358b1e2f1",
+  "costUsd": 0.027177,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-025a1f10f13740f6",
+  "commitSha": "9c525fca742135d5899dda8d0de04789ccf04bd8",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (  1290 passing (3s))"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried various inputs such as non-numeric quality strings (e.g. \"abc\", \"NaN\", \"Infinity\") passed to `acceptParams`, but both `parseFloat` and `Number.parseFloat` behave identically across all input values, so no behavior or test outcome di; NO_REFUTATION: I tried various inputs such as non-numeric quality strings (e.g. \"abc\", \"NaN\", \"Infinity\") passed to `acceptParams`, but both `parseFloat` and `Number.parseFloat` behave identically across all input values, so no behavior or test outcome differs.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-lib-utils-js-111-attempt-1",
+  "pullRequest": 1,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/express/pull/1",
+  "gateWaitedMs": 42004,
+  "gateAnalysedSha": "9c525fca742135d5899dda8d0de04789ccf04bd8",
+  "proofOk": true,
+  "refusal": "release gate blocked",
+  "mergeSha": "688d7ee924742011c1ad65507bfdbc0c3a1b7cd4",
+  "issueStatusAfterMerge": "CLOSED"
+}

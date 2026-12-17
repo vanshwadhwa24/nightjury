@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-17T13:21:44.809Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-test-res-status-js-196",
+    "ref": "ac51a0f6e750df1506582a14782e2a0e4e80ec99"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "failed",
+      "assertions": [
+        "TEST_WEAKENED: test file changed: test/res.status.js",
+        "TEST_ONLY_CHANGE: every changed file is a test file",
+        "omega patch policy: blocked"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (  1290 passing (3s))"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: I tried to find an input where replacing `res.status(NaN)` with `res.status(Number.NaN)` alters observable behavior or evades validation, but both global `NaN` and `Number.NaN` evaluate to the exact same numeric NaN value and invoke identic; NO_REFUTATION: I tried to find an input whe"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: ac51a0f6e750df1506582a14782e2a0e4e80ec99",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 2,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

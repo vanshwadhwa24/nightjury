@@ -1044,3 +1044,21 @@ What that establishes, and one thing it does not:
   and two minutes an item this is affordable on a six-hour night, but it is not "no finished work repeated" for
   the item that was in flight, and WINNING_CHECKLIST row 9 says more than that today. A resume that passes
   `--run <unfinished run for this issue>` would close the gap; it is not written yet.
+
+## 17 Dec, 18:48-18:55 IST - one real item through the Omega workflow graph (checklist row 7)
+
+`npm run night:workflow` with `--issue` runs the nine-role graph with each stage as a child process, a superstep
+checkpoint after every round and Omega's journal for the stages that already succeeded. Two items, both real:
+
+1. `run-2026-12-17T13-18-23-682Z`, `javascript:S7773` at `test/res.status.js:196`. The graph ran the whole way and
+   opened PR #8 and PR #9 with gate OK, and the anti-cheat refused both attempts: `TEST_WEAKENED: test file changed`
+   and `TEST_ONLY_CHANGE: every changed file`. That is the graph doing its job on an item that must not be fixed,
+   and both PRs were closed afterwards.
+2. `run-2026-12-17T13-22-26-868Z`, `javascript:S7773` at `lib/utils.js:111`, on a source file. Scout -> surgeon ->
+   audit passed -> parent and child suites green (1,290 passing each) -> prosecutor `no_refutation` -> published PR
+   #1 with `gate OK after 42s` -> promoted -> merged -> verify, and the ledger's last line is
+   `gate_passed: issue AaKA6MUa4rSHQmZEITGL CLOSED on the analysis of 688d7ee9`. Sonar reads CLOSED/FIXED.
+
+`workflow: succeeded` in both cases. This is the item checklist row 7 has been IN PROGRESS for since 16 Dec, and
+it is the one the graph had never carried before: the production path was `night.ts` spawning `cli.ts`, with the
+graph exercised only by `scripts/probe-workflow.mjs` on stub tools.

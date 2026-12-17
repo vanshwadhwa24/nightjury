@@ -25,38 +25,43 @@
     "codeContext": "181:         var app = express();\n182: \n183:         app.use(function (req, res) {\n184:           res.status(\"200\").end();\n185:         });\n186: \n187:         request(app)\n188:           .get('/')\n189:           .expect(500, /Invalid status code/, done);\n190:       });\n191: \n192:       it('should raise error for NaN status code', function (done) {\n193:         var app = express();\n194: \n195:         app.use(function (req, res) {\n196:           res.status(NaN).end();\n197:         });\n198: \n199:         request(app)\n200:           .get('/')\n201:           .expect(500, /Invalid status code/, done);\n202:       });\n203:     });\n204:   });\n205: });\n206: \n207: "
   },
   "baseSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
-  "attempt": 1,
+  "attempt": 2,
   "completed": [
     "pick",
     "surgeon",
     "audit",
     "commit",
     "tests",
-    "prosecutor"
+    "prosecutor",
+    "publish",
+    "judge"
   ],
-  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-test-res-status-js-196",
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-test-res-status-js-196-a2",
+  "constraints": [
+    "Attempt 1 was refused: anti-cheat: TEST_WEAKENED: test file changed: test/res.status.js"
+  ],
+  "costUsd": 0.052888,
   "outcome": "parked",
   "surgeonReport": {
     "work_item_id": "javascript:S7773",
-    "attempt": 1,
-    "summary": "Replaced global `NaN` with `Number.NaN` in `test/res.status.js` to satisfy the SonarQube rule javascript:S7773, which prefers `Number` properties over global equivalents.",
-    "rule_satisfied": "The rule checks for the use of global `NaN` instead of `Number.NaN`. I replaced `res.status(NaN)` with `res.status(Number.NaN)` to use the modern, preferred property.",
+    "attempt": 2,
+    "summary": "Replaced global `NaN` with `Number.NaN` in `test/res.status.js` to comply with the rule preferring `Number` static properties.",
+    "rule_satisfied": "The rule checks for the use of global `NaN`, and by replacing it with `Number.NaN`, the condition is now false.",
     "files_touched": [
       "test/res.status.js"
     ],
     "behaviour_change": "none",
-    "tests_run": "npm test (Exit code: 0, passed)",
+    "tests_run": "npm run lint test/res.status.js (passed), npm test (passed)",
     "needs_human": false
   },
-  "tirionSessionId": "sess_50b698f297420565",
-  "costUsd": 0.028274,
+  "tirionSessionId": "sess_2b4c3351ffb3dfb2",
   "auditFindings": [
     "TEST_WEAKENED: test file changed: test/res.status.js",
     "TEST_ONLY_CHANGE: every changed file is a test file"
   ],
   "policyStatus": "blocked",
-  "refusal": "audit refused the change: TEST_WEAKENED: test file changed: test/res.status.js; TEST_ONLY_CHANGE: every changed file is a test file",
-  "commitSha": "880cd629eab9c6bb0da06a73128372dc5445f1a3",
+  "refusal": "anti-cheat: TEST_WEAKENED: test file changed: test/res.status.js",
+  "commitSha": "ac51a0f6e750df1506582a14782e2a0e4e80ec99",
   "parentRun": {
     "command": "npm run test",
     "exitCode": 0,
@@ -70,6 +75,12 @@
     "summary": "npm run test exit 0 (  1290 passing (3s))"
   },
   "prosecutorVerdict": "no_refutation",
-  "prosecutorDetail": "no_refutation: I tried passing NaN via global NaN, non-numeric values, and object wrappers, but since Number.NaN and global NaN are strictly identical in JavaScript (both evaluate to the IEEE 754 NaN value with identical bit patterns and typeof 'number'),; NO_REFUTATION: I tried passing NaN via global NaN, non-numeric values, and object wrappers, but since Number.NaN and global NaN are strictly identical in JavaScript (both evaluate to the IEEE 754 NaN value with identical bit patterns and typeof 'number'), behavior cannot differ.",
-  "prosecutorTestExit": null
+  "prosecutorDetail": "no_refutation: I tried to find an input where replacing `res.status(NaN)` with `res.status(Number.NaN)` alters observable behavior or evades validation, but both global `NaN` and `Number.NaN` evaluate to the exact same numeric NaN value and invoke identic; NO_REFUTATION: I tried to find an input where replacing `res.status(NaN)` with `res.status(Number.NaN)` alters observable behavior or evades validation, but both global `NaN` and `Number.NaN` evaluate to the exact same numeric NaN value and invoke identical validation paths in `res.status()`.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-test-res-status-js-196-attempt-2",
+  "pullRequest": 9,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/express/pull/9",
+  "gateWaitedMs": 41799,
+  "gateAnalysedSha": "ac51a0f6e750df1506582a14782e2a0e4e80ec99",
+  "proofOk": false
 }
