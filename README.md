@@ -33,6 +33,10 @@ Three entry points, and only the first one starts a night:
 | `npm run night:workflow` | One item as an Omega workflow (`src/workflow-run.ts`): named roles, checkpoints, tool journal. Use it to watch the orchestration; it does not own the clock. |
 | `npm run night` | One item, end to end, in the plain stage runner (`src/cli.ts --until=verify`). Use it to debug a single stage. |
 
+The night itself has a written procedure - the checks before it, the command, the checkpoints and the morning
+after - in `NIGHT_RUNBOOK.md`. The morning report is generated from the run directories and the night log, never
+from a model's summary of them: `node scripts/morning-report.mjs --since <ISO>`.
+
 A night, with the budget it will stop on:
 
 ```bash
