@@ -200,3 +200,9 @@ action. The rule that matters most: nothing is marked done without a command out
 2. Then the dogfood lane: `NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_nightjury`, crew's own issues until the gate on
    main is green; then put the gate link and the date in WINNING_CHECKLIST.md row 5.
 3. If the crew cannot close its own issues, that is a Friday-sized finding - report it the same day.
+
+## Quota discipline (from main, 17 Dec 08:40)
+3.5-flash-lite is spent on nothing except: the two items that prove the CLOSED line today, the Friday shakedown,
+and the official night. Everything else uses 3.1-flash-lite or Groq, or waits. The night's 400-call cap is a guard
+rail, not a target. If the shakedown shows the night running out of calls before six hours, report the number
+before the run rather than after.
