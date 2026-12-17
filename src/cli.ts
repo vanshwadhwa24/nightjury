@@ -30,7 +30,9 @@ import type { TestRun, WorkItem } from "./types.ts";
 import { isTouchable, rank, toWorkItem } from "./workitem.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const TARGET_DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-target";
+// A fixed path under /tmp is a publicly writable location (S5443): another user could own the directory before
+// the crew writes to it. The default lives inside the repository's own state directory instead.
+const TARGET_DIR = process.env.TARGET_DIR ?? join(ROOT, "state", "target");
 const STATE_DIR = join(ROOT, "state");
 const RUNS_DIR = join(ROOT, "runs");
 

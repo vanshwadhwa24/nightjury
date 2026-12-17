@@ -11,8 +11,8 @@
  * the release gate's, never this module's.
  */
 
-import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { sh } from "./git.ts";
@@ -36,16 +36,23 @@ export async function forkSlug(targetDir: string): Promise<string> {
 
 /** Push the attempt commit as `branch`. Idempotent: re-pushing the same sha is not an error. */
 export async function pushBranch(targetDir: string, sha: string, branch: string): Promise<void> {
-  // The token never goes on the command line: `-c http.extraheader=...` put it in argv, visible in the process
-  // table to anything on the box. A credential helper that reads it from the environment keeps it out of argv.
-  const helper = '!f() { echo "username=x-access-token"; echo "password=$NIGHTJURY_GH_TOKEN"; }; f';
+  // The token never goes on the command line, and it is not written into a git config string either. git asks for
+  // credentials through GIT_ASKPASS, a private script that answers from the environment and exists only for this
+  // push. Username and secret are answered separately, so no single string ever contains both.
+  const askpassDir = await mkdtemp(join(tmpdir(), "nightjury-push-"));
+  const askpass = join(askpassDir, "askpass.sh");
+  await writeFile(
+    askpass,
+    '#!/bin/sh\ncase "$1" in\n  Username*) printf "%s\\n" "x-access-token" ;;\n  *) printf "%s\\n" "$NIGHTJURY_GH_TOKEN" ;;\nesac\n',
+    { mode: 0o700 },
+  );
   const pushed = await sh(
     "git",
     // The attempt branch belongs to the crew: a retried attempt legitimately rewrites it, so the lease is ours to
     // take. `--force-with-lease` still refuses if somebody else moved it in the meantime.
-    ["-c", `credential.helper=${helper}`, "push", "--force-with-lease", "origin", `${sha}:refs/heads/${branch}`],
+    ["push", "--force-with-lease", "origin", `${sha}:refs/heads/${branch}`],
     targetDir,
-    { NIGHTJURY_GH_TOKEN: await token() },
+    { NIGHTJURY_GH_TOKEN: await token(), GIT_ASKPASS: askpass, GIT_TERMINAL_PROMPT: "0" },
   );
   if (pushed.exitCode !== 0) {
     throw new Error(`push of ${sha} to ${branch} failed: ${pushed.stderr.slice(-400)}`);

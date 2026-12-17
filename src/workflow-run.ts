@@ -22,6 +22,7 @@ import {
   type ToolDefinition,
 } from "@future-agi/omega-core";
 
+import { childEnv } from "./childenv.ts";
 import { NIGHTJURY_WORKFLOW } from "./workflow.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -44,7 +45,7 @@ async function runStageStage(runId: string, until: string): Promise<StageResult>
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--run", runId, `--until=${until}`], {
       cwd: ROOT,
-      env: { ...process.env },
+      env: childEnv(),
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -117,9 +118,15 @@ async function main(): Promise<void> {
   await mkdir(JOURNAL_DIR, { recursive: true });
   await mkdir(RUNS_DIR, { recursive: true });
 
+  // The issue key comes from a command line, so it is checked against the shape SonarQube keys actually have
+  // before it is handed to a child process. An argument built from unchecked input is how argv injection starts.
+  const issueKey = /^[A-Za-z0-9_-]{1,64}$/.test(values.issue) ? values.issue : "";
+  if (issueKey === "") {
+    throw new Error(`refusing an issue key that does not look like a SonarQube key: ${values.issue.slice(0, 40)}`);
+  }
   // The first stage creates the run id; every later stage is addressed by it.
   const first = await new Promise<{ runId: string | null }>((resolve) => {
-    const child = spawn("node", ["src/cli.ts", `--issue=${values.issue}`, "--until=pick"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=pick"], { cwd: ROOT, env: childEnv(), stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     child.stdout.on("data", (chunk: Buffer) => {
       out += chunk.toString();

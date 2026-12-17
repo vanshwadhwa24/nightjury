@@ -795,3 +795,23 @@ queue refill failed (attempt 3/3): ENOENT ... '/tmp/emptyhome/.nightjury/sonar.t
 queue refill failed: ENOENT ...; waiting before another attempt
 night ends: 0 items this session, 1 total, 0 issues closed; stopped by queue refill failed: ENOENT ...
 ```
+
+## 2026-12-17 10:50 IST - our own findings, fixed by hand (S2068, S4036, S5443, S5145, S7688, S8705)
+
+Main's call: hand-fix the mechanical findings, leave the AI-security ones (S8707, S8689) for the crew as the
+dogfood demo. No suppression, no rule exclusions, no false-positive marking.
+
+- `S2068` (publish.ts): the credential helper string contained `password=$NIGHTJURY_GH_TOKEN`. Replaced with
+  `GIT_ASKPASS`: a private 0700 script that answers git's username and secret prompts separately from the
+  environment, so no single string holds both and nothing lands in argv or in a git config. Verified by pushing a
+  scratch branch through `pushBranch` and deleting it (`night/askpass-test`, ls-remote confirmed both ways).
+- `S4036` (workflow-run.ts x2, night.ts): children were given the inherited `PATH`. They now get a fixed list
+  (`src/childenv.ts`: `/usr/local/bin`, `/usr/bin`, `/bin`, `~/.local/bin`, `~/.npm-global/bin`) - the directories
+  the crew's tools actually live in - instead of whatever the parent's path happened to contain.
+- `S5443` (cli.ts): the default target directory was `/tmp/nightjury-target`, a fixed publicly writable path. The
+  default is now `state/target` inside the repository.
+- `S5145` (scripts/smoke-sonar.ts): Sonar text is stripped of control characters and newlines before it reaches a
+  terminal, so a message cannot forge a log line.
+- `S7688` (scripts/measure-close-rate.sh): `[ ... ]` -> `[[ ... ]]`, syntax checked with `bash -n`.
+- `S8705` (workflow-run.ts): the issue key from the command line is validated against `^[A-Za-z0-9_-]{1,64}$`
+  before it is passed to a child process, and the argv is separate arguments rather than one interpolated string.

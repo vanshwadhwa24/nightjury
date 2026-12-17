@@ -15,6 +15,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { childEnv } from "./childenv.ts";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -292,13 +293,12 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
       cwd: ROOT,
-      env: {
-        ...process.env,
+      env: childEnv({
         SONAR_PROJECT: lane.project,
         TARGET_DIR: lane.dir,
         TARGET_URL: lane.url,
         NIGHTJURY_NO_AUTOMERGE: lane.autoMerge ? "0" : "1",
-      },
+      }),
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";

@@ -20,7 +20,7 @@ N="${N:-10}"
 OUT="${OUT:-measure/close-rate.csv}"
 DONE="${DONE:-measure/measured-keys.txt}"
 mkdir -p measure
-[ -f "$OUT" ] || echo "issue_key,rule,file,line,outcome,prosecutor,issue_after_merge,commit,merge,run" > "$OUT"
+[[ -f "$OUT" ]] || echo "issue_key,rule,file,line,outcome,prosecutor,issue_after_merge,commit,merge,run" > "$OUT"
 touch "$DONE"
 
 python3 - "$N" "$DONE" <<'PY' > /tmp/measure-keys.txt
@@ -51,7 +51,7 @@ print("\n".join(picked))
 PY
 
 while read -r key; do
-  [ -z "$key" ] && continue
+  [[ -z "$key" ]] && continue
   echo "=== $key $(date -Is)" | tee -a /tmp/measure.log
   node src/cli.ts --issue "$key" --until=verify >> /tmp/measure.log 2>&1
   run=$(ls -dt runs/run-* | head -1)
