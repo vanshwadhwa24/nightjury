@@ -12,7 +12,8 @@
 
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { audit, auditIssueLine, matchesAny, parseDiff, refusalReason } from "./anticheat.ts";
@@ -1146,4 +1147,7 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+// Only start a run when this file is the program being executed. Importing it - a test that needs
+// parseReportedJson, for one - must not spawn a run against a live target and spend model calls.
+const entryPoint = process.argv[1] === undefined ? "" : resolve(process.argv[1]);
+if (entryPoint === fileURLToPath(import.meta.url)) await main();
