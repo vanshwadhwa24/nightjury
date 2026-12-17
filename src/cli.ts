@@ -27,6 +27,7 @@ import {
   analysisForRevision,
   findPullRequest,
   gateStatus,
+  issueByKey,
   issueStatus,
   listIssues,
   ruleDetail,
@@ -104,6 +105,14 @@ async function resolvedIssue(config: SonarConfig, issueKey: string): Promise<str
 }
 
 async function pickIssue(config: SonarConfig, issueKey: string | undefined): Promise<SonarIssue> {
+  if (issueKey !== undefined) {
+    // Directly, before the list: a project with more open issues than one page would otherwise report a real key
+    // as missing (moment, 501 open, 17 Dec).
+    const direct = await issueByKey(config, issueKey);
+    if (direct !== null) {
+      return direct;
+    }
+  }
   const issues = await listIssues(config, 200);
   if (issueKey !== undefined) {
     const match = issues.find((issue) => issue.key === issueKey);

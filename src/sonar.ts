@@ -34,6 +34,7 @@ interface IssuesResponse {
     component?: string;
     line?: number;
     message?: string;
+    status?: string;
   }[];
 }
 
@@ -78,6 +79,30 @@ export async function listIssues(config: SonarConfig, limit = 100): Promise<read
     line: typeof issue.line === "number" ? issue.line : null,
     message: issue.message ?? "",
   }));
+}
+
+/**
+ * One issue by key, open or not.
+ *
+ * `listIssues` reads a single page, and a project with 501 open issues (moment) does not fit in it: an explicit
+ * `--issue` key outside the first 200 was reported as "not in the open list" and the run died before it started.
+ * Asking for the key directly answers the same question for one issue at any position.
+ */
+export async function issueByKey(config: SonarConfig, issueKey: string): Promise<SonarIssue | null> {
+  const body = await getJson<IssuesResponse>(config, "/api/issues/search", { issues: issueKey, ps: "1" });
+  const issue = body.issues?.[0];
+  if (issue === undefined || issue.status === "CLOSED") {
+    return null;
+  }
+  return {
+    key: issue.key ?? "",
+    rule: issue.rule ?? "",
+    type: issue.type ?? "CODE_SMELL",
+    severity: issue.severity ?? "MAJOR",
+    component: issue.component ?? "",
+    line: typeof issue.line === "number" ? issue.line : null,
+    message: issue.message ?? "",
+  };
 }
 
 /** The number of open issues, which is the only number the morning report is allowed to call "closed". */
