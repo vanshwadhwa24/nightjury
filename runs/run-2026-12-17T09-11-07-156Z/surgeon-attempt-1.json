@@ -1,0 +1,13 @@
+{
+  "outcome": "completed",
+  "finalText": "```json\n{\"work_item_id\": \"typescript-s8786-src-rules-ts-592\", \"attempt\": 1, \"summary\": \"Simplified the email domain regular expression in src/rules.ts by removing the redundant quantifier on the TLD-like group that caused potential polynomial backtracking.\", \"rule_satisfied\": \"The rule checks for non-linear backtracking caused by nested or ambiguous quantifiers. Removing the trailing '+' quantifier on the final part of the email domain group eliminates the polynomial backtracking condition while preserving spec-compliant email domain recognition.\", \"files_touched\": [\"src/rules.ts\"], \"behaviour_change\": \"none\", \"tests_run\": \"npm run build:esbuild && npm run test:unit (Exit code: 0, passed)\", \"needs_human\": false}\n```",
+  "structuredOutput": null,
+  "sessionId": "sess_2103eca1b82b5532",
+  "costUsd": 0.020667,
+  "inputTokens": 184941,
+  "outputTokens": 697,
+  "exitCode": 0,
+  "error": null,
+  "rateLimited": false,
+  "retryAfterSeconds": null
+}

@@ -1,0 +1,46 @@
+{
+  "runId": "run-2026-12-17T08-21-22-974Z",
+  "workItem": {
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUji5YKgPPERkDNS"
+    ],
+    "ruleKey": "typescript:S6861",
+    "ruleName": "typescript:S6861",
+    "issueType": "CODE_SMELL",
+    "severity": "CRITICAL",
+    "filePath": "src/defaults.ts",
+    "lineRange": "21",
+    "issueMessage": "Exporting mutable 'let' binding, use 'const' instead.",
+    "allowedPaths": [
+      "src/defaults.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL CRITICAL on src/defaults.ts",
+    "maxAttempts": 3,
+    "ruleDescription": "Mutable variables should not be exported (CODE_SMELL)\n\nWhy is this an issue? \n In JavaScript, a mutable variable is one whose value can be changed after it has been initially set. This is in contrast to immutable variables,\nwhose values cannot be changed once they are set. \n Exporting mutable variables can lead to unpredictable behavior and bugs in your code. This is because any module that imports the variable can\nchange its value. If multiple modules import and change the value of the same variable, it can become difficult to track what the current value of the\nvariable is and which module changed it last. \n How to fix it \n If the value of the variable does not need to change, you can declare it as a constant using the `const` keyword. Alternatively, if you\nhave a group of related variables that need to be mutable, consider using a class to encapsulate them. You can then export an instance of the class,\nor a factory function that creates instances of the class. \n Code examples \n Noncompliant code example \n\nlet mutableVar = \"initial value\";\n\nexport { mutableVar }; // Noncompliant\n\n Compliant solution \n\nconst immutableVar = \"constant value\";\nexport { immutableVar };\n\n or \n\nclass MyClass {\n constructor() {\n this.mutableVar = \"initial value\";\n }\n}\n\nexport function createMyClass() {\n return new MyClass();\n}\n\n Resources \n Documentation \n \n eslint-plugin-import - Rule no-mutable-exports \n MDN web docs - let \n MDN web docs - const \n MDN web docs - Mutable \n MDN web docs - Immutable",
+    "codeContext": "6: export function _getDefaults<ParserOutput = string, RendererOutput = string>(): MarkedOptions<ParserOutput, RendererOutput> {\n7:   return {\n8:     async: false,\n9:     breaks: false,\n10:     extensions: null,\n11:     gfm: true,\n12:     hooks: null,\n13:     pedantic: false,\n14:     renderer: null,\n15:     silent: false,\n16:     tokenizer: null,\n17:     walkTokens: null,\n18:   };\n19: }\n20: // eslint-disable-next-line @typescript-eslint/no-explicit-any\n21: export let _defaults: MarkedOptions<any, any> = _getDefaults();\n22: \n23: export function changeDefaults<ParserOutput = string, RendererOutput = string>(newDefaults: MarkedOptions<ParserOutput, RendererOutput>) {\n24:   _defaults = newDefaults;\n25: }\n26: "
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s6861-src-defaults-ts-21",
+  "outcome": "parked",
+  "surgeonReport": null,
+  "tirionSessionId": "sess_b9669bf307fa8218",
+  "costUsd": 0.000992,
+  "auditFindings": [
+    "EMPTY_DIFF: no file changed",
+    "ISSUE_FILE_UNTOUCHED: the issue is in src/defaults.ts and the diff does not touch it",
+    "RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/defaults.ts and the diff does not touch it; RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+}

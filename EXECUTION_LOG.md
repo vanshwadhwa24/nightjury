@@ -939,3 +939,19 @@ The analysis already existed before the merge; nobody was asking it.
   fired - it was a check that always said "fine". Removed rather than left in place looking reassuring.
   What does work is the opposite end: merge, verify, and revert the merge when the issue did not close. The ledger
   already has a `reverted` event for that path; the automatic revert is the next thing to build.
+
+## 17 Dec, 15:05 - targets forked through the GitHub UI, Sonar app access blocked by sudo mode
+
+Three candidate repositories were forked through the GitHub web UI, which ignores the build token's scope:
+`vanshwadhwa24/moment`, `vanshwadhwa24/validator.js`, `vanshwadhwa24/async`.
+
+Evidence that the express lane has never been analysed as a pull request, rather than merely being slow:
+a real branch and PR were pushed to the express fork (PR #2, closed again and its branch deleted) and
+`api/project_pull_requests/list?project=vanshwadhwa24_express` still returned nothing after 84 seconds, while the
+same call on marked lists 17 analysed pull requests. Both projects report `sonar.autoscan.enabled=true`, and
+express's only analysis is its import scan at 2026-12-16T22:10Z. That points at the SonarCloud GitHub app not
+covering the repository.
+
+Adding repositories to that app's access sits behind GitHub sudo mode. The vault has no authenticator setup key
+for the account (`totp_setup_missing`), so the step needs the user's phone approval or a code - the one thing the
+build cannot do for itself.

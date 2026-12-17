@@ -1,0 +1,13 @@
+{
+  "outcome": "rate_limited",
+  "finalText": "",
+  "structuredOutput": null,
+  "sessionId": null,
+  "costUsd": 0,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "exitCode": 1,
+  "error": "tirion: session sess_61de6a16acdb6907\ntool: shell, npm run build:esbuild && npm run test:unit\ntool: read_slice, src/rules.ts\ntool: grep, _emailDomain\ntirion: provider retry 1, rate limited, retrying in 4s, You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. * Quota exceeded for metric: generativelanguage.goog…\ntool: grep, _extendedEmail\ntool: shell, npm run test:recheck -- inline\n",
+  "rateLimited": true,
+  "retryAfterSeconds": null
+}

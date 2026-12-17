@@ -214,3 +214,9 @@ before the run rather than after.
 2. Then S8786 siblings (593, 654, 655) and S2310 at helpers.ts:391, one item at a time, watching that each closes.
 3. Every item now needs: rule text + code context in the brief, a changed line at the defect (audit), a
    `rule_satisfied` sentence, and for CODE_SMELL a `no_refutation` or a passing prosecutor test.
+
+- [ ] Once the SonarCloud app covers express, moment, validator.js and async: import the three new forks as
+      projects, run `scripts/rank-targets.mjs` on all four and keep the repos that give forty or more mechanical
+      items. The express project already exists; it only needs the app to analyse it.
+- [ ] Mint a fine-grained token that includes the chosen repos from creation (the current one cannot fork and
+      covers only nightjury, marked and express).

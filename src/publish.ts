@@ -15,7 +15,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { sh } from "./git.ts";
+import { resolveSha, sh } from "./git.ts";
 import { gateStatus, pullRequestAnalysis, type GateStatus, type SonarConfig } from "./sonar.ts";
 
 const API = "https://api.github.com";
@@ -147,4 +147,55 @@ export async function waitForGate(
     state = await settled();
   }
   return { ...state, waitedMs: Date.now() - started };
+}
+
+/**
+ * Take back a merge that did not close its issue.
+ *
+ * Two NightJury merges on 17 Dec were green at every check and left their SonarQube issues open, so the fork
+ * carried changes that fixed nothing. A merge the crew cannot verify should not survive the night: this reverts the
+ * merge commit on a branch, opens a pull request and merges it, so the target repository's history records both the
+ * mistake and its correction.
+ */
+export async function revertMerge(
+  targetDir: string,
+  mergeSha: string,
+  issueKey: string,
+): Promise<{ reverted: boolean; detail: string }> {
+  const slug = await forkSlug(targetDir);
+  const base = process.env.TARGET_BASE ?? "master";
+  const branch = `nightjury/revert-${mergeSha.slice(0, 8)}`;
+  const scratch = join(targetDir, "..", `revert-${mergeSha.slice(0, 8)}`);
+  const fetched = await sh("git", ["fetch", "--quiet", "origin", base], targetDir);
+  if (fetched.exitCode !== 0) {
+    return { reverted: false, detail: `fetch of ${base} failed: ${fetched.stderr.slice(-200)}` };
+  }
+  await sh("git", ["worktree", "remove", "--force", scratch], targetDir);
+  const added = await sh("git", ["worktree", "add", "--detach", scratch, `origin/${base}`], targetDir);
+  if (added.exitCode !== 0) {
+    return { reverted: false, detail: `worktree add failed: ${added.stderr.slice(-200)}` };
+  }
+  const reverted = await sh(
+    "git",
+    ["-c", "user.name=NightJury", "-c", "user.email=nightjury@example.invalid", "revert", "--no-edit", mergeSha],
+    scratch,
+  );
+  if (reverted.exitCode !== 0) {
+    return { reverted: false, detail: `revert failed: ${reverted.stderr.slice(-200)}` };
+  }
+  const head = await resolveSha(scratch, "HEAD");
+  if (head === null) {
+    return { reverted: false, detail: "revert produced no commit" };
+  }
+  await pushBranch(targetDir, head, branch);
+  const pullRequest = await openPullRequest(
+    slug,
+    branch,
+    base,
+    `Revert ${mergeSha.slice(0, 8)}: it did not close ${issueKey}`,
+    `The crew merged this change and the SonarQube issue stayed open, so the change did not satisfy the rule. Reverting it keeps the fork honest; the attempt itself is recorded in the ledger of https://github.com/vanshwadhwa24/nightjury.`,
+  );
+  const merged = await mergePullRequest(slug, pullRequest.number, head, `Revert ${mergeSha.slice(0, 8)}: did not close ${issueKey}`);
+  await sh("git", ["worktree", "remove", "--force", scratch], targetDir);
+  return { reverted: merged.merged, detail: `${pullRequest.html_url} ${merged.message}`.trim() };
 }

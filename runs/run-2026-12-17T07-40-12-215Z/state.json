@@ -1,0 +1,32 @@
+{
+  "runId": "run-2026-12-17T07-40-12-215Z",
+  "workItem": {
+    "id": "typescript-s2310-src-helpers-ts-356",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUi85YKgPPERkDNQ"
+    ],
+    "ruleKey": "typescript:S2310",
+    "ruleName": "typescript:S2310",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "src/helpers.ts",
+    "lineRange": "356",
+    "issueMessage": "Remove this assignment of \"i\".",
+    "allowedPaths": [
+      "src/helpers.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on src/helpers.ts",
+    "maxAttempts": 3,
+    "codeContext": "341:       continue;\n342:     }\n343:     // A leading run has no predecessor, same as one after a line break.\n344:     const prev = i === 0 ? '\\n' : src[i - 1];\n345:     let j = i + 1;\n346:     while (j < len && src[j] === ch) {\n347:       j++;\n348:     }\n349:     if (prev !== ' ' && prev !== '\\t' && prev !== '\\n' && prev !== '\\r' && prev !== '\\f') {\n350:       if (ch === '~') {\n351:         lastPossibleDelCloserIndex = i;\n352:       } else {\n353:         lastPossibleEmStrongCloserIndex[ch] = i;\n354:       }\n355:     }\n356:     i = j - 1;\n357:   }\n358:   return {\n359:     maskedSrc: src,\n360:     lastPossibleEmStrongCloserIndex,\n361:     lastPossibleDelCloserIndex,\n362:   };\n363: }\n364: \n365: /**\n366:  * Build the `*` / `_` closer-run index for `src`: for each delimiter, the\n367:  * ascending start indices of runs that can close and the suffix sums of their\n368:  * lengths. Only `cachedCloseableEmStrongCharsAfter` needs this, and only for a\n369:  * surplus run with a reachable closer, so it is built on demand rather than in\n370:  * the per-pass scan above.\n371:  */"
+  },
+  "baseSha": "05f6b540ad5a56d5a86172abdec7d8e323b52b8d",
+  "attempt": 1,
+  "completed": [
+    "pick"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s2310-src-helpers-ts-356"
+}

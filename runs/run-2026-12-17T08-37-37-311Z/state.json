@@ -1,0 +1,44 @@
+{
+  "runId": "run-2026-12-17T08-37-37-311Z",
+  "workItem": {
+    "id": "typescript-s8786-src-rules-ts-592",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "7f88b8651896faaef6d2ecc36763828b1551f9b9",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUkC5YKgPPERkDNo"
+    ],
+    "ruleKey": "typescript:S8786",
+    "ruleName": "typescript:S8786",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "src/rules.ts",
+    "lineRange": "592",
+    "issueMessage": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+    "allowedPaths": [
+      "src/rules.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on src/rules.ts",
+    "maxAttempts": 3,
+    "ruleDescription": "Regular expressions should not cause non-linear backtracking (CODE_SMELL)\n\nRegular expression engines rely on backtracking to evaluate patterns against input. Certain regex patterns lead to non-linear backtracking, where\nthe evaluation time grows polynomially with input size. \n Why is this an issue? \n Regular expression engines use backtracking to try all possible execution paths when evaluating a pattern against an input. In some cases, this\nleads to non-linear backtracking where the worst-case evaluation time grows polynomially (e.g., O(n²) or O(n³)) with the input size. While not as\nsevere as catastrophic backtracking, such patterns can significantly degrade application performance when processing large or untrusted inputs. \n This rule reports regular expressions that exhibit non-linear backtracking behavior. \n How to fix it \n To fix a regular expression with non-linear backtracking, consider the following strategies: \n \n Replace `.` with negated character classes to exclude separators where applicable (e.g., `[^,]*` instead of\n `.*` before `,`). \n Use bounded quantifiers such as `{1,5}` to limit repetitions. \n Restructure alternations and quantifiers to eliminate ambiguity — avoid patterns where multiple alternatives can match the same character. \n JavaScript does not support possessive quantifiers, but atomic grouping can be emulated using lookahead assertions and backreferences. \n Use a non-backtracking implementation such as node-re2 . \n \n Code examples \n The following examples illustrate two distinct causes of non-linear backtracking. The first shows a pattern that is polynomial when unanchored:\nwithout a start anchor, the engine retries the pattern at every position, leading to quadratic evaluation time when there is no match. The second\nshows ambiguous alternation, which causes quadratic backtracking regardless of anchoring because multiple alternatives can match the same input in\ndifferent ways. \n Noncompliant code example \n \n/a+b/.test(input); // Noncompliant - polynomial backtracking when the pattern does not match\n\n \n/(a|aa)+/.test(input); // Noncompliant - ambiguous alternation causes quadratic backtracking\n\n Compliant solution \n Adding a start anchor prevents the engine from retrying at every position: \n \n/^a+b/.test(input); // Compliant - anchor eliminates redundant backtracking positions\n\n Restructuring the alternation to eliminate the overlap removes the quadratic behavior: \n \n/a+/.test(input); // Compliant - unambiguous\n\n Resources \n Articles & blog posts \n \n owasp.org - Regular expression Denial of\n Service - ReDoS \n regular-expressions.info - Runaway Regular Expressions: Catastrophic\n Backtracking \n \n Related rules \n \n S5852 - Regular expressions should not cause catastrophic backtracking",
+    "codeContext": "577: const _boundedInlineLabel = edit(/(?:[^\\[\\]\\\\`]*(?:\\[(?:brackets|\\\\[\\s\\S]|[^\\[\\]\\\\])*\\]|\\\\[\\s\\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\\]))){0,999}?[^\\[\\]\\\\`]*?/)\n578:   .replace('brackets', _inlineLabelBrackets)\n579:   .getRegex();\n580: \n581: const reflinkSearch = edit('reflink|nolink(?!\\\\()', 'g')\n582:   .replace('reflink', edit(/^!?\\[(label)\\]\\[(ref)\\]/)\n583:     .replace('label', _boundedInlineLabel)\n584:     .replace('ref', _boundedBlockLabel)\n585:     .getRegex())\n586:   .replace('nolink', edit(/^!?\\[(ref)\\](?:\\[\\])?/)\n587:     .replace('ref', _boundedBlockLabel)\n588:     .getRegex())\n589:   .getRegex();\n590: \n591: const _caseInsensitiveProtocol = /[hH][tT][tT][pP][sS]?|[fF][tT][pP]/;\n592: const _emailDomain = /[a-zA-Z0-9-_]+(?:\\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\\w-])/;\n593: const _extendedEmail = edit(/[A-Za-z0-9._+-]+@domain/).replace('domain', _emailDomain).getRegex();\n594: const _extendedEmailProtocol = edit(/(?:mailto:email|xmpp:email(?:\\/[A-Za-z0-9@.]+)?)/)\n595:   .replace(/email/g, _extendedEmail)\n596:   .getRegex();\n597: \n598: /**\n599:  * Normal Inline Grammar\n600:  */\n601: \n602: const inlineNormal = {\n603:   anyPunctuation,\n604:   anyPunctuationOutsideCode,\n605:   autolink,\n606:   blockSkip,\n607:   br,"
+  },
+  "baseSha": "7f88b8651896faaef6d2ecc36763828b1551f9b9",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/tmp/nightjury/state/worktrees/typescript-s8786-src-rules-ts-592",
+  "outcome": "parked",
+  "surgeonReport": null,
+  "tirionSessionId": "sess_60bb02c2796dce45",
+  "costUsd": 0.020681,
+  "auditFindings": [
+    "RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "policyStatus": "blocked",
+  "refusal": "audit refused the change: RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+}

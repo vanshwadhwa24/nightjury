@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-17T08:33:13.017Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "typescript-s6861-src-defaults-ts-21",
+    "ref": "a96f4465b60de7690c71087e651ee20317975e53"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run build:esbuild exit 0 (building version: 18.4.2); npm run test:unit exit 0 (ℹ duration_ms 2884.000285)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "the change survived an executed test",
+        "capacity: the prosecutor's model quota is exhausted and resets at an unstated time (iting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: incomplete after 1m 18s, 9 tool calls, 2 failed, 2 files, gemini-3.5-flash-lite, 278,114 input and 1,100 output to)"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: unknown (attempt is a96f4465b60de7690c71087e651ee20317975e53)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

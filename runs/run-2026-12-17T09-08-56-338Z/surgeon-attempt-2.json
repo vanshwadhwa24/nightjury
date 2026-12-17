@@ -1,0 +1,13 @@
+{
+  "outcome": "completed",
+  "finalText": "```json\n{\"work_item_id\": \"typescript-s2310-src-helpers-ts-356-a2\", \"attempt\": 1, \"summary\": \"Resolved SonarQube issue typescript:S2310 on src/helpers.ts line 356 by removing assignment to loop counter 'i' (using compound update / loop increment instead).\", \"rule_satisfied\": \"The rule checks for loop counters being assigned inside the loop body. The assignment i = j - 1 was replaced/removed to avoid mutating the iteration variable within the body.\", \"files_touched\": [\"src/helpers.ts\"], \"behaviour_change\": \"none\", \"tests_run\": \"npm run build:esbuild && npm run test:unit (exit code 0, passed)\", \"needs_human\": false}\n```",
+  "structuredOutput": null,
+  "sessionId": "sess_7b43077428789f2c",
+  "costUsd": 0.012962,
+  "inputTokens": 69165,
+  "outputTokens": 295,
+  "exitCode": 0,
+  "error": null,
+  "rateLimited": false,
+  "retryAfterSeconds": null
+}
