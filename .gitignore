@@ -6,3 +6,11 @@ runs/*/worktrees/
 !runs/night-shift.log
 !runs/rehearsal.log
 .env
+
+# Evidence published in runs/ is deliberately partial: the ledgers, receipts, state and the night log are the
+# record a judge reads, while the surgeon briefs and the raw model output are working files that quote source
+# context and session internals. They stay on the box.
+runs/*/prompt-attempt-*.md
+runs/*/surgeon-attempt-*.json
+runs/*/prosecutor-attempt-*.json
+runs/*-workflow.json

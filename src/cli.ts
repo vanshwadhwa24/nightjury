@@ -508,8 +508,10 @@ async function stageAudit(state: RunState, ledger: Ledger): Promise<RunState> {
 
 async function stageCommit(state: RunState): Promise<RunState> {
   const commitSha = await commitAttempt(state.worktree ?? "", `NightJury: ${state.workItem.ruleKey} in ${state.workItem.filePath}`, {
-    name: process.env.GIT_AUTHOR_NAME ?? "Vansh Wadhwa",
-    email: process.env.GIT_AUTHOR_EMAIL ?? "vanshreads@gmail.com",
+    // The crew's commits land on public forks, so the author is the account's noreply address rather than a real
+    // mailbox: it still attributes the commit to the account and does not publish an email address in every commit.
+    name: process.env.GIT_AUTHOR_NAME ?? "NightJury",
+    email: process.env.GIT_AUTHOR_EMAIL ?? "vanshwadhwa24@users.noreply.github.com",
   });
   console.log(`commit: ${commitSha ?? "no change"}`);
   return { ...state, commitSha: commitSha ?? undefined };
