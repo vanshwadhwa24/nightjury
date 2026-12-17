@@ -115,7 +115,7 @@ export async function runTirion(options: TirionRunOptions): Promise<TirionResult
   const parsed = parseResultJson(result.stdout);
 
   const errorText = `${parsed?.error ?? ""} ${result.stderr ?? ""}`;
-  const rateLimited = /RESOURCE_EXHAUSTED|quota|rate limit|too many requests|\b429\b/i.test(errorText);
+  const rateLimited = /RESOURCE_EXHAUSTED|quota exceeded|exceeded your current quota|too many requests|\b429\b/i.test(errorText);
   return {
     outcome: rateLimited ? "rate_limited" : asOutcome(parsed?.outcome?.status),
     finalText: parsed?.final_text ?? "",

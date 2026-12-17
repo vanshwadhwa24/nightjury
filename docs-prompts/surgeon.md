@@ -57,7 +57,17 @@ does to it. If you cannot explain it that way, you have not found the fix yet.
 
 ## What to report
 
-Return one JSON object matching the schema you were given. Do not describe your process at length; the fields are the report. `final_text` must be that JSON object and nothing else.
+Return one JSON object and nothing else. Do not describe your process in prose: a paragraph about what you did is
+not a report and is refused, because the crew reads `rule_satisfied` from the JSON and cannot read it from a
+sentence. The object has exactly these keys:
+
+```
+{"work_item_id": "...", "attempt": 1, "summary": "...", "rule_satisfied": "...",
+ "files_touched": ["src/..."], "behaviour_change": "none", "tests_run": "not_run: ...", "needs_human": false}
+```
+
+`rule_satisfied` names the condition the rule checks and what your change does to it. `behaviour_change` is one
+sentence or `none`. `tests_run` is the command and its exit code, or `not_run` and why.
 
 Be exact about `tests_run`: command, exit code, and whether it passed. Never report a command as passing unless you ran it and saw it pass. If you did not run it, say `"not_run"` and why.
 

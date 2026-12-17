@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Surgeon report (flat)",
+  "description": "The full change plan is docs-schemas/change-plan.schema.json, but Gemini's structured-output serving rejects that schema as too complex ('too many states'). This is the same report flattened to the fields the crew reads: the auditor needs rule_satisfied, the judge needs behaviour_change and needs_human, and the ledger needs the summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["work_item_id", "attempt", "summary", "rule_satisfied", "files_touched", "behaviour_change", "tests_run", "needs_human"],
+  "properties": {
+    "work_item_id": { "type": "string", "description": "The work item id from the brief, copied exactly." },
+    "attempt": { "type": "integer", "description": "The attempt number from the brief." },
+    "summary": { "type": "string", "description": "One or two sentences: the defect and what the change does." },
+    "rule_satisfied": { "type": "string", "description": "The condition this rule checks and what the change does to it. An empty answer is refused by the auditor." },
+    "files_touched": { "type": "array", "items": { "type": "string" }, "description": "Repository-relative paths the change modifies or adds." },
+    "behaviour_change": { "type": "string", "description": "One sentence describing any observable behaviour change, or 'none'." },
+    "tests_run": { "type": "string", "description": "The command you ran and its exit code, or 'not_run' and why." },
+    "needs_human": { "type": "boolean", "description": "True when the defect cannot be fixed without a prohibited move." }
+  }
+}

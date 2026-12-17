@@ -350,9 +350,11 @@ async function stageSurgeon(state: RunState, options: Options, ledger: Ledger): 
   const surgeon = await runTirion({
     workdir: state.worktree ?? "",
     prompt,
-    // The report is a contract, not prose: the auditor reads `rule_satisfied` from it, and a run that answers in
-    // free text cannot be checked. Tirion enforces the schema, so a model that drifts is told rather than obeyed.
-    schemaPath: join(ROOT, "docs-schemas", "change-plan.schema.json"),
+    // The report is a contract, not prose: the auditor reads `rule_satisfied` from it. Tirion can enforce a schema,
+    // but Gemini's structured output rejects even a flat eight-field schema as "too many states for serving", so the
+    // brief demands the JSON block and `parseReportedJson` reads it. Set SURGEON_SCHEMA_PATH to enforce one anyway
+    // on a provider that accepts it.
+    ...(process.env.SURGEON_SCHEMA_PATH === undefined ? {} : { schemaPath: process.env.SURGEON_SCHEMA_PATH }),
     // A stronger model thinks longer; the 7-minute cap cancelled gemini-3.5-flash mid-edit. The cap is a guard
     // against a runaway, not a schedule, so it is an env knob rather than a constant.
     timeoutSeconds: Number(process.env.SURGEON_TIMEOUT_SECONDS ?? 420),
@@ -721,11 +723,28 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
   // must be green and the prosecutor must not have refuted it. A red or refuted attempt still gets its branch -
   // the record of what was tried - but not a pull request.
   const presentable = state.childRun?.passed === true && state.prosecutorVerdict !== "broken";
-  const priorPromotion = await promotedAlready(state.workItem.id);
-  if (presentable && pullRequest === undefined && priorPromotion !== null) {
-    console.log(`item ${state.workItem.id} already has a merged fix (${priorPromotion}); not proposing it again`);
+  // SonarQube is the authority on whether the issue is already fixed, not our own ledger: a `promoted` line means
+  // the crew believed the change, and one of those (run-2026-12-16T21-52-08-717Z) never closed its issue. Asking
+  // Sonar first is the difference between "we proposed this before" and "this is done".
+  let alreadyClosed = false;
+  const firstIssue = state.workItem.issueKeys[0];
+  if (firstIssue !== undefined) {
+    try {
+      const status = await issueStatus(sonarConfig(await secret("sonar.token")), firstIssue);
+      alreadyClosed = status.status === "CLOSED";
+    } catch {
+      alreadyClosed = false;
+    }
   }
-  if (presentable && pullRequest === undefined && priorPromotion === null) {
+  const priorPromotion = await promotedAlready(state.workItem.id);
+  if (presentable && pullRequest === undefined && alreadyClosed) {
+    console.log(`issue ${firstIssue ?? "?"} is already CLOSED in SonarQube; not proposing it again`);
+  } else if (presentable && pullRequest === undefined && priorPromotion !== null) {
+    console.log(
+      `item ${state.workItem.id} was promoted before (${priorPromotion}) but its issue is still open; proposing this attempt`,
+    );
+  }
+  if (presentable && pullRequest === undefined && !alreadyClosed) {
     const pr = await openPullRequest(
       slug,
       branch,
