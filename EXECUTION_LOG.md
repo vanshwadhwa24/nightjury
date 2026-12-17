@@ -880,3 +880,26 @@ Fixed: only an added or removed line counts as touching the defect (`current` tr
 only `+`/`-` lines at that number set `touched`). The test fixture was itself imprecise - it asserted the hunk range
 rather than the changed line - so the fixture gained the one context line that makes its changed line 131, which is
 what the test meant. 36 tests green.
+
+## 2026-12-17 14:05 IST - THE CLOSED LINE
+
+`typescript:S6861` on `src/defaults.ts:21` is **CLOSED / FIXED**. Evidence, read from the services themselves:
+
+```
+GET /api/issues/search?issues=AaKAKUji5YKgPPERkDNS   -> CLOSED, resolution FIXED
+GET /api/issues/search?componentKeys=vanshwadhwa24_marked&resolved=false -> 116 -> 115
+GET /api/issues/search?componentKeys=vanshwadhwa24_marked&resolved=true  -> 1
+github commits on marked master -> 6a4c1c70 "NightJury: typescript:S6861 in src/defaults.ts"
+```
+
+The run: `run-2026-12-17T08-33-31-464Z`, PR https://github.com/vanshwadhwa24/marked/pull/14, ledger lines
+`scouted -> surgeon_finished -> audit_passed -> reproduction_passed -> prosecuted (no_refutation) -> published
+(pr#14, gate OK) -> promoted`.
+
+Why this one worked and the previous three did not: the brief now carries the rule's own text and the code around
+the line, the auditor refuses a change that does not touch the defect line itself, and the CODE_SMELL guidance lets
+the prosecutor answer `no_refutation` instead of writing nothing.
+
+One bug found in the process: after the merge the attempt loop treated the item as retryable, started attempt 2,
+and overwrote `state.json`, so the run could not be resumed for its own verify stage (`verify: skipped, nothing was
+merged`). The merge stage now sets the outcome explicitly. The merge itself is in the ledger and on master.

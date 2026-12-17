@@ -940,7 +940,10 @@ async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
     reason: `merge ${merged.merged ? "landed" : "refused"}: ${merged.message}`.slice(0, 300),
     commitSha: merged.sha ?? state.commitSha,
   });
-  return { ...state, mergeSha: merged.sha ?? undefined };
+  // The outcome is set here as well as the ledger line: without it the attempt loop treated a merged item as
+  // retryable, started attempt 2, and overwrote the state file - so the run that closed the issue could not be
+  // resumed for its own verify stage.
+  return { ...state, mergeSha: merged.sha ?? undefined, outcome: merged.merged ? "promoted" : "parked" };
 }
 
 
