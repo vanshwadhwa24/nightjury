@@ -187,3 +187,10 @@ action. The rule that matters most: nothing is marked done without a command out
    3.1-flash-lite has quota, 3.5-flash throttled, 2.5-flash and 2.5-pro unavailable to new keys.
 3. Groq needs a key from him (console.groq.com, free tier) before it can be the daytime fallback.
 4. Then: paced night design (time and call budgets, whichever first, logged) and the ten-item close-rate measure.
+
+## 2026-12-17 05:37 IST
+1. At/after 13:32 IST (3.5-lite reset) run the S2310 CODE_SMELL item `AaKAKUi85YKgPPERkDNQ` on 3.5-lite to
+   merge+verify. That is the CLOSED line. Do not spend the fresh quota before then.
+2. Until 13:32, do only work that needs no model calls: demo script from real evidence, WINNING_CHECKLIST,
+   README accuracy pass, and the paced-night verification with stubs.
+3. Groq key is still the one ask for him (console.groq.com, free).

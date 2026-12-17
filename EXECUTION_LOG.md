@@ -661,3 +661,13 @@ finish tonight. The marked lane is unaffected.
 - Commits: e1b21cd (judge gets the reproduction), 6b2b60c (prosecutor brief), 3f6a... (staging), cc61b71 (night).
 - In flight: `runs/run-2026-12-16T23-56-02-693Z`, S2310 CODE_SMELL `AaKAKUi85YKgPPERkDNQ` on 3.1-flash-lite,
   log /tmp/v19.log. A CODE_SMELL is the shortest CLOSED line now because `no_refutation` is allowed to pass there.
+
+## 2026-12-17 05:37 IST - model capacity is the only thing left between us and the CLOSED line
+
+- `gemini-3.5-flash` is also exhausted: the surgeon's first call returned `rate_limited ... quota resets in 473
+  minutes`, i.e. the same midnight-Pacific reset as 3.5-lite (~13:32 IST). The new capacity path recorded it as
+  `surgeon: rate limited, quota resets in 473 minutes` instead of "failed".
+- `gemini-3.1-flash-lite` still answers but cannot do the surgery: on S2310 it edited `src/helpers.ts` without
+  touching line 356, and the anti-cheat refused with `ISSUE_LINE_UNTOUCHED` - a correct refusal, not a defect.
+- So the CLOSED line waits for the 13:32 reset, when 500 calls on 3.5-lite become available again. Nothing else
+  is missing: reproduction red-then-green, judge plumbing, gate read, merge and verify have each been exercised.
