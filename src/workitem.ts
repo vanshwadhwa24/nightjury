@@ -9,7 +9,21 @@ import type { IssueType, WorkItem } from "./types.ts";
 
 /** Rules and paths that cannot produce a reviewable change, so they are not work items. */
 const UNTOUCHABLE_RULE_PREFIXES = ["githubactions:", "Web:", "jssecurity:"];
-const UNTOUCHABLE_PATH_PREFIXES = [".github/", "docs/", "dev/", "bin/", "man/"];
+const UNTOUCHABLE_PATH_PREFIXES = [
+  ".github/",
+  "docs/",
+  "dev/",
+  "bin/",
+  "man/",
+  // Build output and vendored code. moment ships `min/moment-with-locales.js` and 96 of its findings are in that
+  // one generated file: a "fix" there is a diff to a bundle nobody maintains, and the next build erases it.
+  "min/",
+  "dist/",
+  "build/",
+  "vendor/",
+  "coverage/",
+  "node_modules/",
+];
 
 export function isTouchable(issue: SonarIssue): boolean {
   const path = componentPath(issue);

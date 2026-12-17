@@ -148,7 +148,15 @@ async function fillQueue(state: NightState): Promise<void> {
       const path = issue.component.split(":").at(-1) ?? "";
       // Any source file, in any of the languages these targets are written in: express is JavaScript, marked is
       // TypeScript, and a .ts-only filter silently emptied the queue on the second target.
-      if (path.startsWith("test/") || !/\.(ts|js|mjs|cjs)$/.test(path)) {
+      // test/ because the anti-cheat refuses a test-only change, so such an item can only park; the rest is build
+      // output and vendored code, where a diff is erased by the next build (moment's `min/` alone carries 96 findings).
+      if (
+        path.startsWith("test/") ||
+        ["min/", "dist/", "build/", "vendor/", "coverage/", "node_modules/", ".github/", "docs/", "dev/", "bin/", "man/"].some((prefix) =>
+          path.startsWith(prefix),
+        ) ||
+        !/\.(ts|js|mjs|cjs)$/.test(path)
+      ) {
         continue;
       }
       state.queue.push(encode(lane, issue.key));
