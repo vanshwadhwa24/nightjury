@@ -30,6 +30,33 @@ export function componentPath(issue: SonarIssue): string {
   return separator === -1 ? "" : issue.component.slice(separator + 1);
 }
 
+/**
+ * How editable a rule's fix is, judged from what the crew has actually managed.
+ *
+ * This is a planner heuristic, not a difficulty guess: the night has a fixed number of model calls, and an item
+ * whose fix is one mechanical edit returns a closed issue for the same spend as one where the model writes a
+ * confident report and no file. The scores are earned - S6861 closed on the first attempt with a one-line change,
+ * while S8786 (regex runtime) has twice produced a correct description and an empty diff.
+ *
+ * A rule that is not listed scores 0: unknown, not bad. The scout still takes it when nothing better is queued.
+ */
+const RULE_EDITABILITY: Record<string, { score: number; note: string }> = {
+  "typescript:S6861": { score: 3, note: "closed on the first attempt: export let -> export const" },
+  "typescript:S2310": { score: 1, note: "mechanical only when the counter is not part of the loop's logic" },
+  "typescript:S5850": { score: 1, note: "alternation rewrite; needs a reproduction, which the model has not produced" },
+  "typescript:S8786": { score: -2, note: "regex runtime: two attempts produced a description and an empty diff" },
+};
+
+/** Higher is better. Used by the scout after type and severity, before file breadth. */
+export function editability(ruleKey: string): number {
+  return RULE_EDITABILITY[ruleKey]?.score ?? 0;
+}
+
+/** The reason a rule was ranked where it was, for the morning report. */
+export function editabilityNote(ruleKey: string): string {
+  return RULE_EDITABILITY[ruleKey]?.note ?? "no track record on this rule yet";
+}
+
 const TYPE_WEIGHT: Record<string, number> = { BUG: 0, VULNERABILITY: 1, CODE_SMELL: 2, SECURITY_HOTSPOT: 3 };
 const SEVERITY_WEIGHT: Record<string, number> = { BLOCKER: 0, CRITICAL: 1, MAJOR: 2, MINOR: 3, INFO: 4 };
 
@@ -48,6 +75,10 @@ export function rank(issues: readonly SonarIssue[]): readonly SonarIssue[] {
     const severityDelta = (SEVERITY_WEIGHT[a.severity] ?? 9) - (SEVERITY_WEIGHT[b.severity] ?? 9);
     if (severityDelta !== 0) {
       return severityDelta;
+    }
+    const editableDelta = editability(b.rule) - editability(a.rule);
+    if (editableDelta !== 0) {
+      return editableDelta;
     }
     return (perFile.get(componentPath(b)) ?? 0) - (perFile.get(componentPath(a)) ?? 0);
   });
@@ -87,7 +118,7 @@ export function toWorkItem(issue: SonarIssue, context: WorkItemContext): WorkIte
     issueMessage: issue.message,
     allowedPaths: [path],
     acceptanceCriteria: context.acceptanceCriteria,
-    selectionReason: `${issue.type} ${issue.severity} on ${path}`,
+    selectionReason: `${issue.type} ${issue.severity} on ${path}; ${editabilityNote(issue.rule)}`,
     maxAttempts: 3,
   };
 }

@@ -153,3 +153,23 @@ Rules that follow from the budget:
 
 Budget arithmetic per item: Surgeon ~6-10 requests, Prosecutor ~4-6, Scout amortised ~0.1, Scribe ~0, tests and
 gates 0. So ~12-16 Gemini requests per item, ~50-80 items a day at the ceiling, ~20-25 in a six-hour night.
+
+## The scout's planner heuristic: is this a change a model can make?
+
+The night has a fixed number of model calls. An item whose fix is one mechanical edit returns a closed issue for
+the same spend as an item where the model writes a confident description and no file at all, so the scout ranks by
+whether a change is likely to exist at all, not only by severity.
+
+`src/workitem.ts` carries `RULE_EDITABILITY`, scored from what the crew has actually managed on this target:
+
+| Rule | Score | Why |
+|---|---|---|
+| `typescript:S6861` (exported mutable binding) | +3 | closed on the first attempt with `export let` -> `export const` |
+| `typescript:S2310` (loop counter assigned in the body) | +1 | mechanical only when the counter is not part of the loop's logic |
+| `typescript:S5850` (single-character alternation) | +1 | an alternation rewrite, and it is a BUG, so it needs a reproduction |
+| `typescript:S8786` (regex runtime) | -2 | two attempts produced a correct description and an empty diff |
+
+Anything unlisted scores 0 - unknown, not bad - and the scout still takes it when nothing better is queued. The
+reason travels with the work item (`selectionReason`) and therefore into the ledger and the morning report, so a
+reader can see why one issue was picked over another and why some were skipped. This is a planner judgement, not a
+claim about the issue's importance: every one of these is a real finding in the target repository.
