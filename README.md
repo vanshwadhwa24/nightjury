@@ -13,6 +13,18 @@ only authority allowed to merge.
 
 ## How to run it
 
+Requirements: Node 22+, `git`, and three CLIs on `PATH` - `tirion`, `omega`, and nothing else. No build step.
+
+```bash
+git clone https://github.com/vanshwadhwa24/nightjury && cd nightjury
+npm ci
+mkdir -p ~/.nightjury && chmod 700 ~/.nightjury
+printf '%s' "$GEMINI_API_KEY" > ~/.nightjury/gemini.key   # mode 600
+printf '%s' "$GITHUB_TOKEN"   > ~/.nightjury/gh.token
+printf '%s' "$SONAR_TOKEN"    > ~/.nightjury/sonar.token
+chmod 600 ~/.nightjury/*
+```
+
 Three entry points, and only the first one starts a night:
 
 | Command | What it is |
@@ -21,11 +33,56 @@ Three entry points, and only the first one starts a night:
 | `npm run night:workflow` | One item as an Omega workflow (`src/workflow-run.ts`): named roles, checkpoints, tool journal. Use it to watch the orchestration; it does not own the clock. |
 | `npm run night` | One item, end to end, in the plain stage runner (`src/cli.ts --until=verify`). Use it to debug a single stage. |
 
-Before either of the first two: `npm ci`, and a `.nightjury/` directory in `$HOME` with `gemini.key`, `gh.token` and
-`sonar.token` (mode 600). Then `npm run night:loop -- --minutes 360`.
+A night, with the budget it will stop on:
+
+```bash
+npm run night:loop -- --minutes 360 --max-items 30 --pace 30
+```
+
+Environment the runner reads (all optional except the tokens):
+
+| Variable | Meaning |
+|---|---|
+| `TARGET_DIR`, `TARGET_URL`, `TARGET_BASE` | The clone the crew works in, its fork URL, and the branch PRs target |
+| `SONAR_PROJECT` | The SonarQube Cloud project key the gate is read from |
+| `TIRION_MODEL`, `PROSECUTOR_MODEL` | Which model writes the change and which one attacks it |
+| `SURGEON_TIMEOUT_SECONDS`, `PROSECUTOR_TIMEOUT_SECONDS` | Per-session caps; a strong model needs more than a lite one |
+| `MAX_ATTEMPTS` | How many times a refused item is re-briefed with the refusal as a constraint |
+| `--check` | The commands that execute the target's tests (defaults are read from its `package.json`) |
+
+One item, by hand, against a fork:
+
+```bash
+TARGET_DIR=/tmp/nightjury-target SONAR_PROJECT=vanshwadhwa24_marked \
+  node src/cli.ts --issue AaKAKUjp5YKgPPERkDNT --until=merge
+```
 
 The workflow's promotion path is proven by `node scripts/probe-workflow.mjs`, which runs the real graph on Omega's
 runner with stub tools and fails if `publish`, `merge` or `verify` never execute.
+
+## What a run looks like
+
+Real output from the S5332 attempt on the marked fork (`runs/run-2026-12-16T23-41-26-888Z`), trimmed to the
+verdict lines:
+
+```
+item typescript-s5332-src-tokenizer-ts-1498 (typescript:S5332 at src/Tokenizer.ts:1498) base 05f6b540
+surgeon: completed session=sess_b40823fea9b98b8d cost=$0.0262
+audit: pass files=src/Tokenizer.ts,test/unit/reproduce_s5332.test.js passed
+patch odw-... policy passed (low)
+commit: 5b8135d263fe6e541a8e5dfd88ae4488f00849ae
+reproduction: the suite with the new test exited 1 on the parent and 0 on the change
+prosecutor: no_refutation ...
+pushed 5b8135d2 to vanshwadhwa24/marked night/typescript-s5332-src-tokenizer-ts-1498-attempt-1
+pull request #7 https://github.com/vanshwadhwa24/marked/pull/7
+gate after 42s: OK
+gate: OK; judge: refuse prosecution: verdict: no_refutation
+proof: rejected, receipt status failed; release gate: blocked (exit 1)
+```
+
+That is the product in one block: a change that passed the audit, carried a reproduction that went red on the
+parent and green on the change, and was still refused, because for a vulnerability "I could not break it" is not
+the same as "it is proven". Every line above is in `runs/<id>/ledger.jsonl` with its actor and reason.
 
 ## The four checks
 

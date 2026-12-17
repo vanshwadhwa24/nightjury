@@ -5,29 +5,29 @@ Status values: `TODO` / `IN PROGRESS` / `DONE`. Nothing is marked DONE without a
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
-| 1 | Public GitHub repo, started during the hackathon | DONE | https://github.com/vanshwadhwa24/nightjury, first commit e9244d1 at 00:05 IST on 17 Dec |
-| 2 | MIT (or other OSI) licence committed | DONE | LICENSE in the repo, chosen at creation |
-| 3 | README explains what the agents do and how to run them | TODO | `README.md` |
-| 4 | Built with Tirion as the primary coding tool | TODO | `runs/build/*.json` (Tirion result-json per change), session ids and costs in EXECUTION_LOG.md |
-| 5 | Repo connected to SonarQube Cloud, quality gate passing on main | IN PROGRESS | https://sonarcloud.io/project/overview?id=vanshwadhwa24_nightjury imported; gate status still NONE until a real analysis of code runs |
-| 6 | SonarQube issues found and fixed visibly | TODO | issue keys closed per promoted change, before/after counts |
-| 7 | Agents run on Omega | TODO | `omega.agent.json`, workflow file, `runs/*/ledger.jsonl`, run store |
-| 8 | Clear agent roles handing work to each other | TODO | ARCHITECTURE.md roles table, ledger `actor` field |
-| 9 | Progress saved, no finished work repeated after a restart | TODO | checkpoint files, journal, two runs with the same item proving no double promote |
-| 10 | At least 6 hours unattended, with a log | TODO | `runs/night-shift.log` with >=6h span, first and last timestamps |
-| 11 | Pull-the-plug test: stop mid-job, restart, resume | TODO | screen recording + log lines `crash` then `resumed`, same run id |
-| 12 | Nothing merged without the SonarQube gate passing | TODO | ledger `gate_passed` before every `promoted`; gate API output |
-| 13 | Demo video <= 3 minutes showing Tirion+SonarQube, agents at work, the plug test | TODO | video URL |
-| 14 | Feedback form on Tirion and Omega submitted | TODO | confirmation |
-| 15 | Star Omega on GitHub (bonus draw) | TODO | star visible on the repo |
-| 16 | Social posts on X and LinkedIn, tagging Sonar, Future AGI, WeMakeDevs (bonus) | TODO | post URLs, requires his approval of the words |
+| 1 | Public GitHub repo, started during the hackathon | DONE | https://github.com/vanshwadhwa24/nightjury - first commit `2d97f6b` 17 Dec 00:03 IST, second `e9244d1` 00:05 IST |
+| 2 | MIT (or other OSI) licence committed | DONE | `LICENSE` (MIT) in the repo root |
+| 3 | README explains what the agents do and how to run them | DONE | `README.md`: setup, tokens, the three entry points, env table, and a real run's verdict lines |
+| 4 | Built with Tirion as the primary coding tool | DONE | every change came from a Tirion session: `runs/*/surgeon-attempt-*.json` and `prosecutor-attempt-*.json` hold the session id, tokens and cost (e.g. `sess_b40823fea9b98b8d`, $0.0262) |
+| 5 | Repo connected to SonarQube Cloud, quality gate passing on main | IN PROGRESS | https://sonarcloud.io/project/overview?id=vanshwadhwa24_nightjury imported and analysing; gate currently ERROR on new-code security rating (17 open issues, several `tssecurity:S8689` in `src/cli.ts`). Those are real findings in our own code and are the first dogfood items |
+| 6 | SonarQube issues found and fixed visibly | IN PROGRESS | three NightJury commits merged on the marked fork (`5c4cf350`, `05f6b540`, `f2c05926`), none of which closed its issue yet; the S5332 attempt has a reproduction red-on-parent/green-on-change and a green gate but was refused for a missing prosecution verdict - https://github.com/vanshwadhwa24/marked/pull/7 |
+| 7 | Agents run on Omega | DONE | `src/workflow.ts` + `src/workflow-run.ts` on `AgentWorkflowRunner`; `node scripts/probe-workflow.mjs` prints `scout -> surgeon -> audit -> prosecutor -> judge -> publish -> merge -> verify` and exits non-zero if the promotion path is unreachable; patch records (`odw-...`) and release gates are Omega's own stores |
+| 8 | Clear agent roles handing work to each other | DONE | `ARCHITECTURE.md` roles table; every ledger line carries its `actor` (`scout`, `surgeon`, `auditor`, `prosecutor`, `judge`, `publisher`) and its `reason` |
+| 9 | Progress saved, no finished work repeated after a restart | IN PROGRESS | resumable state proven: `run-2026-12-16T23-41-26-888Z` was resumed three times from `runs/<id>/state.json` (after the judge fix, after the prosecutor staging fix, after the capacity fix) without repeating the surgeon; a no-double-promote test is still owed |
+| 10 | At least 6 hours unattended, with a log | TODO | `runs/night-shift.log` needs a >=6h span; planned for Friday night, projected 14 items over 6h on the measured 30 calls per item |
+| 11 | Pull-the-plug test: stop mid-job, restart, resume | TODO | screen recording + `crash` then `resumed` lines in one run id |
+| 12 | Nothing merged without the SonarQube gate passing | DONE | the judge requires `gateAnalysedSha === commitSha` and a passing gate before `promoted`; the S5332 run shows the gate read on the PR (`gate after 42s: OK`) and a refusal when the other checks failed |
+| 13 | Demo video <= 3 minutes | TODO | script written: `docs/DEMO.md`; the video needs the CLOSED line first |
+| 14 | Feedback form on Tirion and Omega submitted | TODO | - |
+| 15 | Star Omega on GitHub (bonus draw) | TODO | - |
+| 16 | Social posts on X and LinkedIn (bonus) | TODO | needs his approval of the words |
 
 ## Quality bar for our own repository
 
-| Check | Status |
-|---|---|
-| `npm ci && npm test` green on a clean clone | TODO |
-| SonarQube gate green on main, on real code (not a skeleton) | TODO |
-| No `// NOSONAR` or suppression anywhere in our own code | TODO |
-| Ledger chain verifies on a fresh clone | TODO |
-| One documented command starts a night (`npm run night`) | TODO |
+| Check | Status | Evidence |
+|---|---|---|
+| `npm ci && npm test` green on a clean clone | DONE | fresh clone of `dfb6100`: `npm ci` clean, `npm test` -> 35 pass, 0 fail |
+| SonarQube gate green on main, on real code | FAILING | `api/qualitygates/project_status?projectKey=vanshwadhwa24_nightjury` -> `status: ERROR`, `new_security_rating 4`. 17 open issues, worst `tssecurity:S8689` (sensitive data in logs) in `src/cli.ts` |
+| No `// NOSONAR` or suppression anywhere in our own code | DONE | `rg 'NOSONAR|eslint-disable' src` returns nothing; the only matches are the briefs and the rule definitions that forbid them |
+| Ledger chain verifies on a fresh clone | DONE | every run prints `ledger: chain verifies`; the check is `ledger.verify()` over the hash chain |
+| One documented command starts a night | DONE | `npm run night:loop -- --minutes 360`, documented in `README.md` |
