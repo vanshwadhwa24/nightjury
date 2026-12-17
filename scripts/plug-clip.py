@@ -53,10 +53,12 @@ def main():
     ap.add_argument("--to", dest="end", required=True)
     ap.add_argument("--out", default="/downloads/plug-clip.mp4")
     ap.add_argument("--seconds", type=float, default=20.0, help="length of the clip")
-    ap.add_argument("--fps", type=int, default=30)
     args = ap.parse_args()
 
     out = checked_output(args.out)
+    # Frame rate is a constant, not a flag: it is one more value that would otherwise be handed to ffmpeg from the
+    # command line, and nothing here needs to render at any other rate.
+    fps = 30
     start, end = parse(args.start), parse(args.end)
     events = []
     for raw in LOG.read_text().splitlines():
@@ -126,12 +128,12 @@ def main():
         return [(t, line_font, colour, 56) for t in wrap(line, line_font, MAXW)]
 
     work = Path(tempfile.mkdtemp(prefix="plug-clip-"))
-    total_frames = int(args.seconds * args.fps)
+    total_frames = int(args.seconds * fps)
     visible = []          # rows, newest last
     index = 0
     TOP, BOTTOM = 140, H - 110          # the band the rows live in
     for frame in range(total_frames):
-        t = frame / args.fps
+        t = frame / fps
         while index < len(events) and schedule[index] <= t:
             visible.extend(rows_for(events[index][1]))
             index += 1
@@ -156,7 +158,7 @@ def main():
 
     subprocess.run(
         [
-            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(args.fps),
+            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps),
             "-i", str(work / "f%05d.png"), "-vf", "format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "20", str(out),
         ],
