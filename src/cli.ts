@@ -861,7 +861,7 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
   const gateResult = await releaseGate(state.patchRecordId ?? "", state.worktree ?? ROOT);
   console.log(`gate: ${gate.status}; judge: ${judgement.promoted ? "promote" : "refuse"} ${judgement.refusal ?? ""}`);
   console.log(
-    `proof: ${proof.ok ? "ok" : `rejected, receipt status ${judgement.receipt.status}${proof.issues.length > 0 ? ` (${proof.issues.join("; ")})` : ""}`}; release gate: ${gateResult.status} (exit ${gateResult.exitCode})`,
+    `proof: ${proof.ok ? "ok" : `rejected, receipt status ${judgement.receipt.status}${proof.issues.length > 0 ? ` (${proof.issues.join("; ")})` : ""}`}; release-gate check (advisory, always blocked): ${gateResult.status} (exit ${gateResult.exitCode})`,
   );
   await ledger.append({
     runId: state.runId,
@@ -869,7 +869,14 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
     attempt: state.attempt,
     event: judgement.promoted && proof.ok ? "promoted" : "parked",
     actor: "judge",
-    reason: (judgement.refusal ?? `release gate ${gateResult.status}`).slice(0, 300),
+    // What authorised this, not what an advisory check said. `releaseGate` runs `omega delegated-work
+    // patch-release-gate --check`, which opens a fresh gate record on every call and therefore always answers
+    // blocked; the record that actually guards the merge is read in the merge stage. Quoting the advisory answer
+    // here put "release gate blocked" on the promotion line, which reads as the opposite of what happened.
+    reason: (
+      judgement.refusal ??
+      `promote: Sonar gate ${gate.status} on ${(state.gateAnalysedSha ?? state.commitSha ?? "").slice(0, 8)}, receipt ok`
+    ).slice(0, 300),
     commitSha: state.commitSha,
     patchRecordId: state.patchRecordId,
   });
@@ -879,7 +886,7 @@ async function stageJudge(state: RunState, ledger: Ledger): Promise<RunState> {
     ...state,
     outcome: judgement.promoted && proof.ok ? "promoted" : "parked",
     proofOk: proof.ok,
-    refusal: judgement.refusal ?? `release gate ${gateResult.status}`,
+    refusal: judgement.refusal ?? undefined,
   };
 }
 

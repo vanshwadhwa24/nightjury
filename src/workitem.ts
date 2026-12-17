@@ -61,6 +61,14 @@ const TYPE_WEIGHT: Record<string, number> = { BUG: 0, VULNERABILITY: 1, CODE_SME
 const SEVERITY_WEIGHT: Record<string, number> = { BLOCKER: 0, CRITICAL: 1, MAJOR: 2, MINOR: 3, INFO: 4 };
 
 /** Lower is better. Bugs first, then severity, then the files that already carry several issues. */
+/** How much a path is worth ranking on: shipped code, then anything else, then examples. */
+function sourceWeight(issue: SonarIssue): number {
+  const path = componentPath(issue);
+  if (path.startsWith("src/") || path.startsWith("lib/")) return 2;
+  if (path.startsWith("examples/") || path.startsWith("test/")) return 0;
+  return 1;
+}
+
 export function rank(issues: readonly SonarIssue[]): readonly SonarIssue[] {
   const perFile = new Map<string, number>();
   for (const issue of issues) {
@@ -79,6 +87,13 @@ export function rank(issues: readonly SonarIssue[]): readonly SonarIssue[] {
     const editableDelta = editability(b.rule) - editability(a.rule);
     if (editableDelta !== 0) {
       return editableDelta;
+    }
+    // Library code before examples. The crew closed five issues in express's `examples/` on 17 Dec, and every one
+    // of them was real, but "we fixed the example" is a weaker thing to show than the same fix in the code the
+    // package actually ships. A same-shaped item in `src/` or `lib/` is worth more for the same model call.
+    const pathDelta = sourceWeight(b) - sourceWeight(a);
+    if (pathDelta !== 0) {
+      return pathDelta;
     }
     return (perFile.get(componentPath(b)) ?? 0) - (perFile.get(componentPath(a)) ?? 0);
   });

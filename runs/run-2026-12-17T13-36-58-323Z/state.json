@@ -31,10 +31,15 @@
     "surgeon",
     "audit",
     "commit",
-    "tests"
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
   ],
   "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isvat-js-12",
-  "outcome": "completed",
+  "outcome": "promoted",
   "surgeonReport": {
     "work_item_id": "javascript:S7773",
     "attempt": 1,
@@ -48,7 +53,7 @@
     "needs_human": false
   },
   "tirionSessionId": "sess_cbb9349e5ef85a9c",
-  "costUsd": 0.009713,
+  "costUsd": 0.031273999999999996,
   "auditFindings": [],
   "policyStatus": "passed",
   "policyDetail": "omega patch policy passed (risk low)",
@@ -65,5 +70,17 @@
     "exitCode": 0,
     "passed": true,
     "summary": "npm run test exit 0 (======================================================================)"
-  }
+  },
+  "prosecutorVerdict": "not_broken",
+  "prosecutorDetail": "attempt: node --test test/prosecution/javascript-s7773-src-lib-isvat-js-12.test.js exited 0 on the change; NO_REFUTATION: I tried to construct an input for which replacing `parseInt` with `Number.parseInt` in `src/lib/isVAT.js` alters behavior, but both functions have identical semantics when parsing the first character of an ABN string as a base-10 integer (returning the same integer or NaN). No input can refute this change.\n\nNO_REFUTATION: I tried to construct an input for which replacing `parseInt` with `Number.parseInt` in `src/lib/isVAT.js` alters behavior, but both functions share identical semantics when parsing base-10 strings. Therefore, no input can produce a different result, and the cha",
+  "prosecutorTestExit": 0,
+  "branch": "night/javascript-s7773-src-lib-isvat-js-12-attempt-1",
+  "pullRequest": 1,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/1",
+  "gateWaitedMs": 41367,
+  "gateAnalysedSha": "6335916d7491efa4465a650d474e4967ae828746",
+  "proofOk": true,
+  "refusal": "release gate blocked",
+  "mergeSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "issueStatusAfterMerge": "CLOSED"
 }

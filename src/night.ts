@@ -293,7 +293,9 @@ async function unfinishedRunFor(issueKey: string): Promise<string | null> {
   } catch {
     return null;
   }
-  for (const name of names.filter((entry) => entry.startsWith("run-")).sort().reverse().slice(0, 40)) {
+  // A comparator, not the default: run ids are ISO timestamps, so a plain sort is right for them but Sonar reads
+  // an uncomparatored sort on strings as a reliability finding (typescript:S2871) and reddens our own gate.
+  for (const name of names.filter((entry) => entry.startsWith("run-")).sort((a, b) => a.localeCompare(b)).reverse().slice(0, 40)) {
     try {
       const raw = JSON.parse(await readFile(join(RUNS_DIR, name, "state.json"), "utf8")) as {
         workItem?: { issueKeys?: string[] };
