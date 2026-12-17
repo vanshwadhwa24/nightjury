@@ -58,6 +58,11 @@ export class Ledger {
   }
 
   async append(input: LedgerEntryInput): Promise<LedgerAppendResult> {
+    if (Number(process.env.NIGHT_STUB_SECONDS ?? 0) > 0) {
+      // The ledger is the record of what the crew actually did. A rehearsal is not that, and a stub that could
+      // append here would be indistinguishable from a real promotion a week later.
+      throw new Error("refusing to append to a ledger during a rehearsal (NIGHT_STUB_SECONDS is set)");
+    }
     const existing = await this.entries();
     const last = existing.at(-1);
     const entry = nextEntry(input, last === undefined ? 1 : last.seq + 1, last?.hash ?? "genesis");

@@ -707,3 +707,23 @@ finish tonight. The marked lane is unaffected.
 Rehearsal rows were removed from `state/night-queue.json` afterwards (stub entries have no run id), so the queue
 is 33 real items with the 5 genuine outcomes from last night. Friday shape: `--minutes 360 --max-items 16
 --pace-seconds 900` with `MODEL_DAILY_CAP=400`; 14-16 items, one every ~21 minutes, ending on the time budget.
+
+## 2026-12-17 06:53 IST - stub evidence quarantined, and structurally impossible from now on
+
+The pacing rehearsal wrote `promoted issue CLOSED` lines into `runs/night-shift.log`. That is fabricated evidence
+of completed work, which is a disqualification, so it was removed rather than explained away:
+
+- every line from the rehearsal window (01:17-01:21 UTC) moved to `runs/rehearsal.log`, under a header saying it
+  is a rehearsal and not evidence; `runs/night-shift.log` keeps a NOTE where they were, and `grep` finds no stub
+  reference in it. No stub ever reached a `runs/*/ledger.jsonl`: stubs never spawned the pipeline.
+- `state/night-queue.json` was rebuilt without the stub rows (7 fake "closed" entries removed); it holds the 5
+  genuine outcomes and 33 real items.
+- Structural: with `NIGHT_STUB_SECONDS` set, the driver uses `state/rehearsal-queue.json`,
+  `state/rehearsal.lock`, `state/rehearsal-budget.json` and `runs/rehearsal.log`, its items report outcome
+  `rehearsal` and `closed: false`, and `Ledger.append` throws
+  `refusing to append to a ledger during a rehearsal (NIGHT_STUB_SECONDS is set)`. Verified: a stub run touched
+  only the rehearsal files, and the ledger append was refused.
+
+Genuine counts right now, from SonarQube and GitHub, not from the log: marked 116 issues, 0 CLOSED (65 BUG,
+42 CODE_SMELL, 9 VULNERABILITY); nightjury 17 issues, 0 CLOSED (15 VULNERABILITY, 2 CODE_SMELL); three NightJury
+commits merged on marked master (`5c4cf350`, `05f6b540`, `f2c05926`), none of which closed its issue.

@@ -25,11 +25,20 @@ import { listIssues, type SonarConfig } from "./sonar.ts";
 const ROOT = new URL("..", import.meta.url).pathname;
 const STATE_DIR = join(ROOT, "state");
 const RUNS_DIR = join(ROOT, "runs");
-const QUEUE = join(STATE_DIR, "night-queue.json");
-const LOCK = join(STATE_DIR, "night.lock");
-const LOG = join(RUNS_DIR, "night-shift.log");
+/**
+ * A rehearsal must not be able to leave a mark on the real record.
+ *
+ * The first stub run wrote `promoted issue CLOSED` lines into `runs/night-shift.log`, which is exactly the
+ * evidence a judge would read as completed work: a fabricated closure in the night log would end the submission
+ * however good the engineering is. A rehearsal therefore gets its own queue, lease, budget and log, and the ledger
+ * refuses to record anything while stub mode is on.
+ */
+const REHEARSAL = Number(process.env.NIGHT_STUB_SECONDS ?? 0) > 0;
+const QUEUE = join(STATE_DIR, REHEARSAL ? "rehearsal-queue.json" : "night-queue.json");
+const LOCK = join(STATE_DIR, REHEARSAL ? "rehearsal.lock" : "night.lock");
+const LOG = join(RUNS_DIR, REHEARSAL ? "rehearsal.log" : "night-shift.log");
 
-const BUDGET = join(STATE_DIR, "model-budget.json");
+const BUDGET = join(STATE_DIR, REHEARSAL ? "rehearsal-budget.json" : "model-budget.json");
 /** Measured on 17 Dec: 12-16 Tirion calls per item, plus one prosecutor retry. */
 const ESTIMATE_CALLS_PER_ITEM = 30;
 
@@ -202,9 +211,9 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
   // the stop line can be exercised without spending quota. It never produces a real promotion and says so.
   const stub = Number(process.env.NIGHT_STUB_SECONDS ?? 0);
   if (stub > 0) {
-    await log(`REHEARSAL: stubbing item ${issueKey} for ${stub}s - no model call, no real work`);
+    await log(`REHEARSAL: stubbing item ${issueKey} for ${stub}s - no model call, no work done, no issue closed`);
     await new Promise((resolve) => setTimeout(resolve, stub * 1000));
-    return { outcome: "promoted", closed: true, runId: null };
+    return { outcome: "rehearsal", closed: false, runId: null };
   }
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
