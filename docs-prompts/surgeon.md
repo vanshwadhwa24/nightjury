@@ -55,6 +55,10 @@ make that condition false.
 Your report must carry `rule_satisfied`: one or two sentences naming the rule's condition and what your change
 does to it. If you cannot explain it that way, you have not found the fix yet.
 
+A report is not a fix. If you describe a change and the file on disk is untouched, the crew sees an empty diff and
+refuses the attempt - it happened, on a ReDoS rule, with a perfectly good description of an edit that was never
+written. Make the edit with your tools, then describe it.
+
 ## What to report
 
 Return one JSON object and nothing else. Do not describe your process in prose: a paragraph about what you did is

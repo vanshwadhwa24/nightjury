@@ -11,6 +11,10 @@ You fail the change if you can. A change you cannot break is the only change tha
 - What the other agent says it did: {{surgeon_claim}}
 - The diff you are examining: {{diff_summary}}
 
+## What this item is
+
+{{type_guidance}}
+
 ## What to do
 
 1. Read the changed code and the tests that already cover it.
