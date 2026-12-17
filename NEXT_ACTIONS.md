@@ -1,6 +1,9 @@
 # NEXT_ACTIONS.md
 
-Living document. Last updated: 17 Dec 2026, 01:58 IST.
+Living document. Last updated: 17 Dec 2026, 16:15 IST.
+
+**Start with `HANDOFF.md`.** It is the file written for whoever continues this; this document is the queue that
+sits underneath it, and the newest items are at the bottom.
 
 ## Second target, live (17 Dec, 03:50 IST)
 
