@@ -68,7 +68,16 @@ function judgeTool(): ToolDefinition {
     inputSchema: { type: "object", properties: {} },
     execute: async () => {
       const result = await runStageStage(currentRunId, "judge");
-      const promoted = /judge: promote/.test(result.output);
+      // The decision is the run's own recorded outcome, not a phrase scraped from a console line. A regex over
+      // stdout made the promotion edge depend on log formatting: change a word in a log line and a promoted item
+      // silently stops being promoted, with nothing failing.
+      let promoted = false;
+      try {
+        const state = JSON.parse(await readFile(join(RUNS_DIR, currentRunId, "state.json"), "utf8")) as { outcome?: string };
+        promoted = state.outcome === "promoted";
+      } catch {
+        promoted = false;
+      }
       await appendFile(
         CHECKPOINTS,
         `${JSON.stringify({ at: new Date().toISOString(), node: "nightjury.judge", runId: currentRunId, promoted })}\n`,
