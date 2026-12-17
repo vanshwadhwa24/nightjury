@@ -20,6 +20,6 @@ for (const issue of issues) {
   console.log(`  ${clean(issue.rule)} ${clean(issue.severity)} ${clean(issue.component.split(":").at(-1) ?? "")}:${issue.line ?? "?"} - ${clean(issue.message)}`);
 }
 console.log(`marked open issues: ${await countOpenIssues(target)}`);
-console.log(`marked gate: ${JSON.stringify(await gateStatus(target))}`);
+console.log(`marked gate: ${clean(JSON.stringify(await gateStatus(target)))}`);
 console.log(`nightjury open issues: ${await countOpenIssues(own)}`);
-console.log(`nightjury gate: ${JSON.stringify(await gateStatus(own))}`);
+console.log(`nightjury gate: ${clean(JSON.stringify(await gateStatus(own)))}`);
