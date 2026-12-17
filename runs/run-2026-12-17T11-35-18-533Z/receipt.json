@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-17T11:41:04.991Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-lib-utils-js-111",
+    "ref": "9533cb1cf1530aa34cf0842d5dd52a52f1298846"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "child suite: red",
+        "npm run build:esbuild exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n); npm run test:unit exit 1 (npm error A complete log of this run can be found in: /home/sandbox/.n)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: I tried parsing various edge-case strings for quality parameter values such as non-numeric strings, leading/trailing whitespace, numbers with exponents, and floats, but both `parseFloat(value)` and `Number.parseFloat(value)` behave identica; NO_REFUTATION: I tried parsing various edge"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: unknown (attempt is 9533cb1cf1530aa34cf0842d5dd52a52f1298846)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}
