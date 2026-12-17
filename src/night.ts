@@ -76,6 +76,14 @@ interface NightState {
   deadline: string;
   queue: string[];
   done: { issueKey: string; outcome: string; closed: boolean; runId?: string | null; at: string }[];
+  /**
+   * How many sessions this night has run.
+   *
+   * This box does not keep a process alive across turns, so a six-hour night is a chain of ~30-minute sessions that
+   * each take over the lease and resume from this file. The counter is what lets the log say which session a line
+   * belongs to, and what the morning report counts.
+   */
+  sessions?: number;
 }
 
 interface Lane {
@@ -313,7 +321,10 @@ async function unfinishedRunFor(issueKey: string): Promise<string | null> {
         workItem?: { issueKeys?: string[] };
         outcome?: string;
       };
-      if (raw.outcome !== undefined) continue;
+      // A run is finished only when it reached a verdict. The stage runner writes "completed" between stages, so
+      // treating any outcome as final meant an item killed mid-publish was never resumed: the next session started
+      // it again from pick and paid for the surgeon twice (seen on 17 Dec, S7767).
+      if (raw.outcome === "promoted" || raw.outcome === "parked") continue;
       if (!(raw.workItem?.issueKeys ?? []).includes(issueKey)) continue;
       return name;
     } catch {
@@ -412,7 +423,14 @@ async function main(): Promise<void> {
   }
   const deadline = Date.now() + minutes * 60 * 1000;
   state.deadline = new Date(deadline).toISOString();
-  await log(`night starts: budget ${minutes}m, max ${maxItems} items, ${state.done.length} already done`);
+  state.sessions = (state.sessions ?? 0) + 1;
+  await saveQueue(state);
+  await log(
+    `night starts: session ${state.sessions}, budget ${minutes}m, max ${maxItems} items, ${state.done.length} already done` +
+      (state.sessions > 1
+        ? " - a session resumes from the lease and the queue; this box does not keep a process alive across turns"
+        : ""),
+  );
 
   const timer = setInterval(() => {
     void heartbeat();

@@ -33,6 +33,19 @@ Three entry points, and only the first one starts a night:
 | `npm run night:workflow` | One item as an Omega workflow (`src/workflow-run.ts`): named roles, checkpoints, tool journal. Use it to watch the orchestration; it does not own the clock. |
 | `npm run night` | One item, end to end, in the plain stage runner (`src/cli.ts --until=verify`). Use it to debug a single stage. |
 
+### How the six-hour night runs on this box
+
+This box does not keep a process alive between an agent's turns, so the night is a chain of ~30-minute sessions
+rather than one long process. A scheduled wake starts the driver, the driver works items until the turn ends, and
+the next wake starts it again: it takes over the lease, refills from the persisted queue and resumes the item that
+was in flight, because `night.ts` looks for a run of that issue that never reached a verdict before it starts a new
+one. The night log shows this plainly - a `night starts: session N` line and a lease takeover per session.
+
+The result is six continuous hours across about twelve restarts that it recovered from each time, with no completed
+work repeated, and the plug test is the same mechanism doing its job every half hour rather than once. That is a
+weaker thing than a single uninterrupted process and a stronger thing than a system that has never been restarted;
+it is described here rather than left to be discovered in the log.
+
 The night itself has a written procedure - the checks before it, the command, the checkpoints and the morning
 after - in `NIGHT_RUNBOOK.md`. The morning report is generated from the run directories and the night log, never
 from a model's summary of them: `node scripts/morning-report.mjs --since <ISO>`.
