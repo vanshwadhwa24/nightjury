@@ -724,6 +724,21 @@ async function runStage(stage: Stage, state: RunState, options: Options, ledger:
  * request, the refusal record - stays where it is, because the history of what was tried is part of the evidence.
  */
 async function stageMerge(state: RunState, ledger: Ledger): Promise<RunState> {
+  if (process.env.NIGHTJURY_NO_AUTOMERGE === "1") {
+    // The dogfood lane changes the repository a judge will read. Its pull request is the proposal; a human merges
+    // it. An unattended agent rewriting its own submission is not a story worth telling.
+    console.log("merge: manual - this lane opens a pull request and never merges it");
+    await ledger.append({
+      runId: state.runId,
+      workItemId: state.workItem.id,
+      attempt: state.attempt,
+      event: "parked",
+      actor: "judge",
+      reason: "manual merge required: this lane never auto-merges",
+      commitSha: state.commitSha,
+    });
+    return { ...state, outcome: "manual_review", refusal: `manual merge required: ${state.pullRequestUrl ?? "pull request"}` };
+  }
   if (state.outcome !== "promoted" || state.proofOk !== true) {
     console.log(`merge: skipped (${state.outcome ?? "no verdict"}, proof ${state.proofOk === true ? "ok" : "not ok"})`);
     return state;

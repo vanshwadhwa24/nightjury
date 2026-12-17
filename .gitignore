@@ -3,4 +3,6 @@ node_modules/
 state/
 runs/*/worktrees/
 *.log
+!runs/night-shift.log
+!runs/rehearsal.log
 .env

@@ -739,3 +739,16 @@ commits merged on marked master (`5c4cf350`, `05f6b540`, `f2c05926`), none of wh
   three commits are on marked master, verified through the GitHub API, and each was merged after its SonarQube
   gate read. They stay as they are - editing a hash-chained ledger to look better would defeat the point - and
   the guard applies to every line written from now on.
+
+## 2026-12-17 07:08 IST - four audit items, all cheap, all closed
+
+- `.gitignore` had `*.log`, so `runs/night-shift.log` (the six-hour evidence) could never be committed. It now
+  carries `!runs/night-shift.log` and `!runs/rehearsal.log`; `git check-ignore` no longer matches either.
+- Checklist row 7 is now IN PROGRESS, not DONE: Omega is in the production path for patch capture and the release
+  gate, and the nine-role workflow runs on Omega's runner, but only ever with stub tools. One real item through
+  `npm run night:workflow` is owed.
+- The dogfood lane can no longer merge itself. A lane carries `autoMerge`; the second lane's items run with
+  `NIGHTJURY_NO_AUTOMERGE=1`, and the merge stage then records `parked` with "manual merge required: this lane
+  never auto-merges" and leaves the pull request open for a human.
+- The night's closing count only trusts a closure with a run id behind it (`closed && typeof runId === "string"`),
+  and logs a warning for any entry that claims one without. Queue files written before this change still decode.

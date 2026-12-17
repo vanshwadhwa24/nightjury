@@ -74,13 +74,15 @@ interface NightState {
   startedAt: string;
   deadline: string;
   queue: string[];
-  done: { issueKey: string; outcome: string; closed: boolean; at: string }[];
+  done: { issueKey: string; outcome: string; closed: boolean; runId?: string | null; at: string }[];
 }
 
 interface Lane {
   readonly project: string;
   readonly dir: string;
   readonly url: string;
+  /** The dogfood lane opens pull requests and never merges them: a human merges changes to the submission repo. */
+  readonly autoMerge: boolean;
 }
 
 /**
@@ -96,6 +98,7 @@ function lanes(): readonly Lane[] {
     project: process.env.SONAR_PROJECT ?? "vanshwadhwa24_marked",
     dir: process.env.TARGET_DIR ?? join(ROOT, "state", "target"),
     url: process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git",
+    autoMerge: true,
   };
   const second = process.env.NIGHTJURY_SECOND_PROJECT;
   if (second === undefined || second === "") {
@@ -107,19 +110,25 @@ function lanes(): readonly Lane[] {
       project: second,
       dir: process.env.NIGHTJURY_SECOND_DIR ?? join(ROOT, "state", "dogfood"),
       url: process.env.NIGHTJURY_SECOND_URL ?? "https://github.com/vanshwadhwa24/nightjury.git",
+      autoMerge: false,
     },
   ];
 }
 
 /** A queue entry carries its lane, because a night works more than one repository. */
 function encode(lane: Lane, issueKey: string): string {
-  return `${lane.project}|${lane.dir}|${lane.url}|${issueKey}`;
+  return `${lane.project}|${lane.dir}|${lane.url}|${lane.autoMerge ? "1" : "0"}|${issueKey}`;
 }
 
 function decode(entry: string): { lane: Lane; issueKey: string } {
   const parts = entry.split("|");
   const [project = "", dir = "", url = ""] = parts;
-  return { lane: { project, dir, url }, issueKey: parts.slice(3).join("|") };
+  // Older queue files have no autoMerge field; a lane with no flag keeps the behaviour it had (it merges).
+  const flagged = parts[3] === "0" || parts[3] === "1";
+  return {
+    lane: { project, dir, url, autoMerge: flagged ? parts[3] === "1" : true },
+    issueKey: parts.slice(flagged ? 4 : 3).join("|"),
+  };
 }
 
 /** Fill the queue from SonarQube: source files only, because fixture issues are not work (see EXECUTION_LOG). */
@@ -218,7 +227,13 @@ async function runItem(entry: string): Promise<{ outcome: string; closed: boolea
   return await new Promise((resolve) => {
     const child = spawn("node", ["src/cli.ts", "--issue", issueKey, "--until=verify"], {
       cwd: ROOT,
-      env: { ...process.env, SONAR_PROJECT: lane.project, TARGET_DIR: lane.dir, TARGET_URL: lane.url },
+      env: {
+        ...process.env,
+        SONAR_PROJECT: lane.project,
+        TARGET_DIR: lane.dir,
+        TARGET_URL: lane.url,
+        NIGHTJURY_NO_AUTOMERGE: lane.autoMerge ? "0" : "1",
+      },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -319,7 +334,13 @@ async function main(): Promise<void> {
         await new Promise((resolve) => setTimeout(resolve, 15 * 60 * 1000));
       }
       processed += 1;
-      state.done.push({ issueKey: decode(issueKey).issueKey, outcome: result.outcome, closed: result.closed, at: new Date().toISOString() });
+      state.done.push({
+        issueKey: decode(issueKey).issueKey,
+        outcome: result.outcome,
+        closed: result.closed,
+        runId: result.runId,
+        at: new Date().toISOString(),
+      });
       await saveQueue(state);
       await log(
         `item ${issueKey} ${result.outcome}${result.closed ? " issue CLOSED" : ""}${result.runId === null ? "" : ` (${result.runId})`}`,
@@ -331,7 +352,13 @@ async function main(): Promise<void> {
   } finally {
     clearInterval(timer);
     await releaseLease();
-    const closed = state.done.filter((entry) => entry.closed).length;
+    // A closure is counted only when a run id stands behind it: a line with no run id cannot be tied to a real
+    // attempt, and this log is the evidence a judge reads.
+    const closed = state.done.filter((entry) => entry.closed && typeof entry.runId === "string" && entry.runId !== "").length;
+    const unbacked = state.done.filter((entry) => entry.closed && !entry.runId).length;
+    if (unbacked > 0) {
+      await log(`WARNING: ${unbacked} entry(ies) claim a closure with no run id and are excluded from the count`);
+    }
     if (processed >= maxItems) {
       stopReason = `item cap reached (${maxItems})`;
     }
