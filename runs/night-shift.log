@@ -1,0 +1,27 @@
+2026-12-16T21:11:35.675Z queue filled with 32 source-file items
+2026-12-16T21:11:35.678Z night starts: budget 6m, max 1 items, 0 already done
+2026-12-16T21:11:35.679Z item AaKAKUil5YKgPPERkDNP starts
+2026-12-16T21:12:05.596Z item AaKAKUil5YKgPPERkDNP crashed
+2026-12-16T21:12:08.597Z night ends: 1 items this session, 1 total, 0 issues closed
+2026-12-16T21:14:27.391Z night starts: budget 8m, max 2 items, 1 already done
+2026-12-16T21:14:27.392Z item AaKAKUjp5YKgPPERkDNT starts
+2026-12-16T21:16:16.329Z item AaKAKUjp5YKgPPERkDNT parked (run-2026-12-16T21-14-27-548Z)
+2026-12-16T21:16:19.332Z item AaKAKUji5YKgPPERkDNS starts
+2026-12-16T21:18:46.093Z item AaKAKUji5YKgPPERkDNS parked (run-2026-12-16T21-16-19-487Z)
+2026-12-16T21:18:49.095Z night ends: 2 items this session, 3 total, 0 issues closed
+2026-12-16T21:22:20.895Z night starts: budget 12m, max 3 items, 3 already done
+2026-12-16T21:22:20.896Z item AaKAKUi85YKgPPERkDNQ starts
+2026-12-16T21:26:15.809Z item AaKAKUi85YKgPPERkDNQ parked (run-2026-12-16T21-22-22-516Z)
+2026-12-16T21:26:18.812Z item AaKAKUi85YKgPPERkDNR starts
+2026-12-16T21:30:29.865Z item AaKAKUi85YKgPPERkDNR parked (run-2026-12-16T21-26-20-559Z)
+2026-12-16T21:30:32.868Z item AaKAKUkC5YKgPPERkDNU starts
+2026-12-17T00:13:14.648Z taking over a stale lease from pid 34218
+2026-12-17T00:13:14.651Z night starts: budget 0m, max 40 items, 5 already done
+2026-12-17T00:13:14.652Z night ends: 0 items this session, 5 total, 0 issues closed; stopped by time budget reached
+2026-12-17T00:13:20.972Z lease file was unreadable; replacing it
+2026-12-17T00:13:21.669Z queue: 32 item(s) from vanshwadhwa24_marked
+2026-12-17T00:13:21.982Z queue: 8 item(s) from vanshwadhwa24_nightjury
+2026-12-17T00:13:21.982Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-17T00:13:21.983Z night starts: budget 0m, max 40 items, 5 already done
+2026-12-17T00:13:21.984Z night ends: 0 items this session, 5 total, 0 issues closed; stopped by time budget reached
+2026-12-17T01:25:00.000Z NOTE: the 01:17-01:21 stub rehearsal lines were removed from this log and are in runs/rehearsal.log, labelled as rehearsal. They recorded no real work and no closures.

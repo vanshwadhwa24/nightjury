@@ -1,0 +1,42 @@
+# REHEARSAL LOG - not evidence of completed work
+# These lines came from stub runs (NIGHT_STUB_SECONDS) that never called a model and never touched
+# a repository. Nothing here is a real closure; they were moved out of runs/night-shift.log on
+# 17 Dec 06:52 IST so the night log cannot be read as completed work.
+2026-12-17T01:17:06.134Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNv for 20s - no model call, no real work
+2026-12-17T01:17:26.137Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNv promoted issue CLOSED
+2026-12-17T01:17:36.141Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNw for 20s - no model call, no real work
+2026-12-17T01:17:56.143Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNw promoted issue CLOSED
+2026-12-17T01:18:06.144Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNx for 20s - no model call, no real work
+2026-12-17T01:18:26.146Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNx promoted issue CLOSED
+2026-12-17T01:18:36.147Z night ends: 3 items this session, 8 total, 3 issues closed; stopped by item cap reached (3)
+2026-12-17T01:18:41.820Z REHEARSAL: stubbing item AaKAKUnO5YKgPPERkDNy for 20s - no model call, no real work
+2026-12-17T01:19:01.821Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUnO5YKgPPERkDNy promoted issue CLOSED
+2026-12-17T01:19:11.823Z REHEARSAL: stubbing item AaKAKUnO5YKgPPERkDNz for 20s - no model call, no real work
+2026-12-17T01:19:31.824Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUnO5YKgPPERkDNz promoted issue CLOSED
+2026-12-17T01:19:41.826Z REHEARSAL: stubbing item AaKAKUkC5YKgPPERkDNU for 20s - no model call, no real work
+2026-12-17T01:20:01.827Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUkC5YKgPPERkDNU promoted issue CLOSED
+2026-12-17T01:20:11.828Z REHEARSAL: stubbing item AaKAKUkC5YKgPPERkDNV for 20s - no model call, no real work
+2026-12-17T01:20:31.830Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUkC5YKgPPERkDNV promoted issue CLOSED
+2026-12-17T01:20:41.831Z night ends: 4 items this session, 12 total, 7 issues closed; stopped by time budget reached
+2026-12-17T01:17:06.130Z lease file was unreadable; replacing it
+2026-12-17T01:17:06.133Z night starts: budget 2m, max 3 items, 5 already done
+2026-12-17T01:17:06.134Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNv starts on vanshwadhwa24_marked
+2026-12-17T01:17:36.139Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNw starts on vanshwadhwa24_marked
+2026-12-17T01:18:06.144Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNx starts on vanshwadhwa24_marked
+2026-12-17T01:18:41.817Z lease file was unreadable; replacing it
+2026-12-17T01:18:41.819Z night starts: budget 2m, max 10 items, 8 already done
+2026-12-17T01:18:41.819Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUnO5YKgPPERkDNy starts on vanshwadhwa24_marked
+2026-12-17T01:19:11.823Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUnO5YKgPPERkDNz starts on vanshwadhwa24_marked
+2026-12-17T01:19:41.825Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUkC5YKgPPERkDNU starts on vanshwadhwa24_marked
+2026-12-17T01:20:11.828Z item vanshwadhwa24_marked|/tmp/nightjury-target|https://github.com/vanshwadhwa24/marked.git|AaKAKUkC5YKgPPERkDNV starts on vanshwadhwa24_marked
+2026-12-17T01:21:01.576Z lease file was unreadable; replacing it
+2026-12-17T01:21:01.578Z night starts: budget 2m, max 5 items, 5 already done
+2026-12-17T01:21:01.579Z model budget exhausted (10 calls left of 400); stopping
+2026-12-17T01:21:01.580Z night ends: 0 items this session, 5 total, 0 issues closed; stopped by model budget exhausted (10 calls left of 400)
+2026-12-17T01:22:39.592Z queue: 37 item(s) from vanshwadhwa24_marked
+2026-12-17T01:22:39.595Z queue filled with 37 source-file items across 1 lane(s)
+2026-12-17T01:22:39.597Z night starts: budget 1m, max 1 items, 0 already done
+2026-12-17T01:22:39.598Z item vanshwadhwa24_marked|/tmp/nightjury/state/target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNv starts on vanshwadhwa24_marked
+2026-12-17T01:22:39.599Z REHEARSAL: stubbing item AaKAKUm55YKgPPERkDNv for 3s - no model call, no work done, no issue closed
+2026-12-17T01:22:42.601Z item vanshwadhwa24_marked|/tmp/nightjury/state/target|https://github.com/vanshwadhwa24/marked.git|AaKAKUm55YKgPPERkDNv rehearsal
+2026-12-17T01:22:44.602Z night ends: 1 items this session, 1 total, 0 issues closed; stopped by item cap reached (1)
