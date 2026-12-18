@@ -1,0 +1,73 @@
+{
+  "runId": "run-2026-12-18T18-29-11-859Z",
+  "workItem": {
+    "id": "javascript-s7767-locale-en-ie-js-60",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+    "sonarProjectKey": "vanshwadhwa24_moment",
+    "issueKeys": [
+      "AaKDycunX7KMGjen8Zcg"
+    ],
+    "ruleKey": "javascript:S7767",
+    "ruleName": "javascript:S7767",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "locale/en-ie.js",
+    "lineRange": "60",
+    "issueMessage": "Use `Math.trunc` instead of `~~`.",
+    "allowedPaths": [
+      "locale/en-ie.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on locale/en-ie.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Bitwise operators should not be used to truncate numbers (CODE_SMELL)\n\nThis rule raises an issue when bitwise operators like `| 0`, `~~`, `>> 0`, `<< 0`, or\n`^ 0` are used to truncate numbers instead of using `Math.trunc()`. \n Why is this an issue? \n Using bitwise operators to truncate numbers is a common JavaScript \"hack\" that appears in many codebases. While these operations can truncate\ndecimal numbers to integers, they create several problems: \n Clarity and Intent : Bitwise operations like `x | 0` or `~~x` are not immediately clear to most developers.\nThe intent to truncate a number is hidden behind cryptic syntax that requires specific JavaScript knowledge to understand. \n Reliability Issues : These bitwise operations only work correctly for numbers within the 32-bit signed integer range\n(-2,147,483,648 to 2,147,483,647). For numbers outside this range, the results can be unexpected and incorrect. For example, `9999999999 |\n0` returns `1410065407` instead of `9999999999`. \n Maintenance Burden : Code using these patterns is harder to maintain because: \n \n New team members may not understand the intent \n The limitations are not obvious from the code \n Debugging issues with large numbers becomes more difficult \n \n Modern Alternative : `Math.trunc()` was introduced in ES2015 specifically for this purpose. It clearly expresses the\nintent to truncate a number and works correctly for all JavaScript numbers, including those outside the 32-bit integer range. \n What is the potential impact? \n Using bitwise operators for number truncation can lead to incorrect results when working with large numbers, making applications unreliable. The\nunclear syntax also reduces code maintainability and increases the likelihood of bugs during development and maintenance. \n How to fix? \n Replace bitwise OR with zero with `Math.trunc()` to clearly express the intent and ensure correct behavior for all numbers. \n Non-compliant code example \n \nconst result = value | 0; // Noncompliant\n\n Compliant code example \n \nconst result = Math.trunc(value);\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-math-trunc \n MDN - Math.trunc() - Official\n documentation for the Math.trunc() method \n MDN - Bitwise operators - Documentation about JavaScript bitwise\n operators and their behavior",
+    "codeContext": "45:             m: 'a minute',\n46:             mm: '%d minutes',\n47:             h: 'an hour',\n48:             hh: '%d hours',\n49:             d: 'a day',\n50:             dd: '%d days',\n51:             M: 'a month',\n52:             MM: '%d months',\n53:             y: 'a year',\n54:             yy: '%d years',\n55:         },\n56:         dayOfMonthOrdinalParse: /\\d{1,2}(st|nd|rd|th)/,\n57:         ordinal: function (number) {\n58:             var b = number % 10,\n59:                 output =\n60:                     ~~((number % 100) / 10) === 1\n61:                         ? 'th'\n62:                         : b === 1\n63:                           ? 'st'\n64:                           : b === 2\n65:                             ? 'nd'\n66:                             : b === 3\n67:                               ? 'rd'\n68:                               : 'th';\n69:             return number + output;\n70:         },\n71:         week: {\n72:             dow: 1, // Monday is the first day of the week.\n73:             doy: 4, // The week that contains Jan 4th is the first week of the year.\n74:         },\n75:     });"
+  },
+  "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7767-locale-en-ie-js-60",
+  "outcome": "completed",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7767",
+    "attempt": 1,
+    "summary": "Replaced the bitwise truncation expression '~~((number % 100) / 10)' with 'Math.trunc((number % 100) / 10)' in locale/en-ie.js to satisfy SonarQube rule javascript:S7767.",
+    "rule_satisfied": "The rule javascript:S7767 checks for the use of bitwise operators (such as '~~') for number truncation instead of Math.trunc(). Replacing '~~' with 'Math.trunc()' in locale/en-ie.js eliminates the bitwise operator usage and satisfies the rule.",
+    "files_touched": [
+      "locale/en-ie.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build, exit code 0, passed",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_df864b00a9b98ba0",
+  "costUsd": 0.039324,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-c3f5758e0f62441a",
+  "commitSha": "1ae6ed666e1aecda9993ba94419999ff2d3c54e4",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 59)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 53)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I examined the change from `~~((number % 100) / 10) === 1` to `Math.trunc((number % 100) / 10) === 1` in `locale/en-ie.js` and tested numbers around the tens boundaries (e.g., 10-19, 110-119) where `~~` and `Math.trunc` behave identically f; NO_REFUTATION: I examined the change from `~~((number % 100) / 10) === 1` to `Math.trunc((number % 100) / 10) === 1` in `locale/en-ie.js` and tested numbers around the tens boundaries (e.g., 10-19, 110-119) where `~~` and `Math.trunc` behave identically for positive integers (truncating towards zero). Since locale ordinals only receive positive numbers, both operations yield the exact same integer quotient, meaning behavior cannot differ for any valid input.\n\nNO_REFUTATION: I examined the change from `~~((number % 100) / 10) === 1` to `Math.trunc((number % 100) / 10) === 1` in `locale/en-ie.js",
+  "prosecutorTestExit": null
+}

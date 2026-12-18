@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-18T20-30-41-986Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isdivisibleby-js-6",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIWtEaoLVsoSICLL"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isDivisibleBy.js",
+    "lineRange": "6",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isDivisibleBy.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isDivisibleBy.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "1: import assertString from './util/assertString';\n2: import toFloat from './toFloat';\n3: \n4: export default function isDivisibleBy(str, num) {\n5:   assertString(str);\n6:   return toFloat(str) % parseInt(num, 10) === 0;\n7: }\n8: "
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isdivisibleby-js-6",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt with Number.parseInt in src/lib/isDivisibleBy.js to satisfy rule javascript:S7773.",
+    "rule_satisfied": "The rule checks for the use of global parsing functions like parseInt instead of Number static methods. The change replaces parseInt with Number.parseInt.",
+    "files_touched": [
+      "src/lib/isDivisibleBy.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_ecb6453e91080a5d",
+  "costUsd": 0.024877999999999997,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-0c6017f5b680618c",
+  "commitSha": "9556dc9287e5f92c053a45898effebe0362ccf19",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: Number.parseInt and global parseInt are strictly identical in JavaScript (Number.parseInt === parseInt), so replacing parseInt(num, 10) with Number.parseInt(num, 10) cannot alter observable runtime behavior for any possible input.; NO_REFUTATION: Number.parseInt and global parseInt are strictly identical in JavaScript (Number.parseInt === parseInt), so replacing parseInt(num, 10) with Number.parseInt(num, 10) cannot alter observable runtime behavior for any possible input.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isdivisibleby-js-6-attempt-1",
+  "pullRequest": 6,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/6",
+  "gateWaitedMs": 42043,
+  "gateAnalysedSha": "9556dc9287e5f92c053a45898effebe0362ccf19",
+  "proofOk": true,
+  "mergeSha": "324007a2a7dd0273cae5390653a2cc100a4f4871",
+  "issueStatusAfterMerge": "CLOSED"
+}

@@ -1,0 +1,53 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-18T19:11:34.094Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s5868-src-lib-alpha-js-85",
+    "ref": "bdc266645dd6134ab07a64641fb4280e65b54074"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "new test: test/validators/isAlpha_bn.test.js",
+        "parent exit 1 (must be non-zero)",
+        "change exit 1 (must be zero)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "the change survived an executed test",
+        "retry wrote nothing but no executable test file (second session); "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: NONE",
+        "analysed commit: unknown (attempt is bdc266645dd6134ab07a64641fb4280e65b54074)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 2,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

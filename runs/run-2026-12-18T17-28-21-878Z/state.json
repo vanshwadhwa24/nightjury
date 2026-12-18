@@ -1,0 +1,46 @@
+{
+  "runId": "run-2026-12-18T17-28-21-878Z",
+  "workItem": {
+    "id": "javascript-s3923-locale-bs-js-49",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+    "sonarProjectKey": "vanshwadhwa24_moment",
+    "issueKeys": [
+      "AaKDycteX7KMGjen8ZcO"
+    ],
+    "ruleKey": "javascript:S3923",
+    "ruleName": "javascript:S3923",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "locale/bs.js",
+    "lineRange": "49",
+    "issueMessage": "This conditional operation returns the same value whether the condition is \"true\" or \"false\".",
+    "allowedPaths": [
+      "locale/bs.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on locale/bs.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "All branches in a conditional structure should not have exactly the same implementation (BUG)\n\nWhy is this an issue? \n Having all branches of a `switch` or `if` chain with the same implementation indicates a problem. \n In the following code: \n\nif (b == 0) { // Noncompliant\n doOneMoreThing();\n}\nelse {\n doOneMoreThing();\n}\n\nlet a = (b == 0) ? getValue() : getValue(); // Noncompliant\n\nswitch (i) { // Noncompliant\n case 1:\n doSomething();\n break;\n case 2:\n doSomething();\n break;\n case 3:\n doSomething();\n break;\n default:\n doSomething();\n}\n\n Either there is a copy-paste error that needs fixing or an unnecessary `switch` or `if` chain that should be removed. \n Exceptions \n This rule does not apply to `if` chains without `else`, nor to `switch` without a `default` clause. \n\nif(b == 0) { //no issue, this could have been done on purpose to make the code more readable\n doSomething();\n} else if(b == 1) {\n doSomething();\n}",
+    "codeContext": "34:                     result += 'sekunde';\n35:                 } else {\n36:                     result += 'sekundi';\n37:                 }\n38:                 return result;\n39:             case 'mm':\n40:                 if (number === 1) {\n41:                     result += 'minuta';\n42:                 } else if (number === 2 || number === 3 || number === 4) {\n43:                     result += 'minute';\n44:                 } else {\n45:                     result += 'minuta';\n46:                 }\n47:                 return result;\n48:             case 'h':\n49:                 return withoutSuffix ? 'jedan sat' : 'jedan sat';\n50:             case 'hh':\n51:                 if (number === 1) {\n52:                     result += 'sat';\n53:                 } else if (number === 2 || number === 3 || number === 4) {\n54:                     result += 'sata';\n55:                 } else {\n56:                     result += 'sati';\n57:                 }\n58:                 return result;\n59:             case 'dd':\n60:                 if (number === 1) {\n61:                     result += 'dan';\n62:                 } else {\n63:                     result += 'dana';\n64:                 }"
+  },
+  "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+  "attempt": 2,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s3923-locale-bs-js-49-a2",
+  "constraints": [
+    "Attempt 1 was refused: reproduction: BUG needs a new test that fails on the parent and passes on the change"
+  ],
+  "costUsd": 0.065939,
+  "outcome": "parked",
+  "refusal": "audit refused the change: RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false",
+  "tirionSessionId": "sess_96d65a3eba4a9bb7",
+  "auditFindings": [
+    "RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "policyStatus": "blocked"
+}

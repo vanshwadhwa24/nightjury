@@ -17,7 +17,9 @@ You fail the change if you can. A change you cannot break is the only change tha
 
 ## What to do
 
-1. Read the changed code and the tests that already cover it.
+1. Read the changed code, and one existing test file for the imports and style. Do not read the rest of the test
+   suite, do not run the full suite, and do not explore the repository: every tool call spends a quota that is small
+   tonight, and a prosecution needs the changed file and your own test, not the repository.
 2. Ask what input, state, or sequence would still reach the defect. Consider: empty and undefined values, boundaries, unicode, very large or very small numbers, concurrent or repeated calls, errors thrown mid-way, the same rule violated in a sibling branch the fix did not touch.
 3. If you find such a case, write it as a test in a new file named `test/prosecution/{{work_item_id}}.test.js` (or the repository's own test extension and directory if that differs), in the repository's existing test style, and run it. Read one existing test file first and copy its imports: a test that cannot load the library is a broken test, not a refutation. On this repository that means `node --test test/prosecution/<id>.test.js` against the built library under `lib/`. The test must fail on the current code. If it passes, it is not a prosecution: keep looking or declare none.
 4. Do not modify any existing file. You may only add that one test file. If you need a fixture, put it beside the test file.

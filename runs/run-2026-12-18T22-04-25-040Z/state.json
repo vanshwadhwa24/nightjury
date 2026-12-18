@@ -1,0 +1,47 @@
+{
+  "runId": "run-2026-12-18T22-04-25-040Z",
+  "workItem": {
+    "id": "javascript-s6959-src-lib-istaxid-js-88",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIYfEaoLVsoSICLZ"
+    ],
+    "ruleKey": "javascript:S6959",
+    "ruleName": "javascript:S6959",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/lib/isTaxID.js",
+    "lineRange": "88",
+    "issueMessage": "Add an initial value to this \"reduce()\" call.",
+    "allowedPaths": [
+      "src/lib/isTaxID.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/lib/isTaxID.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "\"Array.reduce()\" calls should include an initial value (BUG)\n\nWhy is this an issue? \n The `Array.prototype.reduce()` method in JavaScript is used to apply a function against an accumulator and each element in the array\n(from left to right) to reduce it to a single output value. It is a convenient method that can simplify logic in your code. \n However, it’s important to always provide an initial value as the second argument to `reduce()`. The initial value is used as the first\nargument to the first call of the callback function. If no initial value is supplied, JavaScript will use the first element of the array as the\ninitial accumulator value and start iterating at the second element. \n This can lead to runtime errors if the array is empty, as `reduce()` will throw a TypeError. \n \nfunction sum(xs) {\n return xs.reduce((acc, current) => acc + current); // Noncompliant\n}\nconsole.log(sum([1, 2, 3, 4, 5])); // Prints 15\nconsole.log(sum([])); // TypeError: Reduce of empty array with no initial value\n\n To fix this, always provide an initial value as the second argument to `reduce()`. \n \nfunction sum(xs) {\n return xs.reduce((acc, current) => acc + current, 0);\n}\nconsole.log(sum([1, 2, 3, 4, 5])); // Prints 15\nconsole.log(sum([])); // Prints 0\n\n Resources \n Documentation \n \n MDN web docs - Array.prototype.reduce() \n MDN web docs - TypeError: Reduce of\n empty array with no initial value",
+    "codeContext": "73:  * @param {string} input\n74:  * @return {boolean}\n75:  */\n76: function isCanadianSIN(input) {\n77:   const digitsArray = input.split('');\n78:   const even = digitsArray\n79:     .filter((_, idx) => idx % 2)\n80:     .map(i => Number(i) * 2)\n81:     .join('')\n82:     .split('');\n83: \n84:   const total = digitsArray\n85:     .filter((_, idx) => !(idx % 2))\n86:     .concat(even)\n87:     .map(i => Number(i))\n88:     .reduce((acc, cur) => acc + cur);\n89: \n90:   return (total % 10 === 0);\n91: }\n92: \n93: /*\n94:  * cs-CZ validation function\n95:  * (Rodné číslo (RČ), persons only)\n96:  * Checks if birth date (first six digits) is valid and divisibility by 11\n97:  * Material not in DG TAXUD document sourced from:\n98:  * -`https://lorenc.info/3MA381/overeni-spravnosti-rodneho-cisla.htm`\n99:  * -`https://www.mvcr.cz/clanek/rady-a-sluzby-dokumenty-rodne-cislo.aspx`\n100:  */\n101: function csCzCheck(tin) {\n102:   tin = tin.replace(/\\W/, '');\n103: "
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 3,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s6959-src-lib-istaxid-js-88-a3",
+  "constraints": [
+    "Attempt 1 was refused: reproduction: BUG needs a new test that fails on the parent and passes on the change; prosecution: verdict: inconclusive",
+    "Attempt 2 was refused: audit refused the change: RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "costUsd": 0.09635500000000001,
+  "outcome": "parked",
+  "refusal": "audit refused the change: RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false",
+  "tirionSessionId": "sess_b334591bd7f0e151",
+  "auditFindings": [
+    "RULE_NOT_NAMED: the report does not say what condition of the rule the change makes false"
+  ],
+  "policyStatus": "blocked"
+}

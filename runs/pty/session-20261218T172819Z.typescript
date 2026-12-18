@@ -1,0 +1,14 @@
+Script started on 2026-12-18 22:58:19+05:30 [<not executed on terminal>]
+
+> nightjury@0.1.0 night:loop
+> node src/night.ts --minutes 360 --max-items 1 --pace-seconds 800
+
+[1G[0K2026-12-18T17:28:19.610Z taking over a lease from pid 970: that process is gone
+2026-12-18T17:28:20.257Z queue: 20 item(s) from vanshwadhwa24_moment
+2026-12-18T17:28:20.629Z queue: 20 item(s) from vanshwadhwa24_validator.js
+2026-12-18T17:28:20.631Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-18T17:28:20.632Z night starts: session 2, budget 360m, max 1 items, 0 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T17:28:20.633Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+Killed
+[1G[0K\[1G[0K
+Script done on 2026-12-18 22:59:37+05:30 [COMMAND_EXIT_CODE="137"]

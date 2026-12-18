@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-18T18:59:50.178Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s5868-src-lib-alpha-js-82",
+    "ref": "73d827a9a7354dfde191be45a6e30f8b44a40768"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "BUG needs a new test that fails on the parent and passes on the change",
+        "none was executed"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "failed",
+      "assertions": [
+        "verdict: inconclusive",
+        "the change survived an executed test",
+        "capacity: the prosecutor's model quota is exhausted and resets at an unstated time (information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. * Quota exceeded for metric: generativ)"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 73d827a9a7354dfde191be45a6e30f8b44a40768",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

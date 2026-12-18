@@ -49,10 +49,10 @@ cd ~/nightjury
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
 export TIRION_BUILD_PROVIDER_PROFILE=google
 export GEMINI_API_KEY="$(cat ~/.nightjury/gemini.key)"
-export TARGET_URL=https://github.com/vanshwadhwa24/moment.git TARGET_DIR=/tmp/nightjury-moment \
+export SONAR_PROJECT=vanshwadhwa24_moment TARGET_URL=https://github.com/vanshwadhwa24/moment.git TARGET_DIR=/tmp/nightjury-moment \
        SONAR_PROJECT=vanshwadhwa24_moment TARGET_BASE=develop
 export NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
-       NIGHTJURY_SECOND_DIR=/tmp/nightjury-validator \
+       NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js NIGHTJURY_SECOND_DIR=/tmp/nightjury-validator \
        NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/validator.js.git
 export MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000
 mkdir -p runs/pty
@@ -61,6 +61,12 @@ setsid nohup script -f -q -e -c "npm run night:loop -- --minutes 360 --max-items
   -O "runs/pty/session-$TS.typescript" --log-timing "runs/pty/session-$TS.timing" \
   > "/tmp/night-driver-$TS.log" 2>&1 < /dev/null &
 ```
+
+**Both lane variables are load-bearing.** The primary lane comes from `SONAR_PROJECT` and the second from
+`NIGHTJURY_SECOND_PROJECT`; `TARGET_URL` and `NIGHTJURY_SECOND_URL` only say where to clone. On 18 Dec the start
+command omitted both, so the driver fell back to its defaults, `vanshwadhwa24_marked` and one lane, and spent its first
+ninety seconds queuing 31 marked items. It was stopped at 22:58 and restarted with both set; the log carries that false
+start and the morning report names it.
 
 `setsid` matters: the driver must survive the shell that started it. `script -f` runs the driver under a pty and
 records the terminal session itself into `runs/pty/session-<utc timestamp>.typescript`, one file per session, flushed

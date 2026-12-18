@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-18T23-08-13-543Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isimei-js-33",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIbAEaoLVsoSICMc"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isIMEI.js",
+    "lineRange": "33",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isIMEI.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isIMEI.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "18:   }\n19: \n20: \n21:   if (!imeiRegex.test(str)) {\n22:     return false;\n23:   }\n24: \n25:   str = str.replace(/-/g, '');\n26: \n27:   let sum = 0,\n28:     mul = 2,\n29:     l = 14;\n30: \n31:   for (let i = 0; i < l; i++) {\n32:     const digit = str.substring(l - i - 1, l - i);\n33:     const tp = parseInt(digit, 10) * mul;\n34:     if (tp >= 10) {\n35:       sum += (tp % 10) + 1;\n36:     } else {\n37:       sum += tp;\n38:     }\n39:     if (mul === 1) {\n40:       mul += 1;\n41:     } else {\n42:       mul -= 1;\n43:     }\n44:   }\n45:   const chk = ((10 - (sum % 10)) % 10);\n46:   if (chk !== parseInt(str.substring(14, 15), 10)) {\n47:     return false;\n48:   }"
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isimei-js-33",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt calls with Number.parseInt in src/lib/isIMEI.js",
+    "rule_satisfied": "The rule requires using Number.parseInt instead of the global parseInt function. Replacing parseInt with Number.parseInt satisfies this rule.",
+    "files_touched": [
+      "src/lib/isIMEI.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build, exit code 0, passed",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_4c5e2334eade8f4e",
+  "costUsd": 0.016076,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-bee5f4f2fd69f167",
+  "commitSha": "64652ad4e4c481c3e80417a6eebcd8bdfe609158",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: Replacing `parseInt(digit, 10)` with `Number.parseInt(digit, 10)` does not alter behavior for single-digit characters or substrings because both functions parse integers identically for standard decimal digits.; NO_REFUTATION: Replacing `parseInt(digit, 10)` with `Number.parseInt(digit, 10)` does not alter behavior for single-digit characters or substrings because both functions parse integers identically for standard decimal digits.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isimei-js-33-attempt-1",
+  "pullRequest": 9,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/9",
+  "gateWaitedMs": 42794,
+  "gateAnalysedSha": "64652ad4e4c481c3e80417a6eebcd8bdfe609158",
+  "proofOk": true,
+  "mergeSha": "e3a6d17994ebd8c1522bfccd59503c3abc999b40",
+  "issueStatusAfterMerge": "CLOSED"
+}

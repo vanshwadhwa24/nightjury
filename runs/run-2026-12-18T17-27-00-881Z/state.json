@@ -1,0 +1,37 @@
+{
+  "runId": "run-2026-12-18T17-27-00-881Z",
+  "workItem": {
+    "id": "typescript-s9383-src-instance-ts-407",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+    "sonarProjectKey": "vanshwadhwa24_marked",
+    "issueKeys": [
+      "AaKAKUil5YKgPPERkDNP"
+    ],
+    "ruleKey": "typescript:S9383",
+    "ruleName": "typescript:S9383",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/Instance.ts",
+    "lineRange": "407",
+    "issueMessage": "An array of Promises may be unintentional. Consider handling the promises' fulfillment or rejection with Promise.all or similar, or explicitly marking the expression as ignored with the `void` operator.",
+    "allowedPaths": [
+      "src/Instance.ts"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/Instance.ts; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Promises should not be left unhandled (BUG)\n\nWhy is this an issue? \n A Promise represents the eventual result of an asynchronous operation. When a Promise is created but neither awaited, returned, nor given a\nrejection handler, it is said to be \"floating\": nothing in the code observes whether it eventually resolves or rejects. \n This is a frequent source of bugs: \n \n If the Promise rejects, nothing in the code reacts to the failure. The rejection escapes to the runtime’s global handler instead of the error\n handling around the call site, so recovery, retries, and user-facing messages never run. \n Operations that were meant to happen in a specific order may instead run concurrently or out of order, because the code moved on before the\n asynchronous operation completed. Code that depends on the result may then execute too early, using stale or default data. \n An array of Promises, such as the result of a `map()` call, is just as easy to leave unhandled as a single Promise, and is a common\n way to accidentally launch several operations without ever finding out if any of them failed. \n \n This rule applies to Promise-valued statements. Promises used where another type is expected, such as in a conditional or a spread, are covered by\n S6544 . \n What is the potential impact? \n An unhandled rejection is not contained to the operation that failed. Since Node.js 15, the default `--unhandled-rejections` mode is `throw`, which\nraises the rejection as an uncaught exception and terminates the process unless an `unhandledRejection` hook is registered. A single\nunobserved background task can therefore take down a server that was otherwise healthy. \n How to fix it \n Make sure every Promise-returning statement is handled in one of the following ways: \n \n `await` it. \n `return` it, so that the caller becomes responsible for handling it. \n Attach a rejection handler with `.catch()`, or pass a rejection handler as the second argument to `.then()`. \n If you are dealing with several Promises at once, combine them with `Promise.all()`, `Promise.allSettled()`,\n `Promise.race()`, or `Promise.any()` before handling the result, instead of leaving an array of Promises unhandled. \n \n If a Promise’s outcome genuinely does not matter and you want to make that explicit, use the `void` operator on the expression. This\ndocuments that the Promise is intentionally left unobserved. Note that this does not make rejections disappear: it only silences this rule, so it\nshould be reserved for Promises that you know cannot practically reject, or that are otherwise covered by a global unhandled-rejection handler. \n Code examples \n Noncompliant code example \n \nfunction sendMetrics(payload) {\n fetch('/metrics', { method: 'POST', body: payload }); // Noncompliant: nothing handles a failed request\n}\n\n Compliant solution \n \nasync function sendMetrics(payload) {\n await fetch('/metrics', { method: 'POST', body: payload });\n}\n\n Noncompliant code example \n \nfunction logAndForget() {\n fetchLogs().then(logs => storeLogs(logs)); // Noncompliant: no rejection handler\n}\n\n Compliant solution \n \nfunction logAndForget() {\n fetchLogs()\n .then(logs => storeLogs(logs))\n .catch(error => reportError(error));\n}\n\n Noncompliant code example \n \nfunction notifyAll(subscribers) {\n subscribers.map(subscriber => subscriber.notify()); // Noncompliant: an array of unhandled Promises\n}\n\n Compliant solution \n \nasync function notifyAll(subscribers) {\n await Promise.all(subscribers.map(subscriber => subscriber.notify()));\n}\n\n Noncompliant code example \n \nfunction onClick() {\n trackEvent('button_clicked'); // Noncompliant: the Promise is left unhandled and is not marked as intentionally ignored\n}\n\n Compliant solution \n \nfunction onClick() {\n // The analytics call is not expected to fail in a way that matters here.\n void trackEvent('button_clicked');\n}\n\n Resources \n Documentation \n \n typescript-eslint - Rule no-floating-promises \n eslint-plugin-promise - Rule catch-or-return \n MDN web docs - Promise \n MDN web docs - Using promises \n MDN web docs - `voi",
+    "codeContext": "(could not read src/Instance.ts: ENOENT: no such file or directory, open '/downloads/nightjury/state/worktrees/typescript-s9383-src-instance-ts-407/src/I)"
+  },
+  "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+  "attempt": 2,
+  "completed": [
+    "pick"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/typescript-s9383-src-instance-ts-407-a2",
+  "constraints": [
+    "Attempt 1 was refused: audit refused the change: EMPTY_DIFF: no file changed; ISSUE_FILE_UNTOUCHED: the issue is in src/Instance.ts and the diff does not touch it"
+  ],
+  "costUsd": 0.018946
+}

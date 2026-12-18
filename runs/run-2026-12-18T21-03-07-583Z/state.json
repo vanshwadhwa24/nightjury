@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-18T21-03-07-583Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isfloat-js-12",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyITNEaoLVsoSICK6"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isFloat.js",
+    "lineRange": "12",
+    "issueMessage": "Prefer `Number.parseFloat` over `parseFloat`.",
+    "allowedPaths": [
+      "src/lib/isFloat.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isFloat.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "1: import assertString from './util/assertString';\n2: import isNullOrUndefined from './util/nullUndefinedCheck';\n3: import { decimal } from './alpha';\n4: \n5: export default function isFloat(str, options) {\n6:   assertString(str);\n7:   options = options || {};\n8:   const float = new RegExp(`^(?:[-+])?(?:[0-9]+)?(?:\\\\${options.locale ? decimal[options.locale] : '.'}[0-9]*)?(?:[eE][\\\\+\\\\-]?(?:[0-9]+))?$`);\n9:   if (str === '' || str === '.' || str === ',' || str === '-' || str === '+') {\n10:     return false;\n11:   }\n12:   const value = parseFloat(str.replace(',', '.'));\n13:   return float.test(str) &&\n14:     (!options.hasOwnProperty('min') || isNullOrUndefined(options.min) || value >= options.min) &&\n15:     (!options.hasOwnProperty('max') || isNullOrUndefined(options.max) || value <= options.max) &&\n16:     (!options.hasOwnProperty('lt') || isNullOrUndefined(options.lt) || value < options.lt) &&\n17:     (!options.hasOwnProperty('gt') || isNullOrUndefined(options.gt) || value > options.gt);\n18: }\n19: \n20: export const locales = Object.keys(decimal);\n21: "
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isfloat-js-12",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseFloat with Number.parseFloat in src/lib/isFloat.js to satisfy rule javascript:S7773.",
+    "rule_satisfied": "The rule requires using Number static methods like Number.parseFloat instead of global equivalents. Replacing global parseFloat with Number.parseFloat on line 12 satisfies this condition.",
+    "files_touched": [
+      "src/lib/isFloat.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0, passed)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_cce4e4c02638ca08",
+  "costUsd": 0.014974999999999999,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-3cc1455c0057fa1b",
+  "commitSha": "0e52f16b8838733531ac2abafa621e9b4a66db40",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried testing various strings such as numbers, scientific notation, locale decimals, boundaries, infinity, NaN values, and special edge strings like '1e3', '1e+3', '1e-3', etc., but changing `parseFloat` to `Number.parseFloat` in JavaScri; NO_REFUTATION: I tried testing various strings such as numbers, scientific notation, locale decimals, boundaries, infinity, NaN values, and special edge strings like '1e3', '1e+3', '1e-3', etc., but changing `parseFloat` to `Number.parseFloat` in JavaScript invokes the exact same built-in global function (`parseFloat === Number.parseFloat`), so observable behavior and return values are identical across all valid and invalid inputs.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isfloat-js-12-attempt-1",
+  "pullRequest": 7,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/7",
+  "gateWaitedMs": 42089,
+  "gateAnalysedSha": "0e52f16b8838733531ac2abafa621e9b4a66db40",
+  "proofOk": true,
+  "mergeSha": "c1131e168c66e339476e2fd724010ff9ada159b0",
+  "issueStatusAfterMerge": "CLOSED"
+}

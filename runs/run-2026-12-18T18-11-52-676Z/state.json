@@ -1,0 +1,83 @@
+{
+  "runId": "run-2026-12-18T18-11-52-676Z",
+  "workItem": {
+    "id": "javascript-s5868-src-lib-alpha-js-82",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "c4a213794f596f638442adc2461b9d009ba09bcb",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIX6EaoLVsoSICLU"
+    ],
+    "ruleKey": "javascript:S5868",
+    "ruleName": "javascript:S5868",
+    "issueType": "BUG",
+    "severity": "MAJOR",
+    "filePath": "src/lib/alpha.js",
+    "lineRange": "82",
+    "issueMessage": "Move this Unicode combined character 'يً' outside of the character class",
+    "allowedPaths": [
+      "src/lib/alpha.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "BUG MAJOR on src/lib/alpha.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Unicode Grapheme Clusters should be avoided inside regex character classes (BUG)\n\nWhy is this an issue? \n When placing Unicode Grapheme Clusters (characters which require to be encoded in\nmultiple Code Points ) inside a character class of a regular expression, this will likely lead\nto unintended behavior. \n For instance, the grapheme cluster `c̈` requires two code points: one for `'c'`, followed by one for the umlaut \nmodifier `'\\u{0308}'`. If placed within a character class, such as `[c̈]`, the regex will consider the character class being the\nenumeration `[c\\u{0308}]` instead. It will, therefore, match every `'c'` and every umlaut that isn’t expressed as a\nsingle codepoint, which is extremely unlikely to be the intended behavior. \n This rule raises an issue every time Unicode Grapheme Clusters are used within a character class of a regular expression. \n Noncompliant code example \n\n\"cc̈d̈d\".replace(/[c̈d̈]/g, \"X\"); // result is \"XXXXXX\" and not expected \"cXXd\"\n\n Compliant solution \n\n\"cc̈d̈d\".replace(/c̈|d̈/g, \"X\"); // result is \"cXXd\"",
+    "codeContext": "67:   'pl-PL': /^[0-9A-ZĄĆĘŚŁŃÓŻŹ]+$/i,\n68:   'pt-PT': /^[0-9A-ZÃÁÀÂÄÇÉÊËÍÏÕÓÔÖÚÜ]+$/i,\n69:   'ru-RU': /^[0-9А-ЯЁ]+$/i,\n70:   'kk-KZ': /^[0-9А-ЯЁ\\u04D8\\u04B0\\u0406\\u04A2\\u0492\\u04AE\\u049A\\u04E8\\u04BA]+$/i,\n71:   'sl-SI': /^[0-9A-ZČĆĐŠŽ]+$/i,\n72:   'sk-SK': /^[0-9A-ZÁČĎÉÍŇÓŠŤÚÝŽĹŔĽÄÔ]+$/i,\n73:   'sr-RS@latin': /^[0-9A-ZČĆŽŠĐ]+$/i,\n74:   'sr-RS': /^[0-9А-ЯЂЈЉЊЋЏ]+$/i,\n75:   'sv-SE': /^[0-9A-ZÅÄÖ]+$/i,\n76:   'th-TH': /^[ก-๙\\s]+$/i,\n77:   'tr-TR': /^[0-9A-ZÇĞİıÖŞÜ]+$/i,\n78:   'uk-UA': /^[0-9А-ЩЬЮЯЄIЇҐі]+$/i,\n79:   'ko-KR': /^[0-9ㄱ-ㅎㅏ-ㅣ가-힣]*$/,\n80:   'ku-IQ': /^[٠١٢٣٤٥٦٧٨٩0-9ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆھەیێيطؤثآإأكضصةظذ]+$/i,\n81:   'vi-VN': /^[0-9A-ZÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴĐÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸ]+$/i,\n82:   ar: /^[٠١٢٣٤٥٦٧٨٩0-9ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيًٌٍَُِّْٰ]+$/,\n83:   he: /^[0-9א-ת]+$/,\n84:   fa: /^['0-9آاءأؤئبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهةی۱۲۳۴۵۶۷۸۹۰']+$/i,\n85:   bn: /^['ঀঁংঃঅআইঈউঊঋঌএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়ঽািীুূৃৄেৈোৌ্ৎৗড়ঢ়য়ৠৡৢৣ০১২৩৪৫৬৭৮৯ৰৱ৲৳৴৵৶৷৸৹৺৻']+$/,\n86:   eo: /^[0-9ABCĈD-GĜHĤIJĴK-PRSŜTUŬVZ]+$/i,\n87:   'hi-IN': /^[\\u0900-\\u0963]+[\\u0966-\\u097F]*$/i,\n88:   'si-LK': /^[0-9\\u0D80-\\u0DFF]+$/,\n89:   'ta-IN': /^[0-9\\u0B80-\\u0BFF.]+$/i,\n90:   'te-IN': /^[0-9\\u0C00-\\u0C7F.]+$/i,\n91:   'kn-IN': /^[0-9\\u0C80-\\u0CFF.]+$/i,\n92:   'ml-IN': /^[0-9\\u0D00-\\u0D7F.]+$/i,\n93:   'gu-IN': /^[0-9\\u0A80-\\u0AFF.]+$/i,\n94:   'pa-IN': /^[0-9\\u0A00-\\u0A7F.]+$/i,\n95:   'or-IN': /^[0-9\\u0B00-\\u0B7F.]+$/i,\n96: };\n97: "
+  },
+  "baseSha": "c4a213794f596f638442adc2461b9d009ba09bcb",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s5868-src-lib-alpha-js-82",
+  "outcome": "manual_review",
+  "surgeonReport": {
+    "work_item_id": "javascript:S5868",
+    "attempt": 1,
+    "summary": "Moved the Unicode grapheme cluster 'يً' outside of the character class in the Arabic (ar) locale regex by structuring it as a non-capturing group alternation.",
+    "rule_satisfied": "The rule checks for Unicode Grapheme Clusters inside a regex character class. Our change replaced the character class containing the multi-codepoint grapheme cluster 'يً' with an alternation in a non-capturing group, avoiding the splitting of the cluster into individual code points inside the brackets.",
+    "files_touched": [
+      "src/lib/alpha.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_5c2eb6573c557151",
+  "costUsd": 0.06390599999999999,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-5595641fcbfe9687",
+  "commitSha": "73d827a9a7354dfde191be45a6e30f8b44a40768",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "refusal": "manual merge required: https://github.com/vanshwadhwa24/validator.js/pull/2",
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "capacity: the prosecutor's model quota is exhausted and resets at an unstated time (information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. * Quota exceeded for metric: generativ)",
+  "branch": "night/javascript-s5868-src-lib-alpha-js-82-attempt-1",
+  "pullRequest": 2,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/2",
+  "gateWaitedMs": 847,
+  "gateAnalysedSha": "73d827a9a7354dfde191be45a6e30f8b44a40768",
+  "proofOk": false
+}

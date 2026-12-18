@@ -1,0 +1,12 @@
+Script started on 2026-12-18 22:56:58+05:30 [<not executed on terminal>]
+
+> nightjury@0.1.0 night:loop
+> node src/night.ts --minutes 360 --max-items 1 --pace-seconds 800
+
+[1G[0K2026-12-18T17:26:59.364Z queue: 31 item(s) from vanshwadhwa24_marked
+2026-12-18T17:26:59.367Z queue filled with 31 source-file items across 1 lane(s)
+2026-12-18T17:26:59.368Z night starts: session 1, budget 360m, max 1 items, 0 already done
+2026-12-18T17:26:59.371Z item AaKAKUil5YKgPPERkDNP starts on vanshwadhwa24_marked
+Killed
+[1G[0K\[1G[0K
+Script done on 2026-12-18 22:58:14+05:30 [COMMAND_EXIT_CODE="137"]

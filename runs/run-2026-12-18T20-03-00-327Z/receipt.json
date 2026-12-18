@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-18T20:08:03.826Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-src-lib-isdate-js-61",
+    "ref": "eecf80c993b6b8c2a0e27ed9bb9bf8b28ee80610"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (======================================================================)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: Changing `isNaN(parsedYear)` to `Number.isNaN(parsedYear)` when parsing `dateObj.y` with `parseInt(dateObj.y, 10)` has no effect on behavior because `parsedYear` is always either a valid integer or `NaN`, and `isNaN()` and `Number.isNaN()` ; NO_REFUTATION: Changing `isNaN(parsedYear)`"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: ERROR",
+        "analysed commit: eecf80c993b6b8c2a0e27ed9bb9bf8b28ee80610",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 2,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

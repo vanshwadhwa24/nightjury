@@ -99,3 +99,87 @@
 2026-12-18T16:09:21.253Z night starts: session 9, budget 8m, max 1 items, 10 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
 2026-12-18T16:09:21.255Z item AaKDyIX6EaoLVsoSICLS starts on vanshwadhwa24_validator.js
 2026-12-18T16:17:58.662Z item AaKDyIX6EaoLVsoSICLS manual_review (run-2026-12-18T16-09-22-552Z)
+2026-12-18T17:26:59.364Z queue: 31 item(s) from vanshwadhwa24_marked
+2026-12-18T17:26:59.367Z queue filled with 31 source-file items across 1 lane(s)
+2026-12-18T17:26:59.368Z night starts: session 1, budget 360m, max 1 items, 0 already done
+2026-12-18T17:26:59.371Z item AaKAKUil5YKgPPERkDNP starts on vanshwadhwa24_marked
+2026-12-18T17:28:19.610Z taking over a lease from pid 970: that process is gone
+2026-12-18T17:28:20.257Z queue: 20 item(s) from vanshwadhwa24_moment
+2026-12-18T17:28:20.629Z queue: 20 item(s) from vanshwadhwa24_validator.js
+2026-12-18T17:28:20.631Z queue filled with 40 source-file items across 2 lane(s)
+2026-12-18T17:28:20.632Z night starts: session 2, budget 360m, max 1 items, 0 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T17:28:20.633Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-18T17:29:40.244Z taking over a lease from pid 2031: that process is gone
+2026-12-18T17:29:40.249Z night starts: session 3, budget 360m, max 1 items, 0 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T17:29:40.251Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-18T17:29:40.260Z resuming run-2026-12-18T17-28-21-878Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again
+2026-12-18T17:34:00.889Z item AaKDycteX7KMGjen8ZcO parked (run-2026-12-18T17-28-21-878Z)
+2026-12-18T17:58:16.862Z taking over a lease from pid 3727: that process is gone
+2026-12-18T17:58:16.867Z night starts: session 4, budget 360m, max 1 items, 1 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T17:58:16.869Z item AaKDycuuX7KMGjen8Zcj starts on vanshwadhwa24_moment
+2026-12-18T17:58:16.880Z resuming run-2026-12-18T13-43-40-769Z for AaKDycuuX7KMGjen8Zcj: that run never reached a verdict, so its work is not paid for again
+2026-12-18T17:58:19.851Z item AaKDycuuX7KMGjen8Zcj completed (run-2026-12-18T13-43-40-769Z)
+2026-12-18T17:59:34.080Z lease held by pid 1398 on modal (heartbeat 17s ago, process still running); exiting
+2026-12-18T18:01:55.272Z taking over a lease from pid 1398: that process is gone
+2026-12-18T18:01:55.276Z night starts: session 5, budget 360m, max 1 items, 2 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T18:01:55.278Z item AaKDycupX7KMGjen8Zch starts on vanshwadhwa24_moment
+2026-12-18T18:04:31.181Z item AaKDycupX7KMGjen8Zch completed (run-2026-12-18T18-01-56-585Z)
+2026-12-18T18:04:36.182Z night ends: 1 items this session, 3 total, 0 issues closed; stopped by item cap reached (1)
+2026-12-18T18:29:09.813Z lease file was unreadable; replacing it
+2026-12-18T18:29:09.820Z night starts: session 6, budget 360m, max 1 items, 3 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T18:29:09.821Z item AaKDycunX7KMGjen8Zcg starts on vanshwadhwa24_moment
+2026-12-18T18:32:53.356Z item AaKDycunX7KMGjen8Zcg completed (run-2026-12-18T18-29-11-859Z)
+2026-12-18T18:32:58.357Z night ends: 1 items this session, 4 total, 0 issues closed; stopped by item cap reached (1)
+2026-12-18T18:59:45.552Z lease file was unreadable; replacing it
+2026-12-18T18:59:45.557Z night starts: session 7, budget 360m, max 1 items, 4 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T18:59:45.559Z item AaKDyIX6EaoLVsoSICLU starts on vanshwadhwa24_validator.js
+2026-12-18T18:59:45.570Z resuming run-2026-12-18T18-11-52-676Z for AaKDyIX6EaoLVsoSICLU: that run never reached a verdict, so its work is not paid for again
+2026-12-18T18:59:51.710Z item AaKDyIX6EaoLVsoSICLU manual_review (run-2026-12-18T18-11-52-676Z)
+2026-12-18T18:59:56.713Z night ends: 1 items this session, 5 total, 0 issues closed; stopped by item cap reached (1)
+2026-12-18T19:00:46.747Z lease file was unreadable; replacing it
+2026-12-18T19:00:46.753Z night starts: session 8, budget 360m, max 1 items, 5 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T19:00:46.755Z item AaKDyIX6EaoLVsoSICLV starts on vanshwadhwa24_validator.js
+2026-12-18T19:11:35.652Z item AaKDyIX6EaoLVsoSICLV manual_review (run-2026-12-18T19-00-48-484Z)
+2026-12-18T19:11:40.655Z night ends: 1 items this session, 6 total, 0 issues closed; stopped by item cap reached (1)
+2026-12-18T19:29:14.725Z lease file was unreadable; replacing it
+2026-12-18T19:29:14.734Z night starts: session 9, budget 360m, max 1 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T19:29:14.737Z item AaKDyIXPEaoLVsoSICLO starts on vanshwadhwa24_validator.js
+2026-12-18T19:32:31.152Z item AaKDyIXPEaoLVsoSICLO promoted issue CLOSED (run-2026-12-18T19-29-16-611Z)
+2026-12-18T19:32:36.153Z night ends: 1 items this session, 7 total, 1 issues closed; stopped by item cap reached (1)
+2026-12-18T20:02:58.368Z lease file was unreadable; replacing it
+2026-12-18T20:02:58.394Z night starts: session 10, budget 360m, max 1 items, 7 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T20:02:58.396Z item AaKDyIXPEaoLVsoSICLP starts on vanshwadhwa24_validator.js
+2026-12-18T20:08:33.196Z item AaKDyIXPEaoLVsoSICLP parked (run-2026-12-18T20-03-00-327Z)
+2026-12-18T20:08:38.197Z night ends: 1 items this session, 8 total, 1 issues closed; stopped by item cap reached (1)
+2026-12-18T20:30:39.415Z lease file was unreadable; replacing it
+2026-12-18T20:30:39.421Z night starts: session 11, budget 360m, max 1 items, 8 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T20:30:39.424Z item AaKDyIWtEaoLVsoSICLL starts on vanshwadhwa24_validator.js
+2026-12-18T20:34:26.079Z item AaKDyIWtEaoLVsoSICLL promoted issue CLOSED (run-2026-12-18T20-30-41-986Z)
+2026-12-18T20:34:31.080Z night ends: 1 items this session, 9 total, 2 issues closed; stopped by item cap reached (1)
+2026-12-18T21:03:05.649Z lease file was unreadable; replacing it
+2026-12-18T21:03:05.656Z night starts: session 12, budget 360m, max 1 items, 9 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T21:03:05.658Z item AaKDyITNEaoLVsoSICK6 starts on vanshwadhwa24_validator.js
+2026-12-18T21:06:18.957Z item AaKDyITNEaoLVsoSICK6 promoted issue CLOSED (run-2026-12-18T21-03-07-583Z)
+2026-12-18T21:06:23.958Z night ends: 1 items this session, 10 total, 3 issues closed; stopped by item cap reached (1)
+2026-12-18T21:34:40.689Z lease file was unreadable; replacing it
+2026-12-18T21:34:40.693Z night starts: session 13, budget 360m, max 1 items, 10 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T21:34:40.695Z item AaKDyIbCEaoLVsoSICMe starts on vanshwadhwa24_validator.js
+2026-12-18T21:38:42.734Z item AaKDyIbCEaoLVsoSICMe parked (run-2026-12-18T21-34-41-965Z)
+2026-12-18T21:38:47.736Z night ends: 1 items this session, 11 total, 3 issues closed; stopped by item cap reached (1)
+2026-12-18T22:04:23.900Z lease file was unreadable; replacing it
+2026-12-18T22:04:23.904Z night starts: session 14, budget 360m, max 1 items, 11 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T22:04:23.906Z item AaKDyIYfEaoLVsoSICLZ starts on vanshwadhwa24_validator.js
+2026-12-18T22:10:04.566Z item AaKDyIYfEaoLVsoSICLZ parked (run-2026-12-18T22-04-25-040Z)
+2026-12-18T22:10:09.567Z night ends: 1 items this session, 12 total, 3 issues closed; stopped by item cap reached (1)
+2026-12-18T22:35:57.289Z lease file was unreadable; replacing it
+2026-12-18T22:35:57.294Z night starts: session 15, budget 360m, max 1 items, 12 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T22:35:57.328Z item AaKDyIX6EaoLVsoSICLS starts on vanshwadhwa24_validator.js
+2026-12-18T22:35:57.336Z resuming run-2026-12-18T16-09-22-552Z for AaKDyIX6EaoLVsoSICLS: that run never reached a verdict, so its work is not paid for again
+2026-12-18T22:35:58.649Z item AaKDyIX6EaoLVsoSICLS manual_review (run-2026-12-18T16-09-22-552Z)
+2026-12-18T22:36:03.652Z night ends: 1 items this session, 13 total, 3 issues closed; stopped by item cap reached (1)
+2026-12-18T23:08:12.209Z lease file was unreadable; replacing it
+2026-12-18T23:08:12.216Z night starts: session 16, budget 26m, max 2 items, 13 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T23:08:12.234Z item AaKDyIbAEaoLVsoSICMc starts on vanshwadhwa24_validator.js
+2026-12-18T23:11:06.550Z item AaKDyIbAEaoLVsoSICMc promoted issue CLOSED (run-2026-12-18T23-08-13-543Z)
+2026-12-18T23:31:06.552Z item AaKDyIbAEaoLVsoSICMd starts on vanshwadhwa24_validator.js
+2026-12-18T23:31:09.191Z item AaKDyIbAEaoLVsoSICMd already_closed issue CLOSED (run-2026-12-18T23-31-07-641Z)

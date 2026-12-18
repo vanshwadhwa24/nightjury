@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-18T17:33:04.299Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s3923-locale-bs-js-49",
+    "ref": "82f91e752010574891e0ff8a9a6f3f9a658e44c0"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "BUG needs a new test that fails on the parent and passes on the change",
+        "none was executed"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: not_broken",
+        "the change survived an executed test",
+        "attempt: node --test test/prosecution/javascript-s3923-locale-bs-js-49.test.js exited 0 on the change; NO_REFUTATION: I tried constructing a test verifying humanize(true) with duration(1, 'h') for the Bosnian locale, but the implementation and existing locale test suite successfully handle it and re"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 82f91e752010574891e0ff8a9a6f3f9a658e44c0",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

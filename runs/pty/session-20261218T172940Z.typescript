@@ -1,0 +1,10 @@
+Script started on 2026-12-18 22:59:40+05:30 [<not executed on terminal>]
+
+> nightjury@0.1.0 night:loop
+> node src/night.ts --minutes 360 --max-items 1 --pace-seconds 800
+
+[1G[0K2026-12-18T17:29:40.244Z taking over a lease from pid 2031: that process is gone
+2026-12-18T17:29:40.249Z night starts: session 3, budget 360m, max 1 items, 0 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T17:29:40.251Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-18T17:29:40.260Z resuming run-2026-12-18T17-28-21-878Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again
+2026-12-18T17:34:00.889Z item AaKDycteX7KMGjen8ZcO parked (run-2026-12-18T17-28-21-878Z)

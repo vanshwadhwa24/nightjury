@@ -79,7 +79,7 @@ verify stage recorded that SonarQube answered CLOSED for the issue on an analysi
 
 Sessions: the night is a chain of ~30-minute driver sessions, because this box does not keep a process alive
 between turns. Each session takes over the lease, refills from the persisted queue and resumes the item that was in
-flight. Count the `night starts: session N` lines in the log below to see how many there were; a session that
+flight. Count the "night starts: session N" lines in the log below to see how many there were; a session that
 started and immediately stopped is a gap, and this report does not hide one.
 
 ## What the night did
