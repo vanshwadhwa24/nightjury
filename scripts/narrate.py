@@ -63,7 +63,10 @@ def main():
         start, end = (float(x) for x in span.split(":"))
         slot = end - start
         trimmed = work / f"{len(placed):02d}.wav"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path,
+        clip_arg = str(path)
+        if not clip_arg.startswith(("/downloads/", str(ROOT) + "/", "/tmp/")):
+            raise SystemExit(f"refusing {clip_arg}: outside the directories this tool reads")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", clip_arg,
                         "-af", "silenceremove=start_periods=1:start_duration=0:start_threshold=-45dB:"
                                "stop_periods=-1:stop_duration=0:stop_threshold=-45dB",
                         "-ar", "44100", "-ac", "1", str(trimmed)], check=True)
