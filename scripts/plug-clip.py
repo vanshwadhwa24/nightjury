@@ -67,6 +67,8 @@ def main():
     ap.add_argument("--to", dest="end")
     ap.add_argument("--capture", action="append", default=[],
                     help="a pty capture (script -f output) to read instead of the log; repeat for each session")
+    ap.add_argument("--keep", type=int, default=0,
+                    help="keep only the last N recorded lines, for a clip of just the takeover")
     ap.add_argument("--out", default="/downloads/plug-clip.mp4")
     ap.add_argument("--seconds", type=float, default=20.0, help="length of the clip")
     args = ap.parse_args()
@@ -111,6 +113,8 @@ def main():
             raise SystemExit(f"no night-log lines between {args.start} and {args.end}")
         span_from, span_to = start, end
 
+    if args.keep and len(events) > args.keep:
+        events = events[-args.keep:]
     span = max((span_to - span_from).total_seconds(), 1.0)
     # Even spacing rather than proportional: a plug test has a burst of lines, then a minute of nothing while the
     # next session starts, and a clip that reproduces the silence is a clip nobody watches. Each line gets its own
