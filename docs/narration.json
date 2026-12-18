@@ -1,0 +1,68 @@
+[
+  {
+    "start": 0,
+    "end": 12,
+    "words": 27,
+    "text": "An autonomous night shift that only ships code it can prove. Everything you are about to see came out of a run, and every claim has a file behind it."
+  },
+  {
+    "start": 12,
+    "end": 25,
+    "words": 31,
+    "text": "An agent that works overnight is easy. One whose work you can believe at eight in the morning is not. So the crew's own word counts for nothing: every change is a claim, and a claim has to survive four things."
+  },
+  {
+    "start": 25,
+    "end": 40,
+    "words": 35,
+    "text": "Here is one item, end to end. A real SonarQube finding in moment's date handling. The scout picks it, the surgeon writes the fix, the auditor checks the diff against the rule, a reproduction has to fail before the change and pass after it, and a prosecutor tries to break it."
+  },
+  {
+    "start": 40,
+    "end": 53,
+    "words": 31,
+    "text": "And the authority is not the agent's. SonarQube closed that issue, on an analysis containing the merge, after three thousand nine hundred and forty-four tests went green. The crew does not get to say it worked."
+  },
+  {
+    "start": 53,
+    "end": 66,
+    "words": 30,
+    "text": "By the end of the eighteenth, twenty-three issues across four forks, every one closed by a merged pull request and read back from the API. Nothing silenced: zero won't-fix, zero false-positive, no exclusion anywhere."
+  },
+  {
+    "start": 66,
+    "end": 80,
+    "words": 32,
+    "text": "This is what refusal looks like. A finding that could only be fixed by weakening a test was refused, twice, and never shipped. The crew refuses itself more than it ships, and every refusal is in the ledger in the auditor's own words."
+  },
+  {
+    "start": 80,
+    "end": 83,
+    "words": 8,
+    "text": "Now pull the plug."
+  },
+  {
+    "start": 83,
+    "end": 93,
+    "words": 0,
+    "text": "(the clip speaks for itself: a process killed mid-item, and the next session taking over its lease)"
+  },
+  {
+    "start": 93,
+    "end": 105,
+    "words": 29,
+    "text": "The nine roles are not a script. They run on Omega's durable graph, so a session can die anywhere and resume from the stage it reached, without paying for the work twice."
+  },
+  {
+    "start": 105,
+    "end": 119,
+    "words": 33,
+    "text": "Then the night itself. Six hours and four minutes across sixteen sessions. Seventeen items started, four merged, four parked with reasons, and two hard rules refused: a control-flow defect and a reduce with no initial value."
+  },
+  {
+    "start": 119,
+    "end": 137,
+    "words": 40,
+    "text": "All of it is in the repository: a hundred and thirty-seven ledgers, hash-chained, refusals as loud as promotions, and a morning report generated from them rather than written about them. That is the whole idea. Do not trust the crew. Check the record."
+  }
+]
