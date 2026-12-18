@@ -69,3 +69,13 @@
 2026-12-17T14:29:52.438Z night starts: session 3, budget 15m, max 2 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
 2026-12-17T14:29:52.442Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
 2026-12-17T14:29:52.461Z resuming run-2026-12-17T14-28-53-481Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again
+2026-12-18T13:08:52.466Z taking over a lease from pid 4161: that process is gone
+2026-12-18T13:08:52.470Z night starts: session 4, budget 3m, max 1 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T13:08:52.473Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-18T13:08:52.482Z resuming run-2026-12-17T14-28-53-481Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again
+2026-12-18T13:10:04.116Z taking over a lease from pid 973: that process is gone
+2026-12-18T13:10:04.120Z night starts: session 5, budget 2m, max 1 items, 6 already done - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-18T13:10:04.121Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-18T13:10:04.132Z resuming run-2026-12-17T14-28-53-481Z for AaKDycteX7KMGjen8ZcO: that run never reached a verdict, so its work is not paid for again
+2026-12-18T13:11:09.144Z item AaKDycteX7KMGjen8ZcO parked (run-2026-12-17T14-28-53-481Z)
+2026-12-18T13:11:14.145Z night ends: 1 items this session, 7 total, 1 issues closed; stopped by item cap reached (1)

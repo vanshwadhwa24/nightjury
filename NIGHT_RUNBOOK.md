@@ -54,20 +54,29 @@ export TARGET_URL=https://github.com/vanshwadhwa24/moment.git TARGET_DIR=/tmp/ni
 export NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
        NIGHTJURY_SECOND_DIR=/tmp/nightjury-validator \
        NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/validator.js.git
-export MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000
-setsid nohup npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20 \
+export MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000
+mkdir -p runs/pty
+setsid nohup script -f -q -e -c "npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20" \
+  -O runs/pty/session-N.typescript --log-timing runs/pty/session-N.timing \
   > /tmp/night-driver.log 2>&1 < /dev/null &
 ```
 
-`setsid` matters: the driver must survive the shell that started it. `runs/night-shift.log` is the record a judge
-reads; `/tmp/night-driver.log` is the same thing on stdout.
+`setsid` matters: the driver must survive the shell that started it. `script -f` runs the driver under a pty and
+records the terminal session itself into `runs/pty/session-N.typescript`, flushed as it goes; `-f` is what makes the
+capture survive the box killing the turn, which is how every session ends. `runs/night-shift.log` is the record a
+judge reads; the pty capture is what the plug clip is rendered from.
+
+**Budget.** `MODEL_DAILY_CAP=700` with `--minutes 360`: at the measured ~30 calls per item, 420 would stop the driver
+after about 14 items, roughly 4.9 hours, and the log would then read "stopped by model budget exhausted" against a
+six-hour requirement. 700 puts 23 items at about 466 surgeon and 233 prosecutor calls, inside the 500-per-model
+buckets, so the 360-minute clock is the stop condition rather than the budget.
 
 ## Checkpoints
 
 | When | What to read | What would make you act |
 |---|---|---|
 | +30 min | `tail -40 runs/night-shift.log` | no item started, or the same item retrying in a loop |
-| +2 h | `grep -c "starts on" runs/night-shift.log`, the queue line | fewer than 8 items done, or a queue that is empty and not refilling |
+| +2 h | items done (`grep -c "starts on" runs/night-shift.log`), `jq . state/model-budget.json`, and the per-model proxy: `grep -rl '"rateLimited":true' runs/run-*/\*-attempt-\*.json | wc -l` | fewer than 8 items done, a queue that is empty and not refilling, or any rate-limited attempt: the journals do not record which model served an attempt, so a hot bucket shows up as a 429 in the attempt files, and that is the signal to adjust at the next session boundary rather than let the night die quietly |
 | +4 h | closures: `node scripts/morning-report.mjs --since <start>` | zero closures by hour four |
 | +5 h 45 | confirm the log spans >= 6 h and the driver stopped by itself | a stop reason other than the time budget |
 
@@ -76,10 +85,15 @@ a restart continues rather than repeats, and a restart costs one in-flight item.
 
 ## During the night: record the plug clip
 
-The box has no display, so the plug test is captured from the log rather than from a screen: `runs/night-shift.log`
-is written line by line with ISO timestamps as the driver works, and `scripts/plug-clip.py` renders a window of it
-into a short terminal clip whose lines appear in their real order, with the takeover in red and the session starts in
-green. It says on screen that it is a replay of the log, because that is what it is.
+The box has no display, so there is no screen to record. What it can do is record the terminal session itself: every
+session runs under `script -f`, which captures what the driver's processes actually wrote to their terminal into
+`runs/pty/session-N.typescript`, flushed as it is written. `scripts/plug-clip.py --capture` renders a clip from those
+captures, and the clip says on screen what it is: "the night's terminal sessions - pty capture, replayed", with the
+footer "recorded from the terminal the driver ran in; every line it wrote, nothing added". It is a capture of the
+session replayed as frames, not video of a screen, and it is never presented as the latter.
+
+Tested on 18 Dec with a real kill and a real takeover: session 4 killed with `kill -9` mid-item, session 5 took the
+lease over, and the capture shows both, including the resume line. Render both sessions' captures for the clip.
 
 So the kill has to actually happen inside a session, and be recorded:
 
@@ -87,10 +101,11 @@ So the kill has to actually happen inside a session, and be recorded:
 # inside a session, with the driver working an item:
 PID=$(jq -r .pid state/night.lock); kill -9 "$PID"
 # the next session takes over the lease; then render the window
-python3 scripts/plug-clip.py --from <kill-2m ISO> --to <restart+2m ISO> --out /downloads/plug-clip.mp4
+python3 scripts/plug-clip.py --capture runs/pty/session-1.typescript --capture runs/pty/session-2.typescript \
+  --out /downloads/plug-clip.mp4
 ```
 
-Keep the raw log and the clip. The clip is spliced into the demo video next to the ledger scene, which is the one
+Keep the raw log, the pty captures and the clip. The clip is spliced into the demo video next to the ledger scene, which is the one
 thing a judge cannot get from a still frame: a process dying and the next one picking up its work.
 
 ## Morning

@@ -10,6 +10,7 @@ driver wrote - nothing is added, reordered or embellished - and the clip says so
     python3 scripts/plug-clip.py --from 2026-12-18T23:31:00Z --to 2026-12-18T23:33:00Z --out /downloads/plug-clip.mp4
 """
 import argparse
+import re
 import subprocess
 import tempfile
 from datetime import datetime
@@ -26,6 +27,19 @@ DIM = (138, 145, 158)
 ACCENT = (110, 231, 183)
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07")
+
+
+def checked_input(raw):
+    """Resolve an input path and refuse it if it is outside the directories this tool reads from."""
+    path = Path(raw).expanduser().resolve()
+    for root in (Path("/downloads"), ROOT, Path(tempfile.gettempdir())):
+        root = root.resolve()
+        if path == root or root in path.parents:
+            return path
+    raise SystemExit(f"refusing to read {path}")
 
 
 def checked_output(raw):
@@ -49,31 +63,55 @@ def parse(iso):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--from", dest="start", required=True)
-    ap.add_argument("--to", dest="end", required=True)
+    ap.add_argument("--from", dest="start")
+    ap.add_argument("--to", dest="end")
+    ap.add_argument("--capture", action="append", default=[],
+                    help="a pty capture (script -f output) to read instead of the log; repeat for each session")
     ap.add_argument("--out", default="/downloads/plug-clip.mp4")
     ap.add_argument("--seconds", type=float, default=20.0, help="length of the clip")
     args = ap.parse_args()
 
     out = checked_output(args.out)
+    if not args.capture and not (args.start and args.end):
+        raise SystemExit("give either --capture FILE or both --from and --to")
     # Frame rate is a constant, not a flag: it is one more value that would otherwise be handed to ffmpeg from the
     # command line, and nothing here needs to render at any other rate.
     fps = 30
-    start, end = parse(args.start), parse(args.end)
-    events = []
-    for raw in LOG.read_text().splitlines():
-        if not raw.strip():
-            continue
-        try:
-            at = parse(raw[:25].strip())
-        except ValueError:
-            continue
-        if start <= at <= end:
-            events.append((at, raw.strip()))
-    if not events:
-        raise SystemExit(f"no night-log lines between {args.start} and {args.end}")
+    if args.capture:
+        # The driver's own lines, taken from the terminal session itself: a pty capture of what the processes wrote,
+        # escape sequences and CRs stripped, anything without an ISO timestamp dropped.
+        events = []
+        for path in args.capture:
+            for raw in checked_input(path).read_text(errors="replace").splitlines():
+                line = ANSI.sub("", raw).replace("\r", "").strip()
+                if not line[:4].isdigit():
+                    continue
+                try:
+                    at = parse(line[:25].strip())
+                except ValueError:
+                    continue
+                events.append((at, line))
+        events.sort(key=lambda pair: pair[0])
+        if not events:
+            raise SystemExit(f"no timestamped lines in {', '.join(args.capture)}")
+        span_from, span_to = events[0][0], events[-1][0]
+    else:
+        start, end = parse(args.start), parse(args.end)
+        events = []
+        for raw in LOG.read_text().splitlines():
+            if not raw.strip():
+                continue
+            try:
+                at = parse(raw[:25].strip())
+            except ValueError:
+                continue
+            if start <= at <= end:
+                events.append((at, raw.strip()))
+        if not events:
+            raise SystemExit(f"no night-log lines between {args.start} and {args.end}")
+        span_from, span_to = start, end
 
-    span = max((events[-1][0] - events[0][0]).total_seconds(), 1.0)
+    span = max((span_to - span_from).total_seconds(), 1.0)
     # Even spacing rather than proportional: a plug test has a burst of lines, then a minute of nothing while the
     # next session starts, and a clip that reproduces the silence is a clip nobody watches. Each line gets its own
     # beat, and the header says it is replayed at speed.
@@ -127,6 +165,13 @@ def main():
         colour = ACCENT if ("night starts" in low or "resuming" in low or "session" in low) else FG
         return [(t, line_font, colour, 56) for t in wrap(line, line_font, MAXW)]
 
+    if args.capture:
+        header = "the night's terminal sessions - pty capture, replayed"
+        footer = "recorded from the terminal the driver ran in; every line it wrote, nothing added"
+    else:
+        header = "runs/night-shift.log - the night's own log, replayed at speed"
+        footer = "replayed from the log the driver wrote; nothing added"
+
     work = Path(tempfile.mkdtemp(prefix="plug-clip-"))
     total_frames = int(args.seconds * fps)
     visible = []          # rows, newest last
@@ -146,14 +191,14 @@ def main():
         shown.reverse()
         img = Image.new("RGB", (W, H), BG)
         draw = ImageDraw.Draw(img)
-        draw.text((60, 40), "runs/night-shift.log - the night's own log, replayed at speed", font=head_font, fill=ACCENT)
+        draw.text((60, 40), header, font=head_font, fill=ACCENT)
         draw.line((60, 92, W - 60, 92), fill=(40, 44, 52), width=3)
         # Newest row sits on the bottom line, the way a terminal fills upward.
         y = BOTTOM - sum(row[3] for row in shown)
         for text, font, colour, height in shown:
             draw.text((60, y), text, font=font, fill=colour)
             y += height
-        draw.text((60, H - 64), "replayed from the log the driver wrote; nothing added", font=foot_font, fill=DIM)
+        draw.text((60, H - 64), footer, font=foot_font, fill=DIM)
         img.save(work / f"f{frame:05d}.png")
 
     subprocess.run(

@@ -264,7 +264,7 @@ SONAR_PROJECT=vanshwadhwa24_express TARGET_BASE=master \
 NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_marked \
 NIGHTJURY_SECOND_DIR=/tmp/nightjury-marked \
 NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/marked.git \
-MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
+MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000 \
   npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20
 ```
 
@@ -272,7 +272,7 @@ MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
 - Marked is the lane that keeps the night long: 115 open issues, almost all of them shapes the crew refuses
   (`S8786` regex work, HTML fixture rules). A refusal is real work - the surgeon ran, the auditor refused it, the
   ledger recorded why - and at 3-5 minutes an item it is what carries the run past hour four.
-- `MODEL_DAILY_CAP=420` under the measured ~500 a day, so the night stops on its own budget rather than on a 429
+- `MODEL_DAILY_CAP=700` with `--minutes 360`. 420 would stop the driver after about 14 items, roughly 4.9 hours, and the log would read "stopped by model budget exhausted" against a six-hour requirement; at 700 the clock is the stop condition and the per-model buckets stay inside their 500s
   at hour five. `MAX_ATTEMPTS=2` rather than 3 for the same reason.
 - Rehearse the two-lane queue before 23:00: `NIGHT_STUB_SECONDS=2` with both lanes set, and confirm the log shows
   items from both projects. The stub path cannot promote anything and the ledger refuses to record while it is on.
@@ -306,7 +306,7 @@ SONAR_PROJECT=vanshwadhwa24_moment TARGET_BASE=develop \
 NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
 NIGHTJURY_SECOND_DIR=/tmp/nightjury-validator \
 NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/validator.js.git \
-MAX_ATTEMPTS=2 MODEL_DAILY_CAP=420 GATE_DEADLINE_MS=300000 \
+MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000 \
   npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20
 ```
 
