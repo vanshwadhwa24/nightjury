@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Mux the narration into the cut, one clip per slot, without touching a frame.
+
+Each clip is trimmed of leading and trailing silence, then placed at its segment's start with `adelay`, so the silence
+over the plug clip stays silent and nothing is concatenated. A clip that would overflow its slot is time-compressed by
+no more than 3 percent, and if that is still not enough the script refuses rather than shaving a word.
+
+    python3 scripts/narrate.py --video /downloads/nightjury-demo.mp4 \
+        --out /downloads/nightjury-demo-narrated.mp4 \
+        --clip 0:12=/downloads/speech-01.wav --clip 12:25=/downloads/speech-02.wav ...
+"""
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+MAX_STRETCH = 1.03
+
+
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return float(out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--video", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--clip", action="append", required=True, help="START:END=path, seconds")
+    ap.add_argument("--total", type=float, default=None, help="total length; defaults to the video's")
+    args = ap.parse_args()
+
+    total = args.total if args.total is not None else duration(args.video)
+    work = Path(tempfile.mkdtemp(prefix="narrate-"))
+    placed = []
+    for spec in args.clip:
+        span, path = spec.split("=", 1)
+        start, end = (float(x) for x in span.split(":"))
+        slot = end - start
+        trimmed = work / f"{len(placed):02d}.wav"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path,
+                        "-af", "silenceremove=start_periods=1:start_duration=0:start_threshold=-45dB:"
+                               "stop_periods=-1:stop_duration=0:stop_threshold=-45dB",
+                        "-ar", "44100", "-ac", "1", str(trimmed)], check=True)
+        length = duration(trimmed)
+        tempo = 1.0
+        if length > slot:
+            tempo = min(MAX_STRETCH, length / slot)
+            if length / tempo > slot + 0.05:
+                raise SystemExit(f"clip {path} is {length:.2f}s against a {slot:.0f}s slot and will not fit at "
+                                 f"{MAX_STRETCH:.0%}; re-record it rather than shaving words")
+        placed.append({"start": start, "path": trimmed, "tempo": tempo, "length": length / tempo})
+
+    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", args.video]
+    for item in placed:
+        args_out += ["-i", str(item["path"])]
+    filters, labels = [], []
+    for i, item in enumerate(placed, start=1):
+        chain = f"[{i}:a]"
+        if item["tempo"] > 1.0:
+            chain += f"atempo={item['tempo']:.4f},"
+        chain += f"adelay={int(round(item['start'] * 1000))}:all=1[a{i}]"
+        filters.append(chain)
+        labels.append(f"[a{i}]")
+    filters.append("".join(labels) + f"amix=inputs={len(placed)}:normalize=0:dropout_transition=0,"
+                                     f"apad,atrim=0:{total}[aout]")
+    args_out += ["-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
+                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", args.out]
+    subprocess.run(args_out, check=True)
+    print(json.dumps({"out": args.out, "total": total,
+                      "clips": [{"start": round(p["start"], 2), "length": round(p["length"], 2),
+                                 "tempo": round(p["tempo"], 4)} for p in placed]}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
