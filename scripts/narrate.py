@@ -16,6 +16,26 @@ import tempfile
 from pathlib import Path
 
 MAX_STRETCH = 1.03
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def checked_path(raw, must_exist):
+    """Resolve a path from the command line and refuse it unless it stays inside the directories this tool uses.
+
+    The paths come from arguments, so they are checked rather than trusted: a resolved path that stayed inside
+    /downloads, the repository or the temp dir cannot point the process at something it has no business reading or
+    writing, and a value that begins with a dash is refused outright because it would be read as a flag.
+    """
+    if raw.startswith("-"):
+        raise SystemExit(f"refusing {raw!r}: it would be read as a flag")
+    path = Path(raw).expanduser().resolve()
+    for root in (Path("/downloads"), ROOT, Path(tempfile.gettempdir())):
+        root = root.resolve()
+        if path == root or root in path.parents:
+            if must_exist and not path.exists():
+                raise SystemExit(f"no such file: {path}")
+            return path
+    raise SystemExit(f"refusing {path}: outside /downloads, {ROOT} and the temp dir")
 
 
 def duration(path):
@@ -32,11 +52,14 @@ def main():
     ap.add_argument("--total", type=float, default=None, help="total length; defaults to the video's")
     args = ap.parse_args()
 
-    total = args.total if args.total is not None else duration(args.video)
+    video = checked_path(args.video, True)
+    out_path = checked_path(args.out, False)
+    total = args.total if args.total is not None else duration(video)
     work = Path(tempfile.mkdtemp(prefix="narrate-"))
     placed = []
     for spec in args.clip:
-        span, path = spec.split("=", 1)
+        span, raw_path = spec.split("=", 1)
+        path = checked_path(raw_path, True)
         start, end = (float(x) for x in span.split(":"))
         slot = end - start
         trimmed = work / f"{len(placed):02d}.wav"
@@ -53,7 +76,7 @@ def main():
                                  f"{MAX_STRETCH:.0%}; re-record it rather than shaving words")
         placed.append({"start": start, "path": trimmed, "tempo": tempo, "length": length / tempo})
 
-    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", args.video]
+    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video)]
     for item in placed:
         args_out += ["-i", str(item["path"])]
     filters, labels = [], []
@@ -67,9 +90,9 @@ def main():
     filters.append("".join(labels) + f"amix=inputs={len(placed)}:normalize=0:dropout_transition=0,"
                                      f"apad,atrim=0:{total}[aout]")
     args_out += ["-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
-                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", args.out]
+                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out_path)]
     subprocess.run(args_out, check=True)
-    print(json.dumps({"out": args.out, "total": total,
+    print(json.dumps({"out": str(out_path), "total": total,
                       "clips": [{"start": round(p["start"], 2), "length": round(p["length"], 2),
                                  "tempo": round(p["tempo"], 4)} for p in placed]}, indent=2))
 
