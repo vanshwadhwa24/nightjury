@@ -56,13 +56,15 @@ export NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
        NIGHTJURY_SECOND_URL=https://github.com/vanshwadhwa24/validator.js.git
 export MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000
 mkdir -p runs/pty
+TS=$(date -u +%Y%m%dT%H%M%SZ)          # a real, unique name per session: a literal N overwrites the last capture
 setsid nohup script -f -q -e -c "npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20" \
-  -O runs/pty/session-N.typescript --log-timing runs/pty/session-N.timing \
-  > /tmp/night-driver.log 2>&1 < /dev/null &
+  -O "runs/pty/session-$TS.typescript" --log-timing "runs/pty/session-$TS.timing" \
+  > "/tmp/night-driver-$TS.log" 2>&1 < /dev/null &
 ```
 
 `setsid` matters: the driver must survive the shell that started it. `script -f` runs the driver under a pty and
-records the terminal session itself into `runs/pty/session-N.typescript`, flushed as it goes; `-f` is what makes the
+records the terminal session itself into `runs/pty/session-<utc timestamp>.typescript`, one file per session, flushed
+as it goes; `-f` is what makes the
 capture survive the box killing the turn, which is how every session ends. `runs/night-shift.log` is the record a
 judge reads; the pty capture is what the plug clip is rendered from.
 
@@ -101,8 +103,8 @@ So the kill has to actually happen inside a session, and be recorded:
 # inside a session, with the driver working an item:
 PID=$(jq -r .pid state/night.lock); kill -9 "$PID"
 # the next session takes over the lease; then render the window
-python3 scripts/plug-clip.py --capture runs/pty/session-1.typescript --capture runs/pty/session-2.typescript \
-  --out /downloads/plug-clip.mp4
+set -- $(ls -t runs/pty/*.typescript | head -2 | tac)   # the killed session, then the one that took over
+python3 scripts/plug-clip.py --capture "$1" --capture "$2" --keep 6 --seconds 10 --out /downloads/plug-clip.mp4
 ```
 
 Keep the raw log, the pty captures and the clip. The clip is spliced into the demo video next to the ledger scene, which is the one

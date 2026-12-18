@@ -1,0 +1,73 @@
+{
+  "runId": "run-2026-12-18T13-43-40-769Z",
+  "workItem": {
+    "id": "javascript-s7767-locale-cs-js-45",
+    "targetRepo": "vanshwadhwa24/marked",
+    "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+    "sonarProjectKey": "vanshwadhwa24_moment",
+    "issueKeys": [
+      "AaKDycuuX7KMGjen8Zcj"
+    ],
+    "ruleKey": "javascript:S7767",
+    "ruleName": "javascript:S7767",
+    "issueType": "CODE_SMELL",
+    "severity": "MAJOR",
+    "filePath": "locale/cs.js",
+    "lineRange": "45",
+    "issueMessage": "Use `Math.trunc` instead of `~~`.",
+    "allowedPaths": [
+      "locale/cs.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MAJOR on locale/cs.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Bitwise operators should not be used to truncate numbers (CODE_SMELL)\n\nThis rule raises an issue when bitwise operators like `| 0`, `~~`, `>> 0`, `<< 0`, or\n`^ 0` are used to truncate numbers instead of using `Math.trunc()`. \n Why is this an issue? \n Using bitwise operators to truncate numbers is a common JavaScript \"hack\" that appears in many codebases. While these operations can truncate\ndecimal numbers to integers, they create several problems: \n Clarity and Intent : Bitwise operations like `x | 0` or `~~x` are not immediately clear to most developers.\nThe intent to truncate a number is hidden behind cryptic syntax that requires specific JavaScript knowledge to understand. \n Reliability Issues : These bitwise operations only work correctly for numbers within the 32-bit signed integer range\n(-2,147,483,648 to 2,147,483,647). For numbers outside this range, the results can be unexpected and incorrect. For example, `9999999999 |\n0` returns `1410065407` instead of `9999999999`. \n Maintenance Burden : Code using these patterns is harder to maintain because: \n \n New team members may not understand the intent \n The limitations are not obvious from the code \n Debugging issues with large numbers becomes more difficult \n \n Modern Alternative : `Math.trunc()` was introduced in ES2015 specifically for this purpose. It clearly expresses the\nintent to truncate a number and works correctly for all JavaScript numbers, including those outside the 32-bit integer range. \n What is the potential impact? \n Using bitwise operators for number truncation can lead to incorrect results when working with large numbers, making applications unreliable. The\nunclear syntax also reduces code maintainability and increases the likelihood of bugs during development and maintenance. \n How to fix? \n Replace bitwise OR with zero with `Math.trunc()` to clearly express the intent and ensure correct behavior for all numbers. \n Non-compliant code example \n \nconst result = value | 0; // Noncompliant\n\n Compliant code example \n \nconst result = Math.trunc(value);\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-math-trunc \n MDN - Math.trunc() - Official\n documentation for the Math.trunc() method \n MDN - Bitwise operators - Documentation about JavaScript bitwise\n operators and their behavior",
+    "codeContext": "30:             /^kvě/i,\n31:             /^(čvn|červen$|června)/i,\n32:             /^(čvc|červenec|července)/i,\n33:             /^srp/i,\n34:             /^zář/i,\n35:             /^říj/i,\n36:             /^lis/i,\n37:             /^pro/i,\n38:         ],\n39:         // NOTE: 'červen' is substring of 'červenec'; therefore 'červenec' must precede 'červen' in the regex to be fully matched.\n40:         // Otherwise parser matches '1. červenec' as '1. červen' + 'ec'.\n41:         monthsRegex =\n42:             /^(leden|únor|březen|duben|květen|červenec|července|červen|června|srpen|září|říjen|listopad|prosinec|led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|lis|pro)/i;\n43: \n44:     function plural(n) {\n45:         return n > 1 && n < 5 && ~~(n / 10) !== 1;\n46:     }\n47:     function translate(number, withoutSuffix, key, isFuture) {\n48:         var result = number + ' ';\n49:         switch (key) {\n50:             case 's': // a few seconds / in a few seconds / a few seconds ago\n51:                 return withoutSuffix || isFuture ? 'pár sekund' : 'pár sekundami';\n52:             case 'ss': // 9 seconds / in 9 seconds / 9 seconds ago\n53:                 if (withoutSuffix || isFuture) {\n54:                     return result + (plural(number) ? 'sekundy' : 'sekund');\n55:                 } else {\n56:                     return result + 'sekundami';\n57:                 }\n58:             case 'm': // a minute / in a minute / a minute ago\n59:                 return withoutSuffix ? 'minuta' : isFuture ? 'minutu' : 'minutou';\n60:             case 'mm': // 9 minutes / in 9 minutes / 9 minutes ago"
+  },
+  "baseSha": "dbd73b701ef10b0deec8937f686ce2965388ff12",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7767-locale-cs-js-45",
+  "outcome": "completed",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7767",
+    "attempt": 1,
+    "summary": "Replaced bitwise double-negation (~~) with Math.trunc() for number truncation in the `plural` function.",
+    "rule_satisfied": "The rule checks for bitwise operators used for truncation; I replaced `~~(n / 10)` with `Math.trunc(n / 10)` to explicitly satisfy the requirement and improve code clarity.",
+    "files_touched": [
+      "locale/cs.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0, passed)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_21890a2820f1de0f",
+  "costUsd": 0.030186,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-2984f173dabf3989",
+  "commitSha": "6aeb51b226bc6b0e6e39125b024844dff9dec09b",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 37)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (3944 tests, 165041 assertions, 0 failed tests, 0 failed assertions, 38)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried constructing various number inputs (integers, floats, negative values, large values, NaN, undefined) around the plural boundaries for `cs.js` (`n > 1 && n < 5 && Math.trunc(n  / 10) !== 1`), and all behaviors, return values, and bra; NO_REFUTATION: I tried constructing various number inputs (integers, floats, negative values, large values, NaN, undefined) around the plural boundaries for `cs.js` (`n > 1 && n < 5 && Math.trunc(n  / 10) !== 1`), and all behaviors, return values, and branch conditions of `Math.trunc(n / 10)` match the bitwise truncation `~~(n / 10)` for all valid numbers handled by moment pluralization, meaning the refactoring to `Math.trunc` is semantically identical and cannot be refuted by any test.",
+  "prosecutorTestExit": null
+}
