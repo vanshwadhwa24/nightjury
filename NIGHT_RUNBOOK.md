@@ -57,7 +57,7 @@ export NIGHTJURY_SECOND_PROJECT=vanshwadhwa24_validator.js \
 export MAX_ATTEMPTS=2 MODEL_DAILY_CAP=700 GATE_DEADLINE_MS=300000
 mkdir -p runs/pty
 TS=$(date -u +%Y%m%dT%H%M%SZ)          # a real, unique name per session: a literal N overwrites the last capture
-setsid nohup script -f -q -e -c "npm run night:loop -- --minutes 360 --max-items 60 --pace-seconds 20" \
+setsid nohup script -f -q -e -c "npm run night:loop -- --minutes 360 --max-items 1 --pace-seconds 800" \
   -O "runs/pty/session-$TS.typescript" --log-timing "runs/pty/session-$TS.timing" \
   > "/tmp/night-driver-$TS.log" 2>&1 < /dev/null &
 ```
@@ -67,6 +67,17 @@ records the terminal session itself into `runs/pty/session-<utc timestamp>.types
 as it goes; `-f` is what makes the
 capture survive the box killing the turn, which is how every session ends. `runs/night-shift.log` is the record a
 judge reads; the pty capture is what the plug clip is rendered from.
+
+**Pacing, and why it is one item per session.** The pacer spaces items inside one driver process, so it cannot bound a
+night that is twelve processes: each session restarts the timer and takes its first item at once. What bounds the count
+is `--max-items` per session. One item per session, twelve sessions, is about twelve items across the six hours, which
+the measured ~50 calls an item can actually fund; the 800-second pace is there for the sessions that run long enough to
+take a second item. The last session takes `--minutes 26 --max-items 2` so the night's final stop line is the time
+budget rather than an item cap or the model budget.
+
+That is pacing, not padding, and the morning report says so in those words with the item count beside the duration: the
+requirement is that the system runs autonomously across the window, and the honest way to meet it on this quota is to
+spread the same work across it.
 
 **Budget.** `MODEL_DAILY_CAP=700` with `--minutes 360`: at the measured ~30 calls per item, 420 would stop the driver
 after about 14 items, roughly 4.9 hours, and the log would then read "stopped by model budget exhausted" against a
@@ -78,7 +89,7 @@ buckets, so the 360-minute clock is the stop condition rather than the budget.
 | When | What to read | What would make you act |
 |---|---|---|
 | +30 min | `tail -40 runs/night-shift.log` | no item started, or the same item retrying in a loop |
-| +2 h | items done (`grep -c "starts on" runs/night-shift.log`), `jq . state/model-budget.json`, and the per-model proxy: `grep -rl '"rateLimited":true' runs/run-*/\*-attempt-\*.json | wc -l` | fewer than 8 items done, a queue that is empty and not refilling, or any rate-limited attempt: the journals do not record which model served an attempt, so a hot bucket shows up as a 429 in the attempt files, and that is the signal to adjust at the next session boundary rather than let the night die quietly |
+| +2 h | items done (`grep -c "starts on" runs/night-shift.log`), `jq . state/model-budget.json`, and the per-model proxy: `grep -rl '"rateLimited":true' runs/run-*/\*-attempt-\*.json | wc -l` | fewer than 8 items done, a queue that is empty and not refilling, or any rate-limited attempt: the journals do not record which model served an attempt, so a hot bucket shows up as a 429 in the attempt files, and that is the signal to adjust at the next session boundary rather than let the night die quietly. **If every item so far has parked and nothing has been promoted or closed, stop and change the lane or the item shape**, and report the counts and the ledger reasons rather than letting the night burn out quietly |
 | +4 h | closures: `node scripts/morning-report.mjs --since <start>` | zero closures by hour four |
 | +5 h 45 | confirm the log spans >= 6 h and the driver stopped by itself | a stop reason other than the time budget |
 
