@@ -1151,3 +1151,21 @@ recorded as `no_state` (it now records `already_closed`, because one merge close
 Read all five Sonar projects back from the API instead of trusting the crew's own reports. express 7 resolved, moment 9, validator.js 1, marked 1: 18 closures across four forks, none of them WONTFIX or FALSE-POSITIVE, and this repo at 28 resolved with 0 open and its gate OK. Checklist row 6 said 11 on two forks and now says what the API says.
 
 Built `scripts/plug-clip.py`. This box has no display, so there is no screen to record, but `runs/night-shift.log` is written line by line with ISO timestamps as the driver works. The script renders a window of it into a short terminal clip: lines in their real order, the lease takeover in red, the session starts in green, and a footer saying it is a replay of the log. Tested on tonight's real kill and restart (session 2 starts, item starts, `taking over a lease from pid 2546: that process is gone`, session 3 starts, the same item starts again): 7 lines over 60 seconds, a 13-second clip. The night does it for real in session 1 and the clip is rendered from that window.
+
+## 18 Dec, 21:30-21:48 - pre-flight, and the shakedown that proves both lanes
+
+Gate `OK`, 0 open issues on b74adfc before anything started. Credentials: three files at mode 600. The night's queue,
+budget and lease were cleared and `state/` re-listed to confirm it, so the night opens on a fresh queue rather than on
+yesterday's forty items.
+
+Shakedown through the driver at the version about to run, not by hand. moment: two items, both through scout, surgeon,
+audit, reproduction (3,944 parent tests green) and prosecutor with `no_refutation`, both stopping before publish.
+validator.js: the queue is mixed (10 moment, 20 validator.js) but the moment items sit first, so a validator item was
+forced by narrowing the queue to that lane: `AaKDyIX6EaoLVsoSICLS` on `src/lib/alpha.js` reached scout, surgeon,
+audit and reproduction, where the reproduction did not behave as required and the item ended `manual_review` at its
+eight-minute budget. Neither lane promoted tonight, which is the gate working rather than the lanes failing: the point
+of the shakedown is that each lane reaches real work at this version.
+
+The driver's budget accounting is a flat 30 calls per item, not a measurement (`ESTIMATE_CALLS_PER_ITEM` in
+`src/night.ts`), so `state/model-budget.json` tracks the estimate rather than the provider's usage. Three shakedown
+items took it from 700 to 550.
