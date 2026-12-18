@@ -72,8 +72,14 @@ judge reads; the pty capture is what the plug clip is rendered from.
 night that is twelve processes: each session restarts the timer and takes its first item at once. What bounds the count
 is `--max-items` per session. One item per session, twelve sessions, is about twelve items across the six hours, which
 the measured ~50 calls an item can actually fund; the 800-second pace is there for the sessions that run long enough to
-take a second item. The last session takes `--minutes 26 --max-items 2` so the night's final stop line is the time
-budget rather than an item cap or the model budget.
+take a second item. Eleven items are the target: sessions 1 to 11 take one each. The twelfth session runs
+`--minutes 26 --max-items 1` and takes its item only if the budget guard below is satisfied, so the night ends on the
+clock with eleven items rather than on the model budget with twelve.
+
+**Budget guard, before any session starts an item.** Read `state/model-budget.json` and count rate-limited attempts
+since 23:00. If the remaining count is below 150, or a 429 has appeared in the last two sessions, start nothing: log the
+reason, keep the window, and report it. An honest stop with eleven items done is worth more than a session that begins
+work it cannot finish.
 
 That is pacing, not padding, and the morning report says so in those words with the item count beside the duration: the
 requirement is that the system runs autonomously across the window, and the honest way to meet it on this quota is to
