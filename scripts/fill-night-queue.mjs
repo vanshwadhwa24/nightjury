@@ -47,8 +47,15 @@ if (!response.ok) {
 }
 const body = await response.json();
 
+// JavaScript source only. The project's open list also holds workflow files and package.json, and an item on those
+// cannot pass the audit: .github/workflows/ci.yml is a protected file, so the surgeon's change is refused and the
+// session spends its one item parking it (seen on 19 Dec, S6505 on ci.yml line 19).
 const isSource = (path) =>
-  !path.startsWith("test/") && !path.includes("/test/") && !path.startsWith("benchmarks/") && !path.includes("node_modules");
+  path.endsWith(".js") &&
+  !path.startsWith("test/") &&
+  !path.includes("/test/") &&
+  !path.startsWith("benchmarks/") &&
+  !path.includes("node_modules");
 const entries = [];
 for (const issue of body.issues ?? []) {
   const file = String(issue.component ?? "").split(":").pop() ?? "";

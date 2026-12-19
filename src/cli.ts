@@ -359,10 +359,14 @@ async function readCodeContext(worktree: string, filePath: string, line: number)
 async function stagePick(state: RunState, options: Options, ledger: Ledger): Promise<RunState> {
   const config = sonarConfig(await secret("sonar.token"));
   const issue = await pickIssue(config, options.issueKey);
-  const repoDir = await ensureClone(process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git", TARGET_DIR);
+  const targetUrl = process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git";
+  const repoDir = await ensureClone(targetUrl, TARGET_DIR);
   const baseSha = await resolveSha(repoDir, process.env.TARGET_REF ?? "origin/HEAD");
   const workItem = toWorkItem(issue, {
-    targetRepo: "vanshwadhwa24/marked",
+    // The lane decides the repository. This used to be the literal "vanshwadhwa24/marked", which was a false label
+    // on every validator.js run: the record said one repository while the worktree, the base and the merge were
+    // another. Nothing reads it today, which is exactly why a wrong value could have sat there uncaught.
+    targetRepo: targetUrl.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, ""),
     baseSha,
     sonarProjectKey: config.projectKey,
     issueType: issue.type as WorkItem["issueType"],
