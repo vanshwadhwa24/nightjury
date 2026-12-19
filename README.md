@@ -75,9 +75,11 @@ TARGET_DIR=/tmp/nightjury-target SONAR_PROJECT=vanshwadhwa24_marked \
   node src/cli.ts --issue AaKAKUjp5YKgPPERkDNT --until=merge
 ```
 
-Omega is not decoration and it is not only the workflow runner: every item in the night went through Omega three times -
-patch capture, patch policy, release gate - and every merge rested on a receipt Omega's validator passed. The details,
-primitive by primitive, are in `ARCHITECTURE.md` under "What the night actually ran, and why the driver is bespoke".
+Omega is not decoration and it is not only the workflow runner: every item that got as far as the audit went through
+Omega three times - patch capture, patch policy, release gate - and every merge rested on a receipt Omega's validator
+passed. Nine of the night's fourteen runs carry that receipt; the other five never reached the judge, and
+`ARCHITECTURE.md` lists which and why, primitive by primitive, under "What the night actually ran, and why the driver is
+bespoke".
 
 The workflow's promotion path is proven by `node scripts/probe-workflow.mjs`, which runs the real graph on Omega's
 runner with stub tools and fails if `publish`, `merge` or `verify` never execute.

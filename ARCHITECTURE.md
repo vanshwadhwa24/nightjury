@@ -9,14 +9,14 @@ A durable Omega workflow supervises a crew that turns SonarQube issues into Tiri
 own work until independent evidence holds, and promotes through the SonarQube gate only, with every verdict in a
 hash-chained ledger.
 
-**Omega is in the path of every item, three times, and the night of 18 December is the proof.** Each item's diff is
-captured as an Omega patch record (`omega delegated-work patch-capture`), the patch policy is evaluated by Omega on that
+**Omega is in the path of every item that reached the audit, three times, and the night of 18 December is the proof.**
+Each such item's diff is captured as an Omega patch record (`omega delegated-work patch-capture`), the patch policy is evaluated by Omega on that
 record (`patch-policy-eval`, `risk low` on every merged item), the release gate refuses until the review, merge and rest
 records exist (`omega delegated-work patch-release-gate <id> --check`), and the proof receipt is validated by Omega's own
 validator (`omega proof validate <receipt> --require-passed`) rather than by ours. All four pull requests the night
 merged rested on a receipt that Omega validated: `promote: Sonar gate OK on <sha>, receipt ok`. The nine-role graph also
 runs on Omega's own workflow runner (`AgentWorkflowRunner` over `NIGHTJURY_WORKFLOW`), which is how one item on 17
-December and three more on 19 December were carried end to end. The section "What the night actually ran, and why the
+December was carried end to end, and three more on 19 December. The section "What the night actually ran, and why the
 driver is bespoke" at the end of this file lists every primitive by name, including the ones the night did not use.
 
 ## Roles
@@ -199,9 +199,21 @@ code.
 | judge stage | `omega delegated-work patch-release-gate <recordId> --check --json` | the release gate: it refuses until the review, merge and rest records exist |
 | judge stage | `omega proof validate <receipt.json> --require-passed --json` | the proof receipt is validated by Omega's own validator, not by ours, so the receipt means the same thing to both |
 
-Every one of the 14 runs in the night's window has a `receipt.json` of type `omega-evidence-proof/v0` and a
-`policyDetail` recording the Omega verdict. That is what the merges rested on: four pull requests were promoted only
-after `promote: Sonar gate OK on <sha>, receipt ok`, and the receipt is the one Omega validated.
+**Nine of the night's fourteen runs carry a `receipt.json` of type `omega-evidence-proof/v0`**, and five do not, and the
+five are the honest shape of the night rather than an omission. (The night left fifteen directories in `runs/`; one of
+them is empty, created by the already-closed path that returns before the pick stage writes anything.)
+
+| the five without a receipt | what happened |
+|---|---|
+| `run-2026-12-18T17-27-00-881Z` | the false start on the wrong lane, stopped at pick after ninety seconds |
+| `run-2026-12-18T18-07-57-214Z` | a diagnostic item killed at pick while I was chasing a rate limit |
+| `run-2026-12-18T18-01-56-585Z`, `run-2026-12-18T18-29-11-859Z` | reached the prosecutor and passed it, then died at publish on the base-branch defect, so the judge never wrote a receipt |
+| `run-2026-12-18T21-34-41-965Z` | refused by the audit at three stages, `ISSUE_LINE_UNTOUCHED` on the third attempt |
+| `run-2026-12-18T23-31-07-641Z` | an empty directory: the item was already closed by an earlier merge, so nothing was ever written into it |
+
+That is a third of the night's items that never got far enough to be judged, and it is in this document before anyone
+has to ask. What the nine carry is what the merges rested on: four pull requests were promoted only after
+`promote: Sonar gate OK on <sha>, receipt ok`, and each of those receipts is one Omega's own validator passed.
 
 **On one item, the nine-role graph ran on Omega's own workflow runner.** `run-2026-12-17T13-22-26-868Z` executed
 `NIGHTJURY_WORKFLOW` through `AgentWorkflowRunner` from `@future-agi/omega-core` (`src/workflow-run.ts`, graph in

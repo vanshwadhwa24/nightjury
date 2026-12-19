@@ -14,6 +14,8 @@ started and immediately stopped is a gap, and this report does not hide one.
 | measure                                 | value   |
 |-----------------------------------------|---------|
 | items attempted                         | 14      |
+| run directories in the window           | 15 (one empty: the already-closed path returns before anything is written) |
+| runs carrying an Omega proof receipt    | 9       |
 | merged pull requests                    | 4       |
 | runs whose merge was verified closed    | 4       |
 | parked with a reason                    | 4       |
