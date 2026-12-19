@@ -193,7 +193,7 @@ def scenes(plug_clip=None):
         {
             "seconds": 15,
             "kicker": "One real item, end to end",
-            "title": "validator.js, javascript:S7773 at src/lib/isTaxID.js:802",
+            "title": "validator.js, javascript:S7773 at src/lib/isTaxID.js:950",
             "body": ledger_lines("run-2026-12-19T10-36-50-251Z"),
             "size": 36,
             "footer": "runs/run-2026-12-19T10-36-50-251Z/ledger.jsonl - hash-chained, refusals included",
@@ -251,10 +251,15 @@ def scenes(plug_clip=None):
         # The clip is the night's own log replayed, with its own header and footer, so it goes in whole rather than
         # being redrawn here: a judge sees a process die and the next session pick its work up.
         out.append({
-            "seconds": 3,
-            "kicker": "Pull the plug",
+            "seconds": 5,
+            "kicker": "Pull the plug - 18 December",
             "title": "kill -9 mid-item, and the night continues",
-            "body": ["A judge's plug test is the same mechanism the night runs every half hour."],
+            "body": [
+                "A deliberate kill, mid-item, on the earlier night.",
+                "On 19 December the box restarted between sessions by itself:",
+                "the gaps ran 36 to 46 minutes, and each session's first line",
+                "is the lease takeover that recovered from it.",
+            ],
             "size": 40,
         })
         out.append({"clip": str(plug_clip)})
@@ -298,6 +303,7 @@ def scenes(plug_clip=None):
                 "scout -> surgeon -> audit -> tests -> prosecutor",
                 "      -> publish -> judge -> merge -> verify",
                 "",
+                "17 Dec, one item on the graph:",
                 "run-2026-12-17T13-22-26-868Z  workflow: succeeded",
                 "gate_passed: AaKA6MUa4rSHQmZEITGL CLOSED on the analysis of 688d7ee9",
             ],
@@ -311,9 +317,9 @@ def scenes(plug_clip=None):
                 "16:06:49 to 22:09:46 IST - 6h02m57s across nine sessions",
                 "31m44s of driver work, 5h31m of gaps between the wakes",
                 "",
-                "10:36:49Z  session 1  trigger wake:wakeschedule-01MA6VMWPKT...",
-                "12:02:39Z  session 3  trigger wake:wakeschedule-01MA6VMYBCY...",
-                "16:34:26Z  session 9  trigger wake:wakeschedule-01MA6VN2V15...",
+                "10:36:49Z  session 1  wake:wakeschedule-01MA6VMWPKTB3YN3SCR3VTP5KN",
+                "12:02:39Z  session 3  wake:wakeschedule-01MA6VMYBCYNKHMDE1SBRXNA7H",
+                "16:34:26Z  session 9  wake:wakeschedule-01MA6VN2V15RY6TGZAGBQJKY3X",
                 "",
                 "# every session line names the wake that started it, and the wakes",
                 "# were created before the window opened: nobody started these by hand",
