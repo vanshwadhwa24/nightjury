@@ -153,8 +153,9 @@ day and a half before the night, so it is not the night's.
 A seventh closure on the same project came after the window, and it belongs to the repair rather than the night:
 `AaKDyIYfEaoLVsoSICLi`, closed at 2026-12-19T17:24:45Z by the fix that proved the stale-base defect - pull request
 #26, merged as `868d6686`, the same item that had failed three times during the night. Six during the night, one more
-afterwards. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
-that started each one.
+afterwards.
+
+Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake that started each one.
 
 The queue the night drew from was filled once, at 15:26, before the log was opened, so that fill is not a line in
 the log: what the log can prove is that no fill happened inside the window.
