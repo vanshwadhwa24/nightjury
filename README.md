@@ -184,6 +184,22 @@ gets one attempt, and the log says so when it stops.
 five things that were wrong during the night and when each was fixed. `WINNING_CHECKLIST.md` tracks every mandatory
 requirement and the evidence for it.
 
+## AI tools used, besides Tirion
+
+Tirion is the only agent that writes code. These are the other AI tools in the loop, listed because the hackathon
+asks for them:
+
+- **Gemini 3.5 Flash Lite**, through Tirion's Google provider profile, for both the surgeon and the prosecutor
+  (`TIRION_MODEL` and `PROSECUTOR_MODEL`). Tirion calls it; the crew never calls a model directly.
+- **Instinct**, the assistant that ran the night's schedule: it created the nine wakes, started each session and read
+  the log, and wrote the documents in this repository. It never wrote or merged a change, and every claim it makes is
+  generated from `runs/` rather than remembered.
+- **A text-to-speech voice** for the demo video's narration. The frames are rendered from the records by
+  `scripts/demo-video.py`; no footage is screen-recorded.
+
+No other model or service touches the code path. The anti-cheat audit is deterministic rules with no model in it, and
+SonarQube Cloud is the only authority allowed to call an issue closed.
+
 ## Layout
 
 - `STRATEGY.md` - problem, competing ideas, scoring, the decisions and why
