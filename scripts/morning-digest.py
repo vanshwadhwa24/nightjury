@@ -29,16 +29,44 @@ SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
 def parse_report(text):
-    """Every number below is read out of the generated report, never typed here."""
-    numbers = {m.group(1).strip(): m.group(2).strip()
-               for m in re.finditer(r"^\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$", text, re.M)}
-    closed = [(m.group(1), m.group(2), m.group(3), m.group(4)) for m in re.finditer(
-        r"^\|\s*(AaK\w+)\s*\|\s*(\S+)\s*\|\s*(\S+)\s*\|\s*(\w{8})\s*\|\s*$", text, re.M)]
-    refused_section = text.split("## Why the rest were refused")[-1]
-    refused = [(m.group(1).strip(), m.group(2)) for m in re.finditer(
-        r"^\|\s*([^|\d][^|]*?)\s*\|\s*(\d+)\s*\|\s*$", refused_section, re.M)]
-    window = re.search(r"First session line to the last item's end: \*\*(\S+)\*\* \((\d+) sessions\)", text)
+    """Every number below is read out of the generated report, never typed here.
+
+    Rows are split on the pipe rather than matched with a regular expression: a lazy pattern over a padded markdown
+    table is the shape SonarQube flags as super-linear backtracking (python:S8786), and it was flagged on this file.
+    """
+    numbers, closed, refused = {}, [], []
+    section = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("## "):
+            section = line[3:].strip()
+            continue
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if not cells or all(set(cell) <= set("-: ") for cell in cells):
+            continue
+        if section == "What the night did" and len(cells) >= 2 and cells[0] != "measure":
+            numbers[cells[0]] = cells[1]
+        elif section == "Closed issues" and len(cells) >= 4 and cells[0] != "issue":
+            closed.append((cells[0], cells[1], cells[2], cells[3]))
+        elif section == "Why the rest were refused" and len(cells) == 2 and cells[0] != "reason":
+            refused.append((cells[0], cells[1]))
+    window = None
+    for line in text.splitlines():
+        if line.startswith("First session line to the last item's end:"):
+            window = line.split("**")[1].strip(), line.split("(")[-1].split(" ")[0]
+            break
     return numbers, closed, refused, window
+
+
+def inside_root(raw):
+    """Refuse a path outside this repository: the arguments come from a command line, not from a trusted caller."""
+    path = Path(raw).expanduser().resolve()
+    root = ROOT.resolve()
+    if path != root and root not in path.parents:
+        raise SystemExit(f"refusing {path}: outside {root}")
+    return path
 
 
 def main():
@@ -46,7 +74,7 @@ def main():
     ap.add_argument("--report", default=str(ROOT / "runs" / "MORNING_REPORT.md"))
     ap.add_argument("--out", default=str(ROOT / "runs" / "morning-report.png"))
     args = ap.parse_args()
-    text = Path(args.report).read_text()
+    text = inside_root(args.report).read_text()
     numbers, closed, refused, window = parse_report(text)
 
     img = Image.new("RGB", (W, H), BG)
@@ -60,8 +88,8 @@ def main():
     y = 70
     d.text((70, y), "NIGHTJURY  /  MORNING REPORT  /  19 DECEMBER 2026", font=f_kicker, fill=ACCENT); y += 60
     d.text((70, y), "What the night actually did", font=f_h1, fill=FG); y += 90
-    span = window.group(1) if window else "?"
-    sessions = window.group(2) if window else "?"
+    span = window[0] if window else "?"
+    sessions = window[1] if window else "?"
     d.text((70, y), f"{span} across {sessions} pre-scheduled sessions, no operator input", font=f_body, fill=DIM); y += 50
     d.text((70, y), "31m44s of driver work inside the span; the rest is the gap between wakes", font=f_body, fill=DIM); y += 60
 
@@ -120,7 +148,7 @@ def main():
 
     # Crop to the content: an image with a third of it empty reads as a render that did not fit.
     img = img.crop((0, 0, W, min(H, y + 80)))
-    out = Path(args.out)
+    out = inside_root(args.out)
     img.save(out)
     print(f"wrote {out}")
 
