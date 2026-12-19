@@ -60,10 +60,13 @@ def main():
     if not out_arg.startswith(allowed):
         raise SystemExit(f"refusing {out_arg}: outside the directories this tool writes")
     total = args.total if args.total is not None else duration(video)
+    total_arg = float(total)
+    if not (0 < total_arg < 3600):
+        raise SystemExit(f"refusing a length of {total_arg}s")
     work = Path(ROOT) / "runs" / "narrate-tmp"
     work.mkdir(parents=True, exist_ok=True)
     work.chmod(0o700)
-    placed = []
+    placed, input_args = [], []
     for spec in args.clip:
         span, raw_path = spec.split("=", 1)
         path = checked_path(raw_path, True)
@@ -84,8 +87,8 @@ def main():
             if length / tempo > slot + 0.05:
                 raise SystemExit(f"clip {path} is {length:.2f}s against a {slot:.0f}s slot and will not fit at "
                                  f"{MAX_STRETCH:.0%}; re-record it rather than shaving words")
-        placed.append({"start": start, "path": trimmed, "path_arg": str(trimmed), "tempo": tempo,
-                       "length": length / tempo})
+        input_args.append(clip_arg)
+        placed.append({"start": start, "tempo": tempo, "length": length / tempo})
 
     filters, labels = [], []
     for i, item in enumerate(placed, start=1):
@@ -96,11 +99,11 @@ def main():
         filters.append(chain)
         labels.append(f"[a{i}]")
     filters.append("".join(labels) + f"amix=inputs={len(placed)}:normalize=0:dropout_transition=0,"
-                                     f"apad,atrim=0:{total}[aout]")
+                                     f"apad,atrim=0:{total_arg}[aout]")
     filter_graph = ";".join(filters)
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", video_arg]
-        + [piece for item in placed for piece in ("-i", item["path_arg"])]
+        + [piece for arg in input_args for piece in ("-i", arg)]
         + ["-filter_complex", filter_graph, "-map", "0:v", "-map", "[aout]",
            "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_arg],
         check=True,
