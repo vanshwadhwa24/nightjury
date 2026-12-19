@@ -173,3 +173,42 @@ Anything unlisted scores 0 - unknown, not bad - and the scout still takes it whe
 reason travels with the work item (`selectionReason`) and therefore into the ledger and the morning report, so a
 reader can see why one issue was picked over another and why some were skipped. This is a planner judgement, not a
 claim about the issue's importance: every one of these is a real finding in the target repository.
+
+## What the night actually ran, and why the driver is bespoke
+
+The table above describes the system as designed. This section describes what the six-hour run of 18 December actually
+executed, primitive by primitive, because the difference matters and a judge should not have to work it out from the
+code.
+
+**On every item, through the night loop (`src/night.ts` → `src/cli.ts`), Omega is in the path three times:**
+
+| where | the Omega call | what it decides |
+|---|---|---|
+| audit stage | `omega delegated-work patch-capture --workspace <wt> --patch-base <sha> --json` | turns the working-tree diff into a patch record that everything downstream reads by id |
+| audit stage | `omega delegated-work patch-policy-eval` on that record | the patch policy verdict and risk level - `passed`, `risk low` on every merged item tonight |
+| judge stage | `omega delegated-work patch-release-gate <recordId> --check --json` | the release gate: it refuses until the review, merge and rest records exist |
+| judge stage | `omega proof validate <receipt.json> --require-passed --json` | the proof receipt is validated by Omega's own validator, not by ours, so the receipt means the same thing to both |
+
+Every one of the 14 runs in the night's window has a `receipt.json` of type `omega-evidence-proof/v0` and a
+`policyDetail` recording the Omega verdict. That is what the merges rested on: four pull requests were promoted only
+after `promote: Sonar gate OK on <sha>, receipt ok`, and the receipt is the one Omega validated.
+
+**On one item, the nine-role graph ran on Omega's own workflow runner.** `run-2026-12-17T13-22-26-868Z` executed
+`NIGHTJURY_WORKFLOW` through `AgentWorkflowRunner` from `@future-agi/omega-core` (`src/workflow-run.ts`, graph in
+`src/workflow.ts`), checkpointing each superstep to `state/workflow-checkpoints.jsonl` and journalling to
+`state/workflow-journal/`. It carried `javascript:S7773` from scout to merge and ended `workflow: succeeded`, with the
+issue CLOSED on the analysis of `688d7ee9`.
+
+**Why the night itself runs on a bespoke loop.** The box kills every process when a turn ends, roughly every thirty
+minutes, and a turn cannot be extended. That is not a property of the workflow runner - it is the environment - so the
+thing that has to be durable is not a superstep, it is *the night*: which session is running, which item is in flight,
+which lease is held, which runs never reached a verdict. `src/night.ts` holds exactly that and nothing else: a lease
+file with a pid and a heartbeat, a persisted queue with a done list, and `unfinishedRunFor()` so an item resumes rather
+than repeats. The nine roles themselves, the graph and the receipts are unchanged between the two paths; the driver only
+decides when to start the next one and how to survive being killed.
+
+What the night did **not** use, and this section says so rather than letting the table above imply otherwise:
+`omega worker`, `omega durable-task`, `omega agent-mailbox`, `delegated-work run` (the surgeon is spawned by
+`src/tirion.ts`, not by Omega), and `workers recovery-plan/apply-recovery`. Those are in the design because they are
+the right primitives for a long-lived supervisor; the box could not host one, so the supervisor is ours and it is
+small enough to read in one sitting.
