@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/**
+ * Fill the night's queue once, before the start line, with issues that have never been attempted.
+ *
+ * The driver fills its own queue from SonarQube's open list, which still contains the issues last night attempted and
+ * parked - so an untouched night could spend its first sessions re-picking work it has already done. This does the same
+ * fill with one extra filter: an issue whose key appears in any run directory is left out. It runs before the start
+ * line, and the night itself never calls it.
+ *
+ *   SONAR_PROJECT=vanshwadhwa24_validator.js TARGET_DIR=... TARGET_URL=... node scripts/fill-night-queue.mjs
+ */
+import { readFileSync, readdirSync, writeFileSync, existsSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const PROJECT = process.env.SONAR_PROJECT ?? "vanshwadhwa24_validator.js";
+const DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-validator";
+const TARGET_URL = process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/validator.js.git";
+const LIMIT = Number(process.env.QUEUE_LIMIT ?? 40);
+
+const token = readFileSync(join(process.env.HOME ?? ".", ".nightjury", "sonar.token"), "utf8").trim();
+
+const attempted = new Set();
+const runsDir = join(ROOT, "runs");
+for (const name of readdirSync(runsDir)) {
+  if (!name.startsWith("run-")) continue;
+  const statePath = join(runsDir, name, "state.json");
+  if (!existsSync(statePath)) continue;
+  try {
+    const state = JSON.parse(readFileSync(statePath, "utf8"));
+    for (const key of state?.workItem?.issueKeys ?? []) attempted.add(key);
+  } catch {
+    // a half-written run directory is not a reason to stop
+  }
+}
+
+const query = new URL("https://sonarcloud.io/api/issues/search");
+query.searchParams.set("componentKeys", PROJECT);
+query.searchParams.set("resolved", "false");
+query.searchParams.set("types", "CODE_SMELL,BUG,VULNERABILITY");
+query.searchParams.set("ps", "200");
+const response = await fetch(query, { headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString("base64")}` } });
+if (!response.ok) {
+  console.error(`sonarqube answered ${response.status}`);
+  process.exit(1);
+}
+const body = await response.json();
+
+const isSource = (path) =>
+  !path.startsWith("test/") && !path.includes("/test/") && !path.startsWith("benchmarks/") && !path.includes("node_modules");
+const entries = [];
+for (const issue of body.issues ?? []) {
+  const file = String(issue.component ?? "").split(":").pop() ?? "";
+  if (!isSource(file)) continue;
+  if (attempted.has(issue.key)) continue;
+  if (entries.some((entry) => entry.endsWith(`|${issue.key}`))) continue;
+  entries.push(`${PROJECT}|${DIR}|${TARGET_URL}|1|${issue.key}`);
+  if (entries.length >= LIMIT) break;
+}
+
+const statePath = join(ROOT, "state", "night-queue.json");
+const state = {
+  startedAt: new Date().toISOString(),
+  deadline: new Date().toISOString(),
+  sessions: 0,
+  done: [],
+  queue: entries,
+};
+writeFileSync(statePath, JSON.stringify(state, null, 2));
+console.log(`filled ${entries.length} items from ${PROJECT}, ${attempted.size} keys attempted before, ${body.total} open`);
