@@ -1169,3 +1169,42 @@ of the shakedown is that each lane reaches real work at this version.
 The driver's budget accounting is a flat 30 calls per item, not a measurement (`ESTIMATE_CALLS_PER_ITEM` in
 `src/night.ts`), so `state/model-budget.json` tracks the estimate rather than the provider's usage. Three shakedown
 items took it from 700 to 550.
+
+## 19 Dec, 16:06-22:09 - the qualifying night, and the defect underneath it
+
+The night ran six hours untouched: nine sessions, every one started by its own scheduled wake, nothing edited
+between the first session line and the last item's end. Nine items started, three merged, three parked, three found
+already closed. The log is `runs/night-shift.log`, the numbers are `runs/MORNING_REPORT.md`.
+
+Measured from the log rather than remembered: the span is 6h02m57s, the nine sessions between them hold 31m44s of
+driver time, and 5h31m is the gap between one session's end and the next wake. That is what a one-item cap on a
+pre-scheduled cadence looks like, and the documents say it rather than letting the span imply sustained work.
+
+Then the independent read found the defect that explains the three parked items on `isTaxID.js`. Every run of the
+night carried `baseSha 6b9294f2`, a fork commit from 17 December at 13:39Z: `ensureClone` clones once and never
+fetches, so the box that had been up for two days kept cutting branches from the commit it had cloned. An earlier
+merge had already fixed `isTaxID.js` at lines 950 and 965. Every later branch on that file was cut without those
+fixes, SonarQube's pull-request analysis still saw those two issues open, and the gate failed on
+`new_maintainability_rating 3` against 1. The tests passed and the prosecutor returned `not_broken` because they were
+right: the change was correct and the base was stale. Three items spent three attempts each on a base that could not
+pass.
+
+Fixed in `src/git.ts` (`refreshClone`) and `src/cli.ts`: the clone is fetched before a branch is cut, and the base is
+`origin/<TARGET_BASE>` rather than whatever `origin/HEAD` happened to be. Proven on the same item that had failed
+three times: `AaKDyIYfEaoLVsoSICLi` on `isTaxID.js:193` cut from `98a6dbfb` instead of `6b9294f2`, pull request #26,
+gate `OK` after 42s, judge `promote`, merged as `868d6686`, and SonarQube reports the issue `CLOSED (FIXED)` on the
+analysis of that commit.
+
+Two other fixes in the same pass. The publisher used to open a pull request for any attempt the prosecutor had not
+called `broken`, so an `inconclusive` verdict - nobody attacked the change - still opened one that could never merge;
+twelve of those were left open on `isTaxID.js` and are now closed with their reasons. And a file carrying more open
+findings than the ladder has attempts now gets one attempt: `isTaxID.js` has 65 open findings, and the fix-check run
+logged `not retrying: src/lib/isTaxID.js carries 65 open findings and the ladder has 3 attempts, so the next attempt
+would repeat this one`.
+
+Corrections to two earlier records, which are kept rather than rewritten: the commit message of `dffd483` says "two
+of those already closed" and it is three, and it says "every run directory holds its own state, ledger and surgeon
+reports" where six of the nine have one, because an item whose issue SonarQube already reports CLOSED returns before
+a run directory is written. And the queue fill that produced the night's forty entries ran at 15:26, before the log
+was opened, so it is not a line in the log: "no fill inside the window" is checkable there, "the only fill was at
+15:26" is this document's word, not the artifact's.

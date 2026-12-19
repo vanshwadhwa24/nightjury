@@ -58,6 +58,24 @@ export async function ensureClone(repoUrl: string, dir: string): Promise<string>
   return dir;
 }
 
+/**
+ * Bring the clone's remote refs up to date before a branch is cut.
+ *
+ * `ensureClone` clones once and never fetches again, so on a box that lives for days `origin/master` is whatever it
+ * was the day the clone was made. That is what happened on the night of 19 December: every item carried baseSha
+ * 6b9294f2, a fork commit from 17 December at 13:39Z, a day and a half behind the fork. An earlier merge had fixed
+ * isTaxID.js at lines 950 and 965; every later branch on that file was cut without those fixes, SonarQube's
+ * pull-request analysis still saw those two issues open and failed the gate on new_maintainability_rating, and three
+ * items burned three attempts each on a base that could never pass. The tests passed and the prosecutor said
+ * not_broken because they were right - the change was correct, the base was stale.
+ */
+export async function refreshClone(repoDir: string): Promise<void> {
+  const fetched = await sh("git", ["fetch", "--prune", "--quiet", "origin"], repoDir);
+  if (fetched.exitCode !== 0) {
+    throw new Error(`fetch failed: ${fetched.stderr.slice(0, 300)}`);
+  }
+}
+
 export async function resolveSha(repoDir: string, ref: string): Promise<string> {
   const result = await sh("git", ["rev-parse", ref], repoDir);
   if (result.exitCode !== 0) {

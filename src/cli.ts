@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { audit, auditIssueLine, matchesAny, parseDiff, refusalReason } from "./anticheat.ts";
-import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll, unstageAll } from "./git.ts";
+import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, refreshClone, resetSoft, resolveSha, sh, stageAll, unstageAll } from "./git.ts";
 import { judge, prosecutionPasses } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
@@ -362,7 +362,11 @@ async function stagePick(state: RunState, options: Options, ledger: Ledger): Pro
   const issue = await pickIssue(config, options.issueKey);
   const targetUrl = process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git";
   const repoDir = await ensureClone(targetUrl, TARGET_DIR);
-  const baseSha = await resolveSha(repoDir, process.env.TARGET_REF ?? "origin/HEAD");
+  // The base is the fork's tip as it is now, not as it was when this clone was made. Without the fetch, a box that
+  // has been up for days cuts every branch from the commit it cloned, and the night of 19 December cut all nine of
+  // its items from a base a day and a half old.
+  await refreshClone(repoDir);
+  const baseSha = await resolveSha(repoDir, process.env.TARGET_REF ?? `origin/${process.env.TARGET_BASE ?? "master"}`);
   // Counted at pick, not later: the ladder needs to know before the first attempt whether this file can be worked
   // through by retrying one line, or whether one refusal has to be enough.
   const fileFindingCount = await countOpenIssuesInFile(config, componentPath(issue)).catch(() => undefined);

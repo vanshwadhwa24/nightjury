@@ -134,23 +134,41 @@ not make it.
 
 Built and run, twice, both times unattended.
 
-**19 December, the qualifying run.** From 16:06:49 to 22:09:46 IST, six hours two minutes fifty-seven seconds,
-across nine driver sessions. Every session was started by a scheduled wake and nothing else: no queue edit, no
-environment change, no restart, no hand-merge between the first session line and the last item's end. It started
-nine items, merged three whose issues SonarQube then reported CLOSED (`6810aafa` isTaxID, `e77568f2` isVAT,
-`98a6dbfb` isLuhnNumber), parked three with the reason recorded, and found three already closed before it reached
-them. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake that started each one.
+**19 December, the qualifying run: nine pre-scheduled sessions across six hours with no operator input.** From
+16:06:49 to 22:09:46 IST, six hours two minutes fifty-seven seconds. Every session was started by its own scheduled
+wake and nothing else: no queue edit, no environment change, no restart, no hand-merge between the first session
+line and the last item's end. The nine sessions hold 31m44s of driver time between them; the other 5h31m is the gap
+from one session's end to the next wake, which is what a one-item cap on a 45-minute cadence looks like, and the log
+shows every gap rather than hiding it behind the span.
+
+It started nine items, merged three whose issues SonarQube then reported CLOSED (`6810aafa` isTaxID, `e77568f2`
+isVAT, `98a6dbfb` isLuhnNumber), parked three with the reason recorded, and found three already closed before it
+reached them. Those three merges closed seven Sonar issues between them - two, four and one, one per line the change
+touched; the log's own counter reads six because it counts the three merges plus the three later sessions that found
+their issue already closed. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
+that started each one.
+
+The queue the night drew from was filled once, at 15:26, before the log was opened, so that fill is not a line in
+the log: what the log can prove is that no fill happened inside the window.
 
 **18 December, the first run.** From 22:56 to 05:01 IST, six hours and four minutes across sixteen driver sessions:
 17 items started, 4 pull requests merged, 5 issues closed by SonarQube on analyses containing those merges. Four
 items parked with the auditor's reasons, two of them rules that needed judgement rather than a replacement, which is
 the honest edge of what this crew can do yet.
 
-The night of 19 December also exposed a defect that has since been fixed: a file carrying more findings than the
-ladder has attempts produced three near-identical attempts per line, and every attempt the prosecutor could not
-attack still opened a pull request. Twelve such pull requests were left open on `isTaxID.js`. They are closed now,
-each with the reason it did not merge, and the publisher opens a pull request only for an attempt the judge could
-actually promote (commit `2a17866`).
+The night of 19 December also exposed three defects, all fixed since. Every branch it cut came from
+`baseSha 6b9294f2`, a fork commit from 17 December: the clone is made once and was never fetched again, so an earlier
+merge that had fixed `isTaxID.js` at lines 950 and 965 was missing from every later branch on that file, SonarQube's
+pull-request analysis still saw those issues open, and the gate failed on `new_maintainability_rating`. The tests and
+the prosecutor were right; the base was stale. The clone is now fetched before a branch is cut and the base is
+`origin/<TARGET_BASE>` (`src/git.ts`, `src/cli.ts`), proven on the item that had failed three times: cut from
+`98a6dbfb`, pull request #26, gate `OK`, merged as `868d6686`, issue `CLOSED (FIXED)`.
+
+Second, a file carrying more findings than the ladder has attempts produced three near-identical attempts per line,
+and every attempt the prosecutor could not attack still opened a pull request; twelve of those were left open on
+`isTaxID.js`. They are closed now, each with the reason it did not merge, and the publisher opens a pull request only
+for an attempt the judge could actually promote (commit `2a17866`). Third, a file with more findings than attempts now
+gets one attempt, and the log says so when it stops.
 
 `runs/MORNING_REPORT.md` is the night in numbers, generated from the ledgers rather than written about them.
 `EXECUTION_LOG.md` is the record of what actually works, with the command and its result for each step, including the
