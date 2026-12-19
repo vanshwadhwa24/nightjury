@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-19T12:09:55.995Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-src-lib-istaxid-js-193",
+    "ref": "4884feab7aa1aad1f5b527fd421719a45575298e"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (======================================================================)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: Changing parseInt to Number.parseInt with explicit radix 10 on single decimal digit strings produced by splitting occurrences indices yields identical numerical values and behavior for all possible inputs.; NO_REFUTATION: Changing parseInt to Number.parseInt with explicit radix 10 on "
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: ERROR",
+        "analysed commit: 4884feab7aa1aad1f5b527fd421719a45575298e",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 3,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

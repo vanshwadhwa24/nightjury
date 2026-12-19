@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "passed",
+  "generatedAt": "2026-12-19T10:38:43.046Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-src-lib-istaxid-js-950",
+    "ref": "206185b2b0dcdeb1fd8cc8fbf8cdc49eeca3fb2f"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "passed",
+      "assertions": [
+        "child suite: green",
+        "npm run test exit 0 (======================================================================)"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: I tried testing various alphanumeric, numeric, and boundary inputs for CNPJ validation in validateCnpj (such as normal valid/invalid CNPJs, CNPJs with alphanumeric check characters since alphanumeric CNPJs are supported, edge cases around r; NO_REFUTATION: I tried testing various alph"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "passed",
+      "assertions": [
+        "gate status: OK",
+        "analysed commit: 206185b2b0dcdeb1fd8cc8fbf8cdc49eeca3fb2f",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

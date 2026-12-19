@@ -1,0 +1,88 @@
+{
+  "runId": "run-2026-12-19T16-34-27-749Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isluhnnumber-js-12",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIWxEaoLVsoSICLM"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isLuhnNumber.js",
+    "lineRange": "12",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isLuhnNumber.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isLuhnNumber.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "1: import assertString from './util/assertString';\n2: \n3: export default function isLuhnNumber(str) {\n4:   assertString(str);\n5:   const sanitized = str.replace(/[- ]+/g, '');\n6:   let sum = 0;\n7:   let digit;\n8:   let tmpNum;\n9:   let shouldDouble;\n10:   for (let i = sanitized.length - 1; i >= 0; i--) {\n11:     digit = sanitized.substring(i, (i + 1));\n12:     tmpNum = parseInt(digit, 10);\n13:     if (shouldDouble) {\n14:       tmpNum *= 2;\n15:       if (tmpNum >= 10) {\n16:         sum += ((tmpNum % 10) + 1);\n17:       } else {\n18:         sum += tmpNum;\n19:       }\n20:     } else {\n21:       sum += tmpNum;\n22:     }\n23:     shouldDouble = !shouldDouble;\n24:   }\n25:   return !!((sum % 10) === 0 ? sanitized : false);\n26: }\n27: "
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 2,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isluhnnumber-js-12-a2",
+  "constraints": [
+    "Attempt 1 was refused: prosecution: verdict: inconclusive"
+  ],
+  "costUsd": 0.046085999999999995,
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt with Number.parseInt in src/lib/isLuhnNumber.js.",
+    "rule_satisfied": "The rule checks for the use of global parsing functions like parseInt instead of their Number static method equivalents. Changing parseInt to Number.parseInt satisfies this condition by using Number.parseInt.",
+    "files_touched": [
+      "src/lib/isLuhnNumber.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_09fc80085c22adbc",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-079f14f06b1ef68f",
+  "commitSha": "86a3c451c3eb17fb43b9f74c0cf182ab92264ad7",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: Replacing `parseInt(digit, 10)` with `Number.parseInt(digit, 10)` in `isLuhnNumber` calls the exact same standard built-in parser function with the exact same arguments and radix, so observable behavior for all possible inputs is identical.; NO_REFUTATION: Replacing `parseInt(digit, 10)` with `Number.parseInt(digit, 10)` in `isLuhnNumber` calls the exact same standard built-in parser function with the exact same arguments and radix, so observable behavior for all possible inputs is identical.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isluhnnumber-js-12-attempt-2",
+  "pullRequest": 25,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/25",
+  "gateWaitedMs": 41905,
+  "gateAnalysedSha": "86a3c451c3eb17fb43b9f74c0cf182ab92264ad7",
+  "proofOk": true,
+  "mergeSha": "98a6dbfbf18caa3aa41e043b1e349df2a247f363",
+  "issueStatusAfterMerge": "CLOSED"
+}

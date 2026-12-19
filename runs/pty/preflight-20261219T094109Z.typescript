@@ -1,0 +1,11 @@
+Script started on 2026-12-19 15:11:09+05:30 [<not executed on terminal>]
+
+> nightjury@0.1.0 night:loop
+> node src/night.ts --minutes 8 --max-items 1 --pace-seconds 5
+
+[1G[0K2026-12-19T09:41:10.106Z night starts: session 1, budget 8m, max 1 items, 0 already done, trigger preflight
+2026-12-19T09:41:10.110Z item AaKDyIblEaoLVsoSICMf starts on vanshwadhwa24_validator.js
+2026-12-19T09:43:27.036Z item AaKDyIblEaoLVsoSICMf parked (run-2026-12-19T09-41-12-051Z)
+2026-12-19T09:43:32.038Z night ends: 1 items this session, 1 total, 0 issues closed; stopped by item cap reached (1)
+[1G[0K\[1G[0K
+Script done on 2026-12-19 15:13:32+05:30 [COMMAND_EXIT_CODE="0"]

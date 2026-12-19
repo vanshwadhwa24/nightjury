@@ -1,0 +1,12 @@
+Script started on 2026-12-19 17:32:39+05:30 [<not executed on terminal>]
+
+> nightjury@0.1.0 night:loop
+> node src/night.ts --minutes 26 --max-items 1 --pace-seconds 5
+
+[1G[0K2026-12-19T12:02:39.592Z lease file was unreadable; replacing it
+2026-12-19T12:02:39.597Z night starts: session 3, budget 26m, max 1 items, 2 already done, trigger wake:wakeschedule-01MA6VMYBCYNKHMDE1SBRXNA7H - a session resumes from the lease and the queue; this box does not keep a process alive across turns
+2026-12-19T12:02:39.598Z item AaKDyIYfEaoLVsoSICLi starts on vanshwadhwa24_validator.js
+2026-12-19T12:09:57.115Z item AaKDyIYfEaoLVsoSICLi parked (run-2026-12-19T12-02-40-819Z)
+2026-12-19T12:10:02.117Z night ends: 1 items this session, 3 total, 2 issues closed; stopped by item cap reached (1)
+[1G[0K\[1G[0K
+Script done on 2026-12-19 17:40:02+05:30 [COMMAND_EXIT_CODE="0"]

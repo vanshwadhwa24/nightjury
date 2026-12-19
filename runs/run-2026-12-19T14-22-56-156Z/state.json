@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-19T14-22-56-156Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isvat-js-43",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIWFEaoLVsoSICLI"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isVAT.js",
+    "lineRange": "43",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isVAT.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isVAT.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "28:     return lastDigit === calculatedCheckNumber;\r\n29:   };\r\n30: \r\n31:   // @see {@link https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/uid/mwst-uid-nummer.html}\r\n32:   return /^(CHE[- ]?)?(\\d{9}|(\\d{3}\\.\\d{3}\\.\\d{3})|(\\d{3} \\d{3} \\d{3})) ?(TVA|MWST|IVA)?$/.test(str) && hasValidCheckNumber((str.match(/\\d/g).map(el => +el)));\r\n33: };\r\n34: \r\n35: const PT = (str) => {\r\n36:   const match = str.match(/^(PT)?(\\d{9})$/);\r\n37:   if (!match) {\r\n38:     return false;\r\n39:   }\r\n40: \r\n41:   const tin = match[2];\r\n42: \r\n43:   const checksum = 11 - (algorithms.reverseMultiplyAndSum(tin.split('').slice(0, 8).map(a => parseInt(a, 10)), 9) % 11);\r\n44:   if (checksum > 9) {\r\n45:     return parseInt(tin[8], 10) === 0;\r\n46:   }\r\n47:   return checksum === parseInt(tin[8], 10);\r\n48: };\r\n49: \r\n50: export const vatMatchers = {\r\n51:   /**\r\n52:    * European Union VAT identification numbers\r\n53:    */\r\n54:   AT: str => /^(AT)?U\\d{8}$/.test(str),\r\n55:   BE: str => /^(BE)?\\d{10}$/.test(str),\r\n56:   BG: str => /^(BG)?\\d{9,10}$/.test(str),\r\n57:   HR: str => /^(HR)?\\d{11}$/.test(str),\r\n58:   CY: str => /^(CY)?\\w{9}$/.test(str),\r"
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isvat-js-43",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt calls in src/lib/isVAT.js with Number.parseInt to satisfy rule javascript:S7773.",
+    "rule_satisfied": "The rule checks for the use of global parsing functions like parseInt instead of Number constructor equivalents. My change replaced global parseInt calls with Number.parseInt in src/lib/isVAT.js.",
+    "files_touched": [
+      "src/lib/isVAT.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0, passed)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_c8d88365639023c0",
+  "costUsd": 0.016785,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-3d34fe926475d2d2",
+  "commitSha": "6223f13adaa49324643a8877f86a0e118797c0a9",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I examined the change in src/lib/isVAT.js where parseInt was replaced with Number.parseInt with explicit base 10 on PT VAT number checksum parsing. Since parseInt and Number.parseInt behave identically for base-10 strings containing only de; NO_REFUTATION: I examined the change in src/lib/isVAT.js where parseInt was replaced with Number.parseInt with explicit base 10 on PT VAT number checksum parsing. Since parseInt and Number.parseInt behave identically for base-10 strings containing only decimal digits (which tin[8] and tin.split('').slice(0, 8) are, matched by /^(PT)?(\\d{9})$/), and both parse numbers in the same way with radix 10, no input can alter what the code computes or returns.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isvat-js-43-attempt-1",
+  "pullRequest": 23,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/23",
+  "gateWaitedMs": 41469,
+  "gateAnalysedSha": "6223f13adaa49324643a8877f86a0e118797c0a9",
+  "proofOk": true,
+  "mergeSha": "e77568f2a4096287569e95ea0ec153e5bbaa4e81",
+  "issueStatusAfterMerge": "CLOSED"
+}

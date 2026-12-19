@@ -1,0 +1,85 @@
+{
+  "runId": "run-2026-12-19T10-36-50-251Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-istaxid-js-950",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIYfEaoLVsoSICMF"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isTaxID.js",
+    "lineRange": "950",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isTaxID.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isTaxID.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "935:   // Reject CNPJs with all same characters (e.g., '00000000000000', 'AAAAAAAAAAAAAA')\n936:   if (/^(.)\\1+$/.test(cnpj.toUpperCase())) {\n937:     return false;\n938:   }\n939: \n940:   // Calculate first check digit\n941:   let sum = 0;\n942:   let weight = 5;\n943:   for (let i = 0; i < 12; i++) {\n944:     sum += cnpjCharToValue(identifiers.charAt(i)) * weight;\n945:     weight = weight === 2 ? 9 : weight - 1;\n946:   }\n947:   let remainder = sum % 11;\n948:   let firstDV = remainder < 2 ? 0 : 11 - remainder;\n949: \n950:   if (firstDV !== parseInt(checkDigits.charAt(0), 10)) {\n951:     return false;\n952:   }\n953: \n954:   // Calculate second check digit (includes first check digit)\n955:   sum = 0;\n956:   weight = 6;\n957:   for (let i = 0; i < 12; i++) {\n958:     sum += cnpjCharToValue(identifiers.charAt(i)) * weight;\n959:     weight = weight === 2 ? 9 : weight - 1;\n960:   }\n961:   sum += firstDV * 2;\n962:   remainder = sum % 11;\n963:   let secondDV = remainder < 2 ? 0 : 11 - remainder;\n964: \n965:   return secondDV === parseInt(checkDigits.charAt(1), 10);"
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-istaxid-js-950",
+  "outcome": "promoted",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt calls with Number.parseInt in src/lib/isTaxID.js.",
+    "rule_satisfied": "The rule requires using Number.parseInt instead of the global parseInt function. Our change replaces the global parseInt calls with Number.parseInt in src/lib/isTaxID.js.",
+    "files_touched": [
+      "src/lib/isTaxID.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build, exit code 0, passed",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_2f677750e789d5bc",
+  "costUsd": 0.022484,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-4ecf824032c26852",
+  "commitSha": "206185b2b0dcdeb1fd8cc8fbf8cdc49eeca3fb2f",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: I tried testing various alphanumeric, numeric, and boundary inputs for CNPJ validation in validateCnpj (such as normal valid/invalid CNPJs, CNPJs with alphanumeric check characters since alphanumeric CNPJs are supported, edge cases around r; NO_REFUTATION: I tried testing various alphanumeric, numeric, and boundary inputs for CNPJ validation in validateCnpj (such as normal valid/invalid CNPJs, CNPJs with alphanumeric check characters since alphanumeric CNPJs are supported, edge cases around remainder < 2, etc.), but `parseInt(str, 10)` and `Number.parseInt(str, 10)` behave identically for integer digit strings like `checkDigits.charAt(0)` and `checkDigits.charAt(1)`. Because parseInt and Number.parseInt are strictly identical for base 10 parsing of string digits, this refactoring change cannot alter observable runtime behavior for",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-istaxid-js-950-attempt-1",
+  "pullRequest": 13,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/13",
+  "gateWaitedMs": 41892,
+  "gateAnalysedSha": "206185b2b0dcdeb1fd8cc8fbf8cdc49eeca3fb2f",
+  "proofOk": true,
+  "mergeSha": "6810aafa6088df469e3914eb47664ce50fe465bf",
+  "issueStatusAfterMerge": "CLOSED"
+}

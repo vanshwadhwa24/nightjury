@@ -1,0 +1,88 @@
+{
+  "runId": "run-2026-12-19T12-02-40-819Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-istaxid-js-193",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyIYfEaoLVsoSICLi"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isTaxID.js",
+    "lineRange": "193",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isTaxID.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isTaxID.js; no track record on this rule yet",
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "178:   for (let i = 0; i < digits.length - 1; i++) {\n179:     occurrences.push('');\n180:     for (let j = 0; j < digits.length - 1; j++) {\n181:       if (digits[i] === digits[j]) {\n182:         occurrences[i] += j;\n183:       }\n184:     }\n185:   }\n186: \n187:   // Remove digits with one occurrence and test for only one duplicate/triplicate\n188:   occurrences = occurrences.filter(a => a.length > 1);\n189:   if (occurrences.length !== 2 && occurrences.length !== 3) { return false; }\n190: \n191:   // In case of triplicate value only two digits are allowed next to each other\n192:   if (occurrences[0].length === 3) {\n193:     const trip_locations = occurrences[0].split('').map(a => parseInt(a, 10));\n194:     let recurrent = 0; // Amount of neighbor occurrences\n195:     for (let i = 0; i < trip_locations.length - 1; i++) {\n196:       if (trip_locations[i] + 1 === trip_locations[i + 1]) {\n197:         recurrent += 1;\n198:       }\n199:     }\n200:     if (recurrent === 2) {\n201:       return false;\n202:     }\n203:   }\n204:   return algorithms.iso7064Check(tin);\n205: }\n206: \n207: /*\n208:  * dk-DK validation function"
+  },
+  "baseSha": "6b9294f2904e62a72862e6aad84491b36049f625",
+  "attempt": 3,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge",
+    "merge",
+    "verify"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-istaxid-js-193-a3",
+  "constraints": [
+    "Attempt 1 was refused: sonarqube-gate: gate status: ERROR",
+    "Attempt 2 was refused: sonarqube-gate: gate status: ERROR"
+  ],
+  "costUsd": 0.08887700000000001,
+  "outcome": "parked",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 3,
+    "summary": "Replaced global parseInt with Number.parseInt in src/lib/isTaxID.js",
+    "rule_satisfied": "The rule requires using Number.parseInt instead of global parseInt. The change replaces parseInt with Number.parseInt.",
+    "files_touched": [
+      "src/lib/isTaxID.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_2666f6f9c5361c03",
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-90258e7506df95b8",
+  "commitSha": "4884feab7aa1aad1f5b527fd421719a45575298e",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: Changing parseInt to Number.parseInt with explicit radix 10 on single decimal digit strings produced by splitting occurrences indices yields identical numerical values and behavior for all possible inputs.; NO_REFUTATION: Changing parseInt to Number.parseInt with explicit radix 10 on single decimal digit strings produced by splitting occurrences indices yields identical numerical values and behavior for all possible inputs.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-istaxid-js-193-attempt-3",
+  "pullRequest": 16,
+  "pullRequestUrl": "https://github.com/vanshwadhwa24/validator.js/pull/16",
+  "gateWaitedMs": 42111,
+  "gateAnalysedSha": "4884feab7aa1aad1f5b527fd421719a45575298e",
+  "proofOk": false,
+  "refusal": "sonarqube-gate: gate status: ERROR"
+}
