@@ -12,7 +12,6 @@ no more than 3 percent, and if that is still not enough the script refuses rathe
 import argparse
 import json
 import subprocess
-import tempfile
 from pathlib import Path
 
 MAX_STRETCH = 1.03
@@ -29,7 +28,7 @@ def checked_path(raw, must_exist):
     if raw.startswith("-"):
         raise SystemExit(f"refusing {raw!r}: it would be read as a flag")
     path = Path(raw).expanduser().resolve()
-    for root in (Path("/downloads"), ROOT, Path(tempfile.gettempdir())):
+    for root in (Path("/downloads"), ROOT):
         root = root.resolve()
         if path == root or root in path.parents:
             if must_exist and not path.exists():
@@ -55,13 +54,15 @@ def main():
     video = checked_path(args.video, True)
     out_path = checked_path(args.out, False)
     video_arg, out_arg = str(video), str(out_path)
-    allowed = ("/downloads/", str(ROOT) + "/", "/tmp/")
+    allowed = ("/downloads/", str(ROOT) + "/")
     if not video_arg.startswith(allowed):
         raise SystemExit(f"refusing {video_arg}: outside the directories this tool reads")
     if not out_arg.startswith(allowed):
         raise SystemExit(f"refusing {out_arg}: outside the directories this tool writes")
     total = args.total if args.total is not None else duration(video)
-    work = Path(tempfile.mkdtemp(prefix="narrate-"))
+    work = Path(ROOT) / "runs" / "narrate-tmp"
+    work.mkdir(parents=True, exist_ok=True)
+    work.chmod(0o700)
     placed = []
     for spec in args.clip:
         span, raw_path = spec.split("=", 1)
@@ -70,7 +71,7 @@ def main():
         slot = end - start
         trimmed = work / f"{len(placed):02d}.wav"
         clip_arg = str(path)
-        if not clip_arg.startswith(("/downloads/", str(ROOT) + "/", "/tmp/")):
+        if not clip_arg.startswith(("/downloads/", str(ROOT) + "/")):
             raise SystemExit(f"refusing {clip_arg}: outside the directories this tool reads")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", clip_arg,
                         "-af", "silenceremove=start_periods=1:start_duration=0:start_threshold=-45dB:"
@@ -83,11 +84,9 @@ def main():
             if length / tempo > slot + 0.05:
                 raise SystemExit(f"clip {path} is {length:.2f}s against a {slot:.0f}s slot and will not fit at "
                                  f"{MAX_STRETCH:.0%}; re-record it rather than shaving words")
-        placed.append({"start": start, "path": trimmed, "tempo": tempo, "length": length / tempo})
+        placed.append({"start": start, "path": trimmed, "path_arg": str(trimmed), "tempo": tempo,
+                       "length": length / tempo})
 
-    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", video_arg]
-    for item in placed:
-        args_out += ["-i", str(item["path"])]
     filters, labels = [], []
     for i, item in enumerate(placed, start=1):
         chain = f"[{i}:a]"
@@ -98,9 +97,14 @@ def main():
         labels.append(f"[a{i}]")
     filters.append("".join(labels) + f"amix=inputs={len(placed)}:normalize=0:dropout_transition=0,"
                                      f"apad,atrim=0:{total}[aout]")
-    args_out += ["-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
-                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_arg]
-    subprocess.run(args_out, check=True)
+    filter_graph = ";".join(filters)
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", video_arg]
+        + [piece for item in placed for piece in ("-i", item["path_arg"])]
+        + ["-filter_complex", filter_graph, "-map", "0:v", "-map", "[aout]",
+           "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_arg],
+        check=True,
+    )
     print(json.dumps({"out": str(out_path), "total": total,
                       "clips": [{"start": round(p["start"], 2), "length": round(p["length"], 2),
                                  "tempo": round(p["tempo"], 4)} for p in placed]}, indent=2))
