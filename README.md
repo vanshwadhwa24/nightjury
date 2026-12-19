@@ -41,10 +41,11 @@ the next wake starts it again: it takes over the lease, refills from the persist
 was in flight, because `night.ts` looks for a run of that issue that never reached a verdict before it starts a new
 one. The night log shows this plainly - a `night starts: session N` line and a lease takeover per session.
 
-The result is six continuous hours across about twelve restarts that it recovered from each time, with no completed
-work repeated, and the plug test is the same mechanism doing its job every half hour rather than once. That is a
-weaker thing than a single uninterrupted process and a stronger thing than a system that has never been restarted;
-it is described here rather than left to be discovered in the log.
+The result is six continuous hours across a restart every 30 to 50 minutes, recovered from each time, with no
+completed work repeated: on 19 December that was nine sessions, each one started by a scheduled wake and nothing
+else, and the log's first session line to its last item's end is 6h02m57s. That is a weaker thing than a single
+uninterrupted process and a stronger thing than a system that has never been restarted; it is described here rather
+than left to be discovered in the log.
 
 The night itself has a written procedure - the checks before it, the command, the checkpoints and the morning
 after - in `NIGHT_RUNBOOK.md`. The morning report is generated from the run directories and the night log, never
@@ -77,7 +78,7 @@ TARGET_DIR=/tmp/nightjury-target SONAR_PROJECT=vanshwadhwa24_marked \
 
 Omega is not decoration and it is not only the workflow runner: every item that got as far as the audit went through
 Omega three times - patch capture, patch policy, release gate - and every merge rested on a receipt Omega's validator
-passed. Nine of the night's fourteen runs carry that receipt; the other five never reached the judge, and
+passed. Nine of the 18 December run's fourteen runs carry that receipt; the other five never reached the judge, and
 `ARCHITECTURE.md` lists which and why, primitive by primitive, under "What the night actually ran, and why the driver is
 bespoke".
 
@@ -131,10 +132,25 @@ not make it.
 
 ## Status
 
-Built and run. On the night of 18 December it ran unattended from 22:56 to 05:01 IST - six hours and four minutes
-across sixteen driver sessions - started 17 items, merged 4 pull requests, and had 5 issues closed by SonarQube on
-analyses containing those merges. Four items parked with the auditor's reasons, and two of them were rules that needed
-judgement rather than a replacement, which is the honest edge of what this crew can do yet.
+Built and run, twice, both times unattended.
+
+**19 December, the qualifying run.** From 16:06:49 to 22:09:46 IST, six hours two minutes fifty-seven seconds,
+across nine driver sessions. Every session was started by a scheduled wake and nothing else: no queue edit, no
+environment change, no restart, no hand-merge between the first session line and the last item's end. It started
+nine items, merged three whose issues SonarQube then reported CLOSED (`6810aafa` isTaxID, `e77568f2` isVAT,
+`98a6dbfb` isLuhnNumber), parked three with the reason recorded, and found three already closed before it reached
+them. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake that started each one.
+
+**18 December, the first run.** From 22:56 to 05:01 IST, six hours and four minutes across sixteen driver sessions:
+17 items started, 4 pull requests merged, 5 issues closed by SonarQube on analyses containing those merges. Four
+items parked with the auditor's reasons, two of them rules that needed judgement rather than a replacement, which is
+the honest edge of what this crew can do yet.
+
+The night of 19 December also exposed a defect that has since been fixed: a file carrying more findings than the
+ladder has attempts produced three near-identical attempts per line, and every attempt the prosecutor could not
+attack still opened a pull request. Twelve such pull requests were left open on `isTaxID.js`. They are closed now,
+each with the reason it did not merge, and the publisher opens a pull request only for an attempt the judge could
+actually promote (commit `2a17866`).
 
 `runs/MORNING_REPORT.md` is the night in numbers, generated from the ledgers rather than written about them.
 `EXECUTION_LOG.md` is the record of what actually works, with the command and its result for each step, including the

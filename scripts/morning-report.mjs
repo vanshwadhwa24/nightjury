@@ -46,7 +46,7 @@ for (const run of items) {
 const closed = items.filter((run) => run.state.issueStatusAfterMerge === "CLOSED");
 const merged = items.filter((run) => run.state.mergeSha !== undefined);
 const cost = items.reduce((sum, run) => sum + (Number(run.state.costUsd) || 0), 0);
-const dead = runs.filter((run) => run.state === null).length;
+const emptyDirs = runs.filter((run) => run.state === null).length;
 
 const refusals = new Map();
 for (const run of items) {
@@ -71,6 +71,25 @@ try {
   logLines = [];
 }
 
+// The log is the authority on how many items were started, because an item whose issue SonarQube already reports
+// CLOSED returns before a run directory is written. Counting only run directories understated a night by exactly
+// those items: on 19 December it read 6 attempted when the log shows 9 started.
+const started = logLines.filter((line) => /item \S+ starts on /.test(line)).length;
+const alreadyClosed = logLines.filter((line) => line.includes("already_closed")).length;
+const dead = Math.max(0, emptyDirs - alreadyClosed);
+
+// The window, measured the only way that means anything to a judge: first session line to the last item's end.
+const starts = logLines.filter((line) => line.includes("night starts"));
+const itemEnds = logLines.filter((line) => /item \S+ (promoted|parked|already_closed|raised)/.test(line));
+const spanMs = starts.length > 0 && itemEnds.length > 0
+  ? new Date(itemEnds[itemEnds.length - 1].slice(0, 24)) - new Date(starts[0].slice(0, 24))
+  : 0;
+const span = `${Math.floor(spanMs / 3600000)}h${String(Math.floor((spanMs % 3600000) / 60000)).padStart(2, "0")}m`;
+const triggers = starts.map((line) => {
+  const trigger = /trigger (\S+)/.exec(line);
+  return `  ${line.slice(0, 24)}  ${trigger === null ? "no trigger recorded" : trigger[1]}`;
+});
+
 const report = `# Morning report
 
 Generated ${new Date().toISOString()} from ${items.length} run directories and ${logLines.length} night-log lines
@@ -82,11 +101,22 @@ between turns. Each session takes over the lease, refills from the persisted que
 flight. Count the "night starts: session N" lines in the log below to see how many there were; a session that
 started and immediately stopped is a gap, and this report does not hide one.
 
+## The window
+
+First session line to the last item's end: **${span}** (${starts.length} sessions). Each line below is a session's own
+"night starts" entry; the trigger is what started it, so a reader can tell an automated start from a hand one.
+
+\`\`\`
+${triggers.join("\n")}
+\`\`\`
+
 ## What the night did
 
 ${table(
   [
-    ["items attempted", items.length],
+    ["items started (counted from the log)", started],
+    ["run directories written", items.length],
+    ["found already closed before the run started", alreadyClosed],
     ["merged pull requests", merged.length],
     ["runs whose merge was verified closed", closed.length],
     ["parked with a reason", byOutcome.get("parked") ?? 0],
