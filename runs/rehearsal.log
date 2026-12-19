@@ -147,3 +147,9 @@
 2026-12-17T13:51:09.250Z REHEARSAL: stubbing item AaKDycvAX7KMGjen8Zc9 for 2s - no model call, no work done, no issue closed
 2026-12-17T13:51:11.254Z item AaKDycvAX7KMGjen8Zc9 rehearsal
 2026-12-17T13:51:16.255Z night ends: 6 items this session, 6 total, 0 issues closed; stopped by item cap reached (6)
+2026-12-19T07:49:57.974Z lease file was unreadable; replacing it
+2026-12-19T07:49:57.979Z night starts: session 1, budget 1m, max 1 items, 6 already done, trigger wake:wakeschedule-01TESTTESTTESTTESTTESTTT
+2026-12-19T07:49:57.982Z item AaKDycteX7KMGjen8ZcO starts on vanshwadhwa24_moment
+2026-12-19T07:49:57.983Z REHEARSAL: stubbing item AaKDycteX7KMGjen8ZcO for 1s - no model call, no work done, no issue closed
+2026-12-19T07:49:58.985Z item AaKDycteX7KMGjen8ZcO rehearsal
+2026-12-19T07:49:59.986Z night ends: 1 items this session, 7 total, 0 issues closed; stopped by item cap reached (1)

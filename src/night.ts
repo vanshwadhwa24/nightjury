@@ -432,8 +432,11 @@ async function main(): Promise<void> {
   state.deadline = new Date(deadline).toISOString();
   state.sessions = (state.sessions ?? 0) + 1;
   await saveQueue(state);
+  // What started this session is part of the record, not something a reader has to infer: a scheduled wake names
+  // itself, and a session started by hand says so. Nothing here decides anything - it is one string in the log.
+  const trigger = (process.env.NIGHTJURY_TRIGGER ?? "manual").replace(/[^A-Za-z0-9:_-]/g, "").slice(0, 64);
   await log(
-    `night starts: session ${state.sessions}, budget ${minutes}m, max ${maxItems} items, ${state.done.length} already done` +
+    `night starts: session ${state.sessions}, budget ${minutes}m, max ${maxItems} items, ${state.done.length} already done, trigger ${trigger}` +
       (state.sessions > 1
         ? " - a session resumes from the lease and the queue; this box does not keep a process alive across turns"
         : ""),
