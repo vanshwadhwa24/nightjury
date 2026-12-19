@@ -251,15 +251,10 @@ def scenes(plug_clip=None):
         # The clip is the night's own log replayed, with its own header and footer, so it goes in whole rather than
         # being redrawn here: a judge sees a process die and the next session pick its work up.
         out.append({
-            "seconds": 5,
+            "seconds": 3,
             "kicker": "Pull the plug - 18 December",
             "title": "kill -9 mid-item, and the night continues",
-            "body": [
-                "A deliberate kill, mid-item, on the earlier night.",
-                "On 19 December the box restarted between sessions by itself:",
-                "the gaps ran 36 to 46 minutes, and each session's first line",
-                "is the lease takeover that recovered from it.",
-            ],
+            "body": ["A deliberate kill on the earlier night: the next session took over the lease."],
             "size": 40,
         })
         out.append({"clip": str(plug_clip)})
@@ -321,8 +316,8 @@ def scenes(plug_clip=None):
                 "12:02:39Z  session 3  wake:wakeschedule-01MA6VMYBCYNKHMDE1SBRXNA7H",
                 "16:34:26Z  session 9  wake:wakeschedule-01MA6VN2V15RY6TGZAGBQJKY3X",
                 "",
-                "# every session line names the wake that started it, and the wakes",
-                "# were created before the window opened: nobody started these by hand",
+                "# the box restarted between sessions by itself, gaps of 36 to 46 minutes,",
+                "# each recovered by the lease takeover; the wakes predate the window",
             ],
             "size": 34,
             "footer": "runs/night-shift.log - all nine night starts lines, with their triggers",
