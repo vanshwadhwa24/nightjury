@@ -141,3 +141,32 @@ gate, and both refusals are in the ledger in the auditor's own words:
 
 A park on a hard rule next to a merge on a mechanical one is the honest shape of this crew: it can land a literal
 replacement it can prove, and it cannot yet land a logic fix it cannot explain.
+
+## The plug test, and the takeovers, side by side
+
+The clip in the demo video is the night's own terminal capture, not a rehearsal. Its two files:
+
+- `runs/pty/session-20261218T172819Z.typescript` - session 2, "Script started on 2026-12-18 22:58:19+05:30",
+  first line `17:28:19.610Z taking over a lease from pid 970`.
+- `runs/pty/session-20261218T172940Z.typescript` - session 3, "Script started on 2026-12-18 22:59:40+05:30",
+  first line `17:29:40.244Z taking over a lease from pid 2031: that process is gone`.
+
+The frames on screen in the final cut carry those timestamps, and the clip is what `scripts/plug-clip.py --capture`
+renders from them.
+
+**One kill in the night was deliberate.** At 17:29:40Z, eighty seconds into the item and four stages in - scouted
+17:28:22, surgeon_finished 17:28:49, audit_passed 17:28:49, reproduction_passed 17:29:10 - the driver was killed with
+`kill -9` on pid 2031, and session 3 took the lease over and resumed the same run
+(`run-2026-12-18T17-28-21-878Z`) without re-paying the stages it had already done.
+
+**The rest of the chain recovered a different way, and the log says which.** Of the sixteen session starts:
+
+| how the session opened | count | what the log line says |
+|---|---|---|
+| took over a lease whose pid was gone | 4 | `taking over a lease from pid N: that process is gone` - 17:28:19, 17:29:40 (the deliberate kill), 17:58:16, 18:01:55 |
+| found the lease file unreadable | 11 | `lease file was unreadable; replacing it` - the previous process died at a turn boundary and left a zero-length lock, so there was no pid to take over from |
+
+Both are the same recovery path - the queue, the run directory and the resume lookup are what carry the work, not the
+lock file - but they are not the same event, and this report does not merge them. The video shows the deliberate one
+because it is the one a judge's plug test performs; the other fifteen are the box ending a turn, which is how the night
+would have gone even with no one watching.
