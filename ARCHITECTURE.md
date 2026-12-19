@@ -1,13 +1,23 @@
 # ARCHITECTURE.md
 
-Living document. Last updated: 16 Dec 2026 (pre-start; every API named here was verified against the installed
-CLIs, not read from a blog post).
+Living document. Last updated: 19 Dec 2026, after the six-hour run; every API named here was verified against the
+installed CLIs, not read from a blog post.
 
 ## One line
 
 A durable Omega workflow supervises a crew that turns SonarQube issues into Tirion-authored patches, refuses its
 own work until independent evidence holds, and promotes through the SonarQube gate only, with every verdict in a
 hash-chained ledger.
+
+**Omega is in the path of every item, three times, and the night of 18 December is the proof.** Each item's diff is
+captured as an Omega patch record (`omega delegated-work patch-capture`), the patch policy is evaluated by Omega on that
+record (`patch-policy-eval`, `risk low` on every merged item), the release gate refuses until the review, merge and rest
+records exist (`omega delegated-work patch-release-gate <id> --check`), and the proof receipt is validated by Omega's own
+validator (`omega proof validate <receipt> --require-passed`) rather than by ours. All four pull requests the night
+merged rested on a receipt that Omega validated: `promote: Sonar gate OK on <sha>, receipt ok`. The nine-role graph also
+runs on Omega's own workflow runner (`AgentWorkflowRunner` over `NIGHTJURY_WORKFLOW`), which is how one item on 17
+December and three more on 19 December were carried end to end. The section "What the night actually ran, and why the
+driver is bespoke" at the end of this file lists every primitive by name, including the ones the night did not use.
 
 ## Roles
 
