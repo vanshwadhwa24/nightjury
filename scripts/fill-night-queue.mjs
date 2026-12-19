@@ -14,8 +14,14 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+// Nothing here guesses a location. The lane's checkout is the operator's decision and is passed in, never defaulted
+// to a world-writable path, so the queue cannot point a night at a directory someone else could have written first.
 const PROJECT = process.env.SONAR_PROJECT ?? "vanshwadhwa24_validator.js";
-const DIR = process.env.TARGET_DIR ?? "/tmp/nightjury-validator";
+const DIR = process.env.TARGET_DIR ?? "";
+if (DIR === "") {
+  console.error("TARGET_DIR is required: the lane's checkout path");
+  process.exit(1);
+}
 const TARGET_URL = process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/validator.js.git";
 const LIMIT = Number(process.env.QUEUE_LIMIT ?? 40);
 
@@ -75,4 +81,5 @@ const state = {
   queue: entries,
 };
 writeFileSync(statePath, JSON.stringify(state, null, 2));
-console.log(`filled ${entries.length} items from ${PROJECT}, ${attempted.size} keys attempted before, ${body.total} open`);
+const safe = (value) => String(value).replace(/[^\w.:/@-]/g, "").slice(0, 120);
+console.log(`filled ${entries.length} items from ${safe(PROJECT)}, ${attempted.size} keys attempted before, ${Number(body.total)} open`);
