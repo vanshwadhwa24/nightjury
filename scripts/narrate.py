@@ -54,6 +54,12 @@ def main():
 
     video = checked_path(args.video, True)
     out_path = checked_path(args.out, False)
+    video_arg, out_arg = str(video), str(out_path)
+    allowed = ("/downloads/", str(ROOT) + "/", "/tmp/")
+    if not video_arg.startswith(allowed):
+        raise SystemExit(f"refusing {video_arg}: outside the directories this tool reads")
+    if not out_arg.startswith(allowed):
+        raise SystemExit(f"refusing {out_arg}: outside the directories this tool writes")
     total = args.total if args.total is not None else duration(video)
     work = Path(tempfile.mkdtemp(prefix="narrate-"))
     placed = []
@@ -79,7 +85,7 @@ def main():
                                  f"{MAX_STRETCH:.0%}; re-record it rather than shaving words")
         placed.append({"start": start, "path": trimmed, "tempo": tempo, "length": length / tempo})
 
-    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video)]
+    args_out = ["ffmpeg", "-y", "-loglevel", "error", "-i", video_arg]
     for item in placed:
         args_out += ["-i", str(item["path"])]
     filters, labels = [], []
@@ -93,7 +99,7 @@ def main():
     filters.append("".join(labels) + f"amix=inputs={len(placed)}:normalize=0:dropout_transition=0,"
                                      f"apad,atrim=0:{total}[aout]")
     args_out += ["-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]",
-                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out_path)]
+                 "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_arg]
     subprocess.run(args_out, check=True)
     print(json.dumps({"out": str(out_path), "total": total,
                       "clips": [{"start": round(p["start"], 2), "length": round(p["length"], 2),
