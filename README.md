@@ -125,8 +125,14 @@ not make it.
 
 ## Status
 
-Under construction during the hackathon window (17-23 December 2026). `EXECUTION_LOG.md` is the record of what
-actually works, with the command and its result for each step. `WINNING_CHECKLIST.md` tracks every mandatory
+Built and run. On the night of 18 December it ran unattended from 22:56 to 05:01 IST - six hours and four minutes
+across sixteen driver sessions - started 17 items, merged 4 pull requests, and had 5 issues closed by SonarQube on
+analyses containing those merges. Four items parked with the auditor's reasons, and two of them were rules that needed
+judgement rather than a replacement, which is the honest edge of what this crew can do yet.
+
+`runs/MORNING_REPORT.md` is the night in numbers, generated from the ledgers rather than written about them.
+`EXECUTION_LOG.md` is the record of what actually works, with the command and its result for each step, including the
+five things that were wrong during the night and when each was fixed. `WINNING_CHECKLIST.md` tracks every mandatory
 requirement and the evidence for it.
 
 ## Layout
