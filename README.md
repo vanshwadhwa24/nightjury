@@ -143,9 +143,12 @@ shows every gap rather than hiding it behind the span.
 
 It started nine items, merged three whose issues SonarQube then reported CLOSED (`6810aafa` isTaxID, `e77568f2`
 isVAT, `98a6dbfb` isLuhnNumber), parked three with the reason recorded, and found three already closed before it
-reached them. Those three merges closed seven Sonar issues between them - two, four and one, one per line the change
-touched; the log's own counter reads six because it counts the three merges plus the three later sessions that found
-their issue already closed. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
+reached them. Those three merges closed six Sonar issues between them, and Sonar's close timestamps say which: two on isTaxID
+(SICMF and SICMG, both closed on the 10:38:52Z analysis), three on isVAT (SICLI, SICLJ and SICLK, all on the
+14:25:09Z analysis) and one on isLuhnNumber (SICLM, 16:39:05Z). The log's counter also reads six, and it is the same
+six: the three later sessions that found their issue already closed had found issues the night's own earlier merges
+had closed. A seventh isVAT issue, SICLH, is closed too, but on 2026-12-17T13:39:58Z by the fork's base commit, a
+day and a half before the night, so it is not the night's. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
 that started each one.
 
 The queue the night drew from was filled once, at 15:26, before the log was opened, so that fill is not a line in
