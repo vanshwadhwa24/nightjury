@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { gateCheck, judge, type JudgeInput } from "../src/judge.ts";
+import { gateCheck, judge, prosecutionPasses, type JudgeInput } from "../src/judge.ts";
 
 const base: JudgeInput = {
   workItem: {
@@ -77,4 +77,15 @@ test("a written test that held is recorded as tested, not unrefuted", () => {
   const verdict = judge({ ...base, gateAnalysedSha: "aaaa1111", prosecutorVerdict: "not_broken" });
   const check = verdict.checks.find((c) => c.id === "prosecution");
   assert.ok(check?.assertions.some((line) => line.includes("survived an executed test")));
+});
+
+test("only a verdict the judge can accept is worth a pull request", () => {
+  // The publisher used to exclude only "broken", so an inconclusive attempt opened a pull request that could
+  // never merge. Twelve of those sat open on isTaxID.js on 19 December.
+  assert.equal(prosecutionPasses("not_broken", "CODE_SMELL"), true);
+  assert.equal(prosecutionPasses("not_broken", "BUG"), true);
+  assert.equal(prosecutionPasses("no_refutation", "CODE_SMELL"), true);
+  assert.equal(prosecutionPasses("no_refutation", "BUG"), false, "a bug needs a reproduction, not an excuse");
+  assert.equal(prosecutionPasses("inconclusive", "CODE_SMELL"), false, "nobody attacked the change");
+  assert.equal(prosecutionPasses("broken", "CODE_SMELL"), false);
 });

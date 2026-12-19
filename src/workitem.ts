@@ -119,6 +119,7 @@ export interface WorkItemContext {
   readonly sonarProjectKey: string;
   readonly issueType: IssueType;
   readonly acceptanceCriteria: string;
+  readonly fileFindingCount?: number | undefined;
 }
 
 function slug(value: string): string {
@@ -148,6 +149,7 @@ export function toWorkItem(issue: SonarIssue, context: WorkItemContext): WorkIte
     allowedPaths: [path],
     acceptanceCriteria: context.acceptanceCriteria,
     selectionReason: `${issue.type} ${issue.severity} on ${path}; ${editabilityNote(issue.rule)}`,
+    fileFindingCount: context.fileFindingCount,
     maxAttempts: 3,
   };
 }

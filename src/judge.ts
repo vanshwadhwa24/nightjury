@@ -72,6 +72,20 @@ export function reproductionCheck(input: JudgeInput): ProofCheck {
   };
 }
 
+export type ProsecutorVerdict = JudgeInput["prosecutorVerdict"];
+
+/**
+ * Whether this verdict can pass the prosecution check.
+ *
+ * Exported because it decides two things, not one: the judge's own check, and whether an attempt is worth a pull
+ * request at all. Those drifted apart once - the publisher only excluded "broken", so an `inconclusive` attempt
+ * (nobody attacked the change) still opened a pull request that could never merge, and twelve of those on one file
+ * were left open on the fork on 19 December.
+ */
+export function prosecutionPasses(verdict: ProsecutorVerdict, issueType: WorkItem["issueType"]): boolean {
+  return verdict === "not_broken" || (verdict === "no_refutation" && issueType === "CODE_SMELL");
+}
+
 export function prosecutorCheck(input: JudgeInput): ProofCheck {
   // Two outcomes can pass, and they are recorded as different claims:
   // - `not_broken`: a test was written, executed against the change, and it held;
@@ -82,10 +96,7 @@ export function prosecutorCheck(input: JudgeInput): ProofCheck {
   // reproduction exists to be found, and "I could not think of a test" is exactly the claim this project distrusts.
   // Those two need a real, executed refutation attempt, never a written excuse.
   const excusable = input.workItem.issueType === "CODE_SMELL";
-  const status =
-    input.prosecutorVerdict === "not_broken" || (input.prosecutorVerdict === "no_refutation" && excusable)
-      ? "passed"
-      : "failed";
+  const status = prosecutionPasses(input.prosecutorVerdict, input.workItem.issueType) ? "passed" : "failed";
   return {
     id: "prosecution",
     status,

@@ -18,13 +18,14 @@ import { parseArgs } from "node:util";
 
 import { audit, auditIssueLine, matchesAny, parseDiff, refusalReason } from "./anticheat.ts";
 import { changedFiles, commitAttempt, createWorktree, diffAgainst, ensureClone, resetSoft, resolveSha, sh, stageAll, unstageAll } from "./git.ts";
-import { judge } from "./judge.ts";
+import { judge, prosecutionPasses } from "./judge.ts";
 import { Ledger } from "./ledger.ts";
 import { capturePatch, evaluatePatchPolicy, releaseGate, validateReceipt } from "./omega.ts";
 import { loadPolicy } from "./policy.ts";
 import { prosecutorPrompt, surgeonPrompt } from "./prompts.ts";
 import {
   analysisForRevision,
+  countOpenIssuesInFile,
   findPullRequest,
   gateStatus,
   issueByKey,
@@ -38,7 +39,7 @@ import { forkSlug, mergePullRequest, openPullRequest, pushBranch, revertMerge, w
 import { openGate, persistGate, readGate, recordConsolidation, recordMerge, recordReview } from "./release.ts";
 import { runTirion } from "./tirion.ts";
 import type { AuditFinding, TestRun, WorkItem } from "./types.ts";
-import { isTouchable, rank, toWorkItem } from "./workitem.ts";
+import { componentPath, isTouchable, rank, toWorkItem } from "./workitem.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 // A fixed path under /tmp is a publicly writable location (S5443): another user could own the directory before
@@ -362,7 +363,11 @@ async function stagePick(state: RunState, options: Options, ledger: Ledger): Pro
   const targetUrl = process.env.TARGET_URL ?? "https://github.com/vanshwadhwa24/marked.git";
   const repoDir = await ensureClone(targetUrl, TARGET_DIR);
   const baseSha = await resolveSha(repoDir, process.env.TARGET_REF ?? "origin/HEAD");
+  // Counted at pick, not later: the ladder needs to know before the first attempt whether this file can be worked
+  // through by retrying one line, or whether one refusal has to be enough.
+  const fileFindingCount = await countOpenIssuesInFile(config, componentPath(issue)).catch(() => undefined);
   const workItem = toWorkItem(issue, {
+    fileFindingCount,
     // The lane decides the repository. This used to be the literal "vanshwadhwa24/marked", which was a false label
     // on every validator.js run: the record said one repository while the worktree, the base and the merge were
     // another. Nothing reads it today, which is exactly why a wrong value could have sat there uncaught.
@@ -780,10 +785,13 @@ async function stagePublish(state: RunState, ledger: Ledger): Promise<RunState> 
 
   let pullRequest: number | undefined = state.pullRequest;
   let pullRequestUrl: string | undefined = state.pullRequestUrl;
-  // A pull request is a proposal to merge, so it is opened only for an attempt that has a chance: the child suite
-  // must be green and the prosecutor must not have refuted it. A red or refuted attempt still gets its branch -
-  // the record of what was tried - but not a pull request.
-  const presentable = state.childRun?.passed === true && state.prosecutorVerdict !== "broken";
+  // A pull request is a proposal to merge, so it is opened only for an attempt the judge could actually promote:
+  // the child suite green and the prosecution passed. "Not broken" was too weak a bar: an `inconclusive` verdict
+  // (nobody attacked the change) opened a pull request that could never merge, and on 19 December twelve of those
+  // on isTaxID.js were left open on the fork for a judge to find. An attempt that cannot pass still keeps its
+  // branch, which is the record of what was tried.
+  const presentable =
+    state.childRun?.passed === true && prosecutionPasses(state.prosecutorVerdict ?? "inconclusive", state.workItem.issueType);
   // SonarQube is the authority on whether the issue is already fixed, not our own ledger: a `promoted` line means
   // the crew believed the change, and one of those (run-2026-12-16T21-52-08-717Z) never closed its issue. Asking
   // Sonar first is the difference between "we proposed this before" and "this is done".
@@ -1173,7 +1181,16 @@ async function main(): Promise<void> {
     // A refusal is a constraint for the next attempt, not a dead end. The reason goes back into the surgeon's
     // brief and the attempt counter moves, which is what makes "three attempts" mean anything.
     const retryable = options.until === "judge" || options.until === "verify";
-    if (state.outcome !== "parked" || !retryable || state.attempt >= maxAttempts) {
+    // A file with more open findings than the ladder has attempts cannot be worked through one line at a time:
+    // the second and third attempt on the same line repeat the first, and each one leaves a branch behind. Those
+    // files get one attempt per item, and the refusal is the record.
+    const crowdedFile = (state.workItem.fileFindingCount ?? 0) > maxAttempts;
+    if (crowdedFile && state.attempt < maxAttempts) {
+      console.log(
+        `not retrying: ${state.workItem.filePath} carries ${state.workItem.fileFindingCount} open findings and the ladder has ${maxAttempts} attempts, so the next attempt would repeat this one`,
+      );
+    }
+    if (state.outcome !== "parked" || !retryable || state.attempt >= maxAttempts || crowdedFile) {
       emitState({
         event: state.outcome === "parked" ? "parked" : "done",
         attempt: Number(state.attempt),

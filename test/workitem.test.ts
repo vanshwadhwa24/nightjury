@@ -64,3 +64,16 @@ test("a work item is bounded to one file and three attempts", () => {
   assert.equal(item.maxAttempts, 3);
   assert.equal(item.baseSha, "abc123");
 });
+
+test("the item carries how many findings its file has, so a crowded file is not retried three times", () => {
+  const item = toWorkItem(issue({}), {
+    targetRepo: "vanshwadhwa24/validator.js",
+    baseSha: "abc123",
+    sonarProjectKey: "vanshwadhwa24_validator.js",
+    issueType: "CODE_SMELL",
+    acceptanceCriteria: "issue closed and suite green",
+    fileFindingCount: 66,
+  });
+  assert.equal(item.fileFindingCount, 66);
+  assert.equal(item.maxAttempts, 3, "three attempts is still the ladder; the count is what stops it early");
+});

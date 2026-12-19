@@ -196,6 +196,23 @@ export async function countOpenIssues(config: SonarConfig): Promise<number> {
   return body.total ?? 0;
 }
 
+/**
+ * How many open findings sit in one file.
+ *
+ * An item is one line, and the ladder gives it three attempts. On a file carrying dozens of findings (isTaxID.js
+ * held 66) a line that cannot converge comes back three times and leaves a branch each time: on 19 December that
+ * was twelve pull requests on one file and no merge. Counting the file at pick is what lets the ladder stop after
+ * the first refusal there instead of spending its attempts on the same line.
+ */
+export async function countOpenIssuesInFile(config: SonarConfig, filePath: string): Promise<number> {
+  const body = await getJson<IssuesResponse>(config, "/api/issues/search", {
+    componentKeys: `${config.projectKey}:${filePath}`,
+    resolved: "false",
+    ps: "1",
+  });
+  return body.total ?? 0;
+}
+
 /** The gate as SonarQube reports it for a branch. The Judge refuses to promote without OK here. */
 /** The PR that carries this branch, if SonarQube has analysed one: the scope the gate should be asked about. */
 export async function findPullRequest(config: SonarConfig, branch: string): Promise<string | undefined> {

@@ -26,6 +26,11 @@ export interface WorkItem {
   readonly ruleDescription?: string;
   /** The lines around the reported one, so the change is made with the surrounding code in view. */
   readonly codeContext?: string;
+  /**
+   * Open findings in this item's file at pick time. A file with more findings than the ladder has attempts cannot
+   * converge by retrying the same line, so the ladder stops after the first refusal there.
+   */
+  readonly fileFindingCount?: number | undefined;
   readonly maxAttempts: number;
 }
 
