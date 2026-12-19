@@ -148,7 +148,12 @@ reached them. Those three merges closed six Sonar issues between them, and Sonar
 14:25:09Z analysis) and one on isLuhnNumber (SICLM, 16:39:05Z). The log's counter also reads six, and it is the same
 six: the three later sessions that found their issue already closed had found issues the night's own earlier merges
 had closed. A seventh isVAT issue, SICLH, is closed too, but on 2026-12-17T13:39:58Z by the fork's base commit, a
-day and a half before the night, so it is not the night's. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
+day and a half before the night, so it is not the night's.
+
+A seventh closure on the same project came after the window, and it belongs to the repair rather than the night:
+`AaKDyIYfEaoLVsoSICLi`, closed at 2026-12-19T17:24:45Z by the fix that proved the stale-base defect - pull request
+#26, merged as `868d6686`, the same item that had failed three times during the night. Six during the night, one more
+afterwards. Cost $0.30. `runs/night-shift.log` carries all nine `night starts` lines with the wake
 that started each one.
 
 The queue the night drew from was filled once, at 15:26, before the log was opened, so that fill is not a line in
