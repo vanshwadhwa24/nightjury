@@ -216,7 +216,7 @@ def scenes(plug_clip=None):
         },
         {
             "seconds": 13,
-            "kicker": "Three nights, on four forks",
+            "kicker": "Three nights, on four forks - as of 19 December",
             "title": "30 issues closed by merged pull requests",
             "body": [
                 "express       7 issues",
@@ -226,6 +226,7 @@ def scenes(plug_clip=None):
                 "",
                 "# every one read back from the SonarQube API on an analysis",
                 "# containing the merge, never from the crew's own report",
+                "# counted at the end of the night, 19 December 23:59 IST",
             ],
             "size": 40,
             "footer": "all 30 resolution FIXED - 0 WONTFIX, 0 FALSE-POSITIVE, nothing silenced",
