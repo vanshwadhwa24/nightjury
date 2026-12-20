@@ -1,0 +1,52 @@
+{
+  "protocol": "omega-evidence-proof/v0",
+  "status": "failed",
+  "generatedAt": "2026-12-20T08:41:14.699Z",
+  "surface": "nightjury-attempt",
+  "subject": {
+    "kind": "patch",
+    "id": "javascript-s7773-src-lib-isidentitycard-js-136",
+    "ref": "7f3b00eeed1820e97a5b817b2079769bb83dc2df"
+  },
+  "checks": [
+    {
+      "id": "anti-cheat",
+      "status": "passed",
+      "assertions": [
+        "no anti-cheat rule fired",
+        "omega patch policy passed"
+      ]
+    },
+    {
+      "id": "reproduction",
+      "status": "failed",
+      "assertions": [
+        "child suite: red",
+        "npm run test exit 1 (✖ 1 problem (1 error, 0 warnings))"
+      ]
+    },
+    {
+      "id": "prosecution",
+      "status": "passed",
+      "assertions": [
+        "verdict: no_refutation",
+        "unrefuted: no test was written, the prosecutor said why (code smell: behaviour preservation is the proof)",
+        "no_refutation: The change from `parseInt` to `Number.parseInt` on integer base 10 parsing in `src/lib/isIdentityCard.js` is functionally identical in JavaScript because `parseInt` and `Number.parseInt` reference the exact same global function object (`Num; NO_REFUTATION: The change from `parseInt` t"
+      ]
+    },
+    {
+      "id": "sonarqube-gate",
+      "status": "failed",
+      "assertions": [
+        "gate status: NONE",
+        "analysed commit: unknown (attempt is 7f3b00eeed1820e97a5b817b2079769bb83dc2df)",
+        "NONE is not a pass, and an OK about another commit is not a pass either"
+      ]
+    }
+  ],
+  "metrics": {
+    "attempt": 1,
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

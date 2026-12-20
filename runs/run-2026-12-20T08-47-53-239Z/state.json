@@ -1,0 +1,81 @@
+{
+  "runId": "run-2026-12-20T08-47-53-239Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isidentitycard-js-81",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "f3287051d1b9e0c5de90345609b932ddd32027d7",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyITnEaoLVsoSICK7"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isIdentityCard.js",
+    "lineRange": "81",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isIdentityCard.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isIdentityCard.js; no track record on this rule yet",
+    "fileFindingCount": 9,
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "66:   },\n67:   FI: (str) => {\n68:     // https://dvv.fi/en/personal-identity-code#:~:text=control%20character%20for%20a-,personal,-identity%20code%20calculated\n69:     assertString(str);\n70: \n71:     if (str.length !== 11) {\n72:       return false;\n73:     }\n74: \n75:     if (!str.match(/^\\d{6}[\\-A\\+]\\d{3}[0-9ABCDEFHJKLMNPRSTUVWXY]{1}$/)) {\n76:       return false;\n77:     }\n78: \n79:     const checkDigits = '0123456789ABCDEFHJKLMNPRSTUVWXY';\n80: \n81:     const idAsNumber = (parseInt(str.slice(0, 6), 10) * 1000) + parseInt(str.slice(7, 10), 10);\n82:     const remainder = idAsNumber % 31;\n83:     const checkDigit = checkDigits[remainder];\n84: \n85:     return checkDigit === str.slice(10, 11);\n86:   },\n87:   IN: (str) => {\n88:     const DNI = /^[1-9]\\d{3}\\s?\\d{4}\\s?\\d{4}$/;\n89: \n90:     // multiplication table\n91:     const d = [\n92:       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],\n93:       [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],\n94:       [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],\n95:       [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],\n96:       [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],"
+  },
+  "baseSha": "f3287051d1b9e0c5de90345609b932ddd32027d7",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isidentitycard-js-81",
+  "outcome": "parked",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt calls with Number.parseInt in src/lib/isIdentityCard.js",
+    "rule_satisfied": "The rule requires using Number.parseInt instead of the global parseInt function. Replacing parseInt with Number.parseInt satisfies this condition.",
+    "files_touched": [
+      "src/lib/isIdentityCard.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build (exit code 0)",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_b35a34b61917242e",
+  "costUsd": 0.024368,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-07c10beb15717fb7",
+  "commitSha": "28bb5e65d172f622a7b1594e3dd2eadfd89a9087",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 1,
+    "passed": false,
+    "summary": "npm run test exit 1 (✖ 1 problem (1 error, 0 warnings))"
+  },
+  "prosecutorVerdict": "inconclusive",
+  "prosecutorDetail": "attempt: broken test, not a refutation: node --test exited 1 on the parent too (1 on the change); ",
+  "prosecutorTestExit": 1,
+  "branch": "night/javascript-s7773-src-lib-isidentitycard-js-81-attempt-1",
+  "gateWaitedMs": 304685,
+  "gateAnalysedSha": null,
+  "proofOk": false,
+  "refusal": "reproduction: child suite: red; prosecution: verdict: inconclusive; sonarqube-gate: gate status: NONE"
+}

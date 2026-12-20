@@ -215,11 +215,21 @@ That is a third of the night's items that never got far enough to be judged, and
 has to ask. What the nine carry is what the merges rested on: four pull requests were promoted only after
 `promote: Sonar gate OK on <sha>, receipt ok`, and each of those receipts is one Omega's own validator passed.
 
-**On one item, the nine-role graph ran on Omega's own workflow runner.** `run-2026-12-17T13-22-26-868Z` executed
-`NIGHTJURY_WORKFLOW` through `AgentWorkflowRunner` from `@future-agi/omega-core` (`src/workflow-run.ts`, graph in
-`src/workflow.ts`), checkpointing each superstep to `state/workflow-checkpoints.jsonl` and journalling to
-`state/workflow-journal/`. It carried `javascript:S7773` from scout to merge and ended `workflow: succeeded`, with the
-issue CLOSED on the analysis of `688d7ee9`.
+**On Omega's own workflow runner, four items, and one of them shipped.** `NIGHTJURY_WORKFLOW` runs through
+`AgentWorkflowRunner` from `@future-agi/omega-core` (`src/workflow-run.ts`, graph in `src/workflow.ts`), checkpointing
+each superstep to `state/workflow-checkpoints.jsonl` and journalling to `state/workflow-journal/`. On 17 December
+`run-2026-12-17T13-22-26-868Z` carried `javascript:S7773` from scout to merge, ended `workflow: succeeded`, and its
+issue closed on the analysis of `688d7ee9`. On 20 December a batch of three ran the same way on the validator.js lane,
+one after another:
+
+| run | item | ended |
+|---|---|---|
+| `run-2026-12-20T08-34-48-722Z` | `javascript:S7773` at `src/lib/isIdentityCard.js:136` | `workflow: succeeded`, parked: `reproduction: child suite: red; sonarqube-gate: gate status: NONE` |
+| `run-2026-12-20T08-43-18-150Z` | `javascript:S7773` at `src/lib/isIdentityCard.js:138` | `workflow: succeeded`, promoted and merged as `f3287051`, issue CLOSED on the analysis of that commit |
+| `run-2026-12-20T08-47-53-239Z` | `javascript:S7773` at `src/lib/isIdentityCard.js:81` | `workflow: succeeded`, parked: `reproduction: child suite: red; prosecution: verdict: inconclusive; sonarqube-gate: gate status: NONE` |
+
+Two of the three were refused by the crew's own reproduction check, which is the workflow runner doing what the night
+driver does: the graph completed, the judge refused, and the record says why.
 
 **Why the night itself runs on a bespoke loop.** The box kills every process when a turn ends, roughly every thirty
 minutes, and a turn cannot be extended. That is not a property of the workflow runner - it is the environment - so the

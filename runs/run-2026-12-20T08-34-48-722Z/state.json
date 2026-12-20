@@ -1,0 +1,81 @@
+{
+  "runId": "run-2026-12-20T08-34-48-722Z",
+  "workItem": {
+    "id": "javascript-s7773-src-lib-isidentitycard-js-136",
+    "targetRepo": "vanshwadhwa24/validator.js",
+    "baseSha": "868d6686b03aa577049291eb3cfb001358a6eb2c",
+    "sonarProjectKey": "vanshwadhwa24_validator.js",
+    "issueKeys": [
+      "AaKDyITnEaoLVsoSICK9"
+    ],
+    "ruleKey": "javascript:S7773",
+    "ruleName": "javascript:S7773",
+    "issueType": "CODE_SMELL",
+    "severity": "MINOR",
+    "filePath": "src/lib/isIdentityCard.js",
+    "lineRange": "136",
+    "issueMessage": "Prefer `Number.parseInt` over `parseInt`.",
+    "allowedPaths": [
+      "src/lib/isIdentityCard.js"
+    ],
+    "acceptanceCriteria": "the SonarQube issue is closed and the repository's own tests pass",
+    "selectionReason": "CODE_SMELL MINOR on src/lib/isIdentityCard.js; no track record on this rule yet",
+    "fileFindingCount": 12,
+    "maxAttempts": 3,
+    "ruleDescription": "Number static methods and properties should be preferred over global equivalents (CODE_SMELL)\n\nThis rule raises an issue when global functions like `parseInt()`, `parseFloat()`, `isNaN()`,\n`isFinite()` or global values like `NaN`, `Infinity` are used instead of their `Number` constructor\nequivalents. \n Why is this an issue? \n ECMAScript 2015 introduced static methods and properties on the `Number` constructor to replace several global functions and values.\nUsing these `Number` equivalents provides several benefits: \n Consistency and Organization : All number-related utilities are grouped under the `Number` namespace, making the code\nmore organized and easier to understand. \n Reduced Global Namespace Pollution : By using `Number` methods instead of globals, you help keep the global namespace\ncleaner and reduce the risk of naming conflicts. \n Improved Behavior : Some `Number` methods have better behavior than their global counterparts: \n \n `Number.isNaN()` only returns `true` for actual `NaN` values, while global `isNaN()` coerces\n non-numbers to numbers first, leading to unexpected results \n `Number.isFinite()` only returns `true` for finite numbers, while global `isFinite()` coerces non-numbers\n first \n \n Modern JavaScript Standards : Using `Number` methods aligns with modern JavaScript practices and demonstrates\nfamiliarity with ES2015+ features. \n The global functions still exist for backward compatibility, but the `Number` equivalents are the recommended approach in modern\nJavaScript development. \n What is the potential impact? \n Using global functions instead of `Number` methods can lead to: \n \n Unexpected behavior : Global `isNaN()` and `isFinite()` perform type coercion, which can cause bugs when\n checking non-number values \n Code inconsistency : Mixing global and `Number` methods makes the codebase less uniform \n Maintainability issues : Code that doesn’t follow modern standards may be harder for other developers to understand and\n maintain \n \n How to fix? \n Replace global parsing functions with their Number equivalents. The behavior is identical, but the Number methods are more explicit and\norganized. \n Non-compliant code example \n \nconst num1 = parseInt('42', 10); // Noncompliant\nconst num2 = parseFloat('3.14'); // Noncompliant\n\n Compliant code example \n \nconst num1 = Number.parseInt('42', 10);\nconst num2 = Number.parseFloat('3.14');\n\n Documentation \n \n eslint-plugin-unicorn - Rule prefer-number-properties \n Number.parseInt() - MDN - Documentation for Number.parseInt()\n method \n Number.parseFloat() - MDN - Documentation for Number.parseFloat()\n method \n Number.isNaN() - MDN - Documentation for\n Number.isNaN() method and its differences from global isNaN() \n Number.isFinite() - MDN - Documentation for Number.isFinite() method\n and its differences from global isFinite()",
+    "codeContext": "121:       return false;\n122:     }\n123:     let c = 0;\n124:     let invertedArray = sanitized.replace(/\\s/g, '').split('').map(Number).reverse();\n125: \n126:     invertedArray.forEach((val, i) => {\n127:       c = d[c][p[(i % 8)][val]];\n128:     });\n129: \n130:     return c === 0;\n131:   },\n132:   IR: (str) => {\n133:     if (!str.match(/^\\d{10}$/)) return false;\n134:     str = (`0000${str}`).slice(str.length - 6);\n135: \n136:     if (parseInt(str.slice(3, 9), 10) === 0) return false;\n137: \n138:     const lastNumber = parseInt(str.slice(9, 10), 10);\n139:     let sum = 0;\n140: \n141:     for (let i = 0; i < 9; i++) {\n142:       sum += parseInt(str.slice(i, i + 1), 10) * (10 - i);\n143:     }\n144: \n145:     sum %= 11;\n146: \n147:     return (\n148:       (sum < 2 && lastNumber === sum) || (sum >= 2 && lastNumber === 11 - sum)\n149:     );\n150:   },\n151:   IT: function IT(str) {"
+  },
+  "baseSha": "868d6686b03aa577049291eb3cfb001358a6eb2c",
+  "attempt": 1,
+  "completed": [
+    "pick",
+    "surgeon",
+    "audit",
+    "commit",
+    "tests",
+    "prosecutor",
+    "publish",
+    "judge"
+  ],
+  "worktree": "/downloads/nightjury/state/worktrees/javascript-s7773-src-lib-isidentitycard-js-136",
+  "outcome": "parked",
+  "surgeonReport": {
+    "work_item_id": "javascript:S7773",
+    "attempt": 1,
+    "summary": "Replaced global parseInt calls with Number.parseInt in src/lib/isIdentityCard.js to satisfy rule javascript:S7773.",
+    "rule_satisfied": "The rule checks for the use of global parsing functions like parseInt instead of their Number constructor equivalents. Replacing them with Number.parseInt satisfies the rule.",
+    "files_touched": [
+      "src/lib/isIdentityCard.js"
+    ],
+    "behaviour_change": "none",
+    "tests_run": "npm run build: exit code 0",
+    "needs_human": false
+  },
+  "tirionSessionId": "sess_39277d272f942d96",
+  "costUsd": 0.029636000000000003,
+  "auditFindings": [],
+  "policyStatus": "passed",
+  "policyDetail": "omega patch policy passed (risk low)",
+  "patchRecordId": "odw-721a0fb2ee434e97",
+  "commitSha": "7f3b00eeed1820e97a5b817b2079769bb83dc2df",
+  "parentRun": {
+    "command": "npm run test",
+    "exitCode": 0,
+    "passed": true,
+    "summary": "npm run test exit 0 (======================================================================)"
+  },
+  "childRun": {
+    "command": "npm run test",
+    "exitCode": 1,
+    "passed": false,
+    "summary": "npm run test exit 1 (✖ 1 problem (1 error, 0 warnings))"
+  },
+  "prosecutorVerdict": "no_refutation",
+  "prosecutorDetail": "no_refutation: The change from `parseInt` to `Number.parseInt` on integer base 10 parsing in `src/lib/isIdentityCard.js` is functionally identical in JavaScript because `parseInt` and `Number.parseInt` reference the exact same global function object (`Num; NO_REFUTATION: The change from `parseInt` to `Number.parseInt` on integer base 10 parsing in `src/lib/isIdentityCard.js` is functionally identical in JavaScript because `parseInt` and `Number.parseInt` reference the exact same global function object (`Number.parseInt === parseInt`), and both parse strings into integers using base 10.",
+  "prosecutorTestExit": null,
+  "branch": "night/javascript-s7773-src-lib-isidentitycard-js-136-attempt-1",
+  "gateWaitedMs": 305441,
+  "gateAnalysedSha": null,
+  "proofOk": false,
+  "refusal": "reproduction: child suite: red; sonarqube-gate: gate status: NONE"
+}
